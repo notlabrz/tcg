@@ -827,6 +827,21 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 .dkadd.in .card{filter:grayscale(.85) brightness(.55)}
 .dkadd .dkin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font-size:20px;font-weight:800;color:#fff;background:#000b;padding:3px 10px;border-radius:10px;pointer-events:none}
 .dkadd.max:not(.in){opacity:.45}
+.coin3d.flat .cface{background:color-mix(in srgb,var(--cc) 92%,#fff);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--cc) 70%,#000),inset 0 0 0 8px color-mix(in srgb,var(--cc) 82%,#fff),0 6px 16px #0009}
+.dkbtns .backbtn.dkb{left:auto;transform:none}
+.dkbtns .dkb:first-child{right:calc(50% + 6px)}.dkbtns .dkb.dks{left:calc(50% + 6px);right:auto;background:var(--accent);color:#1a1400;border-color:var(--accent);font-family:'Exo 2',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:15px}
+.dkbtns .dkb.dks:disabled{background:var(--panel2);color:var(--muted);border-color:#5a6480;opacity:.7}
+.dked{padding-bottom:110px}.dkdelw{text-align:center;margin-top:6px}.dkdel{background:none;border:0;color:#f85149;font-size:14px;text-decoration:underline;padding:8px}.dkdel:hover{background:none}
+.modal.dkq{max-width:380px;text-align:center}.dkq p{color:var(--muted);margin:6px 0 16px}.dkqb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.dkqb button{padding:10px 16px}
+.page.dkbuild{padding-top:0}.dkbuild .dbtop{padding-top:12px}
+.dbtools{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.dbcols{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.dbcols button{min-width:38px;padding:6px 0;border:0;background:none;border-radius:9px;font-weight:700;color:var(--muted)}.dbcols button.on{background:var(--accent);color:#1a1400}
+.dbsort{position:relative}.dbsort .sortfab{position:static;width:40px;height:40px;box-shadow:none}
+.dbsort .sortmenu{position:absolute;right:0;top:calc(100% + 6px);bottom:auto}
+.dbgrid{margin-top:12px!important}
+.dbgrid>*{min-width:0}.dbgrid .card{width:100%!important;min-width:0!important;max-width:none!important}
+.dbgrid.c5 .card .nm{font-size:10px}.dbgrid.c5 .card .top{font-size:8px}.dbgrid.c5 .card .txt{font-size:8.5px}
 </style>
 </head>
 <body>
@@ -849,7 +864,7 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.42.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
+const APP_VERSION = 'v1.43.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
 const CONFIG = {
   actionsPerTurn: 3,
   startHand: 6,
@@ -1099,7 +1114,7 @@ function backHTML(p,cls){return `<div class="${cls} back slv" style='${sleeveCSS
 function coinFaces(k){k=coinK(k);const ic=COS(k)?'<text x="12" y="16.3" text-anchor="middle" font-family="\'Exo 2\',sans-serif" font-weight="900" font-style="italic" font-size="10.5">DC</text>':COIN_IC[DECK_COIN[k]||'drop'];
   return `<div class="cface front"><svg viewBox="0 0 24 24" fill="currentColor">${ic}</svg></div><div class="cface back"><span>✯</span></div>`;}
 function coinColor(k){k=coinK(k);const cs=COS(k);return cs?cs.c:deckColor(k);}
-function coinStill(k,cls){k=coinK(k);return `<div class="dkcoin ${cls||''}"><div class="coin3d still ${COS(k)&&!COS(k).base?'metal':''}" style="--cc:${coinColor(k)}">${coinFaces(k)}</div></div>`;}
+function coinStill(k,cls){k=coinK(k);return `<div class="dkcoin ${cls||''}"><div class="coin3d still ${COS(k)?(COS(k).base?'flat':'metal'):''}" style="--cc:${coinColor(k)}">${coinFaces(k)}</div></div>`;}
 // Affiche une fois par match le lancer de pièce : chaque joueur voit la pièce de son propre deck
 function checkFlip(){
   if(!G||!G.flip||UI.flipSeen===G.flip||UI.tab!=='combat'||document.getElementById('coinflip')) return;
@@ -1108,7 +1123,7 @@ function checkFlip(){
   const txt=G.online?(mine?'Tu commences':'L\'adversaire commence'):`${esc(G.names[G.first])} commence`;
   const el=document.createElement('div');el.id='coinflip';el.className='cflip';
   el.innerHTML=`<style>@keyframes cfspin{from{transform:rotateX(0)}to{transform:rotateX(${360*6+(mine?0:180)}deg)}}</style>
-    <div class="cftoss"><div class="coin3d ${COS(coinK(k))&&!COS(coinK(k)).base?'metal':''}" style="--cc:${coinColor(k)}">${Array.from({length:13},(_,i)=>`<i class="cedge" style="transform:translateZ(${i-6}px)"></i>`).join('')}${coinFaces(k)}</div></div><div class="cfshadow"></div><div class="cfmsg xo">${txt}</div>`;
+    <div class="cftoss"><div class="coin3d ${COS(coinK(k))?(COS(coinK(k)).base?'flat':'metal'):''}" style="--cc:${coinColor(k)}">${Array.from({length:13},(_,i)=>`<i class="cedge" style="transform:translateZ(${i-6}px)"></i>`).join('')}${coinFaces(k)}</div></div><div class="cfshadow"></div><div class="cfmsg xo">${txt}</div>`;
   document.body.appendChild(el);
   let gone=false;const close=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>el.remove(),350);};
   setTimeout(()=>el.addEventListener('click',close),2000);setTimeout(close,3800);
@@ -1745,7 +1760,7 @@ function render(){
   { const n=UI.nav.combat.join('/'); document.body.classList.toggle('noscroll',UI.tab==='combat'&&!G&&['','solo','versus','solo/journalier','versus/prive'].includes(n)); }
   if(!inMatch){UI.gmenu=false;UI.sheet=null;if(UI.mmodal)UI.mmodal=null;}
   const _ms=$('#modal .mscroll'),_mst=_ms?_ms.scrollTop:0;
-  $('#modal').innerHTML = UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
+  $('#modal').innerHTML = UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Rester</button><button class="primary xo" data-a="dkleave">Quitter sans sauvegarder</button></div></div></div>`:UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
     return `<button class="avcir ${sel?'sel':''} ${cur?'cur':''}" data-a="avsel:${a.k||'base'}" aria-label="${a.n}"><span class="shopav">${a.k?avatarHTML(a.k):AVATAR_SVG}</span></button>`;}).join('')}</div>
     ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?`<div class="modal-bg" data-a="logoutno"><div class="modal qmodal"><h3 class="xo">Se déconnecter ?</h3><div class="qbtns"><button data-a="logoutno">Non</button><button class="primary xo" data-a="acclogout">Oui</button></div></div></div>`:UI.detail?renderDetail(UI.detail):UI.colf&&UI.tab==='cartes'?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
@@ -1864,13 +1879,13 @@ function dedFrom(d){return {id:d.id,name:String(d.name).toUpperCase(),cards:Obje
 function dedList(){return Object.entries(UI.ded.cards).filter(([,n])=>n>0);}
 function dedTotal(){return dedList().reduce((t,[,n])=>t+n,0);}
 function dedDirty(){const s=(ACC.p.custom_decks||[]).find(d=>d.id===UI.ded.id);
-  if(!s) return true; const a=dedFrom(s),b=UI.ded; const norm=c=>JSON.stringify(Object.entries(c).filter(([,n])=>n>0).sort());
+  if(!s){const b=UI.ded;return b.name!==b.name0||!!b.coin||!!b.sleeve||dedTotal()>0;} const a=dedFrom(s),b=UI.ded; const norm=c=>JSON.stringify(Object.entries(c).filter(([,n])=>n>0).sort());
   return a.name!==b.name||a.coin!==b.coin||a.sleeve!==b.sleeve||norm(a.cards)!==norm(b.cards);}
 function renderMesDecks(){
   if(!ACC.p) return `<div class="page ctr">${navHead('cartes','Mes decks')}<div class="box sbox"><p class="muted cap">Connecte-toi à ton compte (Paramètres › Compte) pour créer tes propres decks avec les cartes de ta collection.</p></div></div>`;
   const ks=myCustomKeys(), n=ks.length;
   const tiles=ks.map(k=>{const d=DECKS[k],sz=deckSize(k),ok=deckPlayable(k);
-    return `<button class="dtile mydk" style="--tc:${deckColor(k)}" data-a="go:cartes:decks:mes:${k.slice(2)}"><span class="mydkslv" style='${sleeveCSS(k)}'></span><span class="mydkt"><span class="dt-name xo">${esc(d.name)}</span><small>${TYPES[d.type].name} · ${sz}/${CUSTOM_SIZE} cartes${ok?'':' · <b class="warn">incomplet</b>'}</small></span></button>`;}).join('');
+    return `<button class="dtile mydk" style="--tc:${deckColor(k)}" data-a="go:cartes:decks:mes:${k.slice(2)}"><span class="mydkslv" style='${sleeveCSS(k)}'></span><span class="mydkt"><span class="dt-name xo">${esc(d.name)}</span><small>${TYPES[d.type].name} · ${sz}/${CUSTOM_SIZE} cartes${ok?'':' · <b class="warn">indisponible</b>'}</small></span></button>`;}).join('');
   return `<div class="page ctr">${navHead('cartes','Mes decks')}
     <div class="box sbox mydkbox"><div class="mydkhead"><span class="muted">${n} / ${CUSTOM_MAX} decks</span></div>
     <div class="dtiles mydks">${tiles}${n<CUSTOM_MAX?`<button class="dtile mydk mynew" data-a="newdeck"><b class="plus">+</b><span class="xo">Créer un deck</span></button>`:''}</div></div></div>`;
@@ -1884,12 +1899,13 @@ function renderDeckEditor(id){
   const ident=`<div class="box dkid"><div class="dkit"><span class="dkl">Type</span><div class="dkv"><span class="dktype xo" style="color:${t.color};border-color:${t.color}">${t.name}</span></div></div>
     <div class="dkit"><span class="dkl">Sleeves</span><button class="dkv dkpick" data-a="cospick:sleeve" aria-label="Changer les sleeves">${cos('sleeve',D.sleeve)}</button></div>
     <div class="dkit"><span class="dkl">Pièce</span><button class="dkv dkpick" data-a="cospick:coin" aria-label="Changer la pièce">${cos('coin',D.coin)}</button></div></div>`;
-  return `<div class="page ctr dked">${navHead('cartes',saved?'Modifier le deck':'Nouveau deck')}
+  return `<div class="page ctr dked"><h2 class="ptitle">${saved?'Modifier le deck':'Nouveau deck'}</h2>
     <div class="box sbox dkname"><label class="dkl" for="dkname">Nom du deck</label><input id="dkname" maxlength="24" value="${esc(D.name)}" autocomplete="off" autocapitalize="characters"></div>
     ${ident}
     <div class="box sbox"><div class="dkcount"><span class="xo">Cartes du deck</span><b class="${full?'full':''}">${tot} / ${CUSTOM_SIZE}</b></div>
       <div style="margin-top:10px">${slotsHTML('dbopen')}</div></div>
-    <div class="dkbar"><button class="ghost" data-a="dkdel" data-buy="dkdel">${UI.buyAsk==='dkdel'?'Confirmer la suppression':saved?'Supprimer':'Annuler'}</button><button class="primary xo" data-a="dksave" ${dirty&&D.name.trim()?'':'disabled'}>Enregistrer</button></div>
+    ${saved?`<div class="dkdelw"><button class="dkdel" data-a="dkdel" data-buy="dkdel">${UI.buyAsk==='dkdel'?'Confirmer la suppression du deck':'Supprimer ce deck'}</button></div>`:''}
+    <div class="dkbtns"><button class="backbtn dkb" data-a="dkback"><span class="bchev">‹</span> Retour</button><button class="backbtn dkb dks" data-a="dksave" ${dirty&&D.name.trim()?'':'disabled'}>Sauvegarder</button></div>
   </div>`;
 }
 // Cartes de la collection qu'on peut ajouter au deck
@@ -1905,14 +1921,17 @@ function slotHTML(id,act){
   return `<button class="dslot" style="--tc:${col}" data-a="${act==='dbopen'?'dbopen':'dkrem:'+id}" title="${esc(c.name)}"><span class="sn">${esc(c.name)}</span><span class="ss">${c.cat==='creature'?STARS[c.size]:c.cat==='sort'?'Atout':'Objet'}</span></button>`;}
 function slotsHTML(act){const cs=slotCards();return `<div class="dslots">${Array.from({length:CUSTOM_SIZE},(_,i)=>slotHTML(cs[i],act)).join('')}</div>`;}
 // Page de construction : les 30 emplacements restent en haut, la collection défile en dessous
-function renderDeckBuilder(){const D=UI.ded,tot=dedTotal(),full=tot>=CUSTOM_SIZE,srt=colSorter();
-  const pool=Object.values(CARDS).filter(c=>ownedQty(c.id)>0).sort(srt);
+const inBuilder=()=>UI.tab==='cartes'&&UI.nav.cartes[3]==='cartes'&&!!UI.ded;
+function renderDeckBuilder(){const D=UI.ded,tot=dedTotal(),full=tot>=CUSTOM_SIZE;
+  // mêmes filtres et tri que dans Collection (sans la recherche), limités aux cartes possédées
+  const q=UI.col.q,ow=UI.col.own;UI.col.q='';UI.col.own=[];const pool=colCards().filter(c=>ownedQty(c.id)>0);UI.col.q=q;UI.col.own=ow;
   const grid=pool.map(c=>{const id=c.id,own=ownedQty(id),n=D.cards[id]||0,mx=Math.min(CUSTOM_COPIES,own),can=n<mx&&!full;
     return `<div class="dkadd ${n?'in':''} ${can?'':'max'}">${cardHTML(id,{cls:'click',attrs:can?`data-a="dkadd:${id}" title="Ajouter un exemplaire"`:''})}${n?`<span class="dkin">${n}/${mx}</span>`:''}<span class="dkn">×${own}</span></div>`;}).join('');
-  return `<div class="page ctr dkbuild"><div class="dbtop"><div class="dbhead"><button class="dbback" data-a="back:cartes" aria-label="Retour au deck">‹</button><span class="xo">Cartes du deck</span><b class="${full?'full':''}">${tot} / ${CUSTOM_SIZE}</b>
-      <button class="ghost dbclr" data-a="dkclear" data-buy="dkclear" ${tot?'':'disabled'}>${UI.buyAsk==='dkclear'?'Confirmer':'Tout retirer'}</button></div>
+  return `<div class="page ctr dkbuild"><div class="dbtop"><div class="dbhead"><button class="dbback" data-a="back:cartes" aria-label="Retour au deck">‹</button><span class="xo">Cartes du deck</span><button class="ghost dbclr" data-a="dkclear" data-buy="dkclear" ${tot?'':'disabled'}>${UI.buyAsk==='dkclear'?'Confirmer':'Tout retirer'}</button>
+      <b class="${full?'full':''}">${tot} / ${CUSTOM_SIZE}</b></div>
     <div class="dslots mini">${(()=>{const cs=slotCards();return Array.from({length:CUSTOM_SIZE},(_,i)=>slotHTML(cs[i],'dbrem')).join('');})()}</div></div>
-    <div class="grid compact dbgrid">${grid}</div></div><div id="sortfab">${sortFab()}</div>`;}
+    <div class="dbtools"><div class="dbcols" role="group" aria-label="Cartes par ligne">${[3,4,5].map(n=>`<button class="${(UI.dbcols||3)===n?'on':''}" data-a="dbcols:${n}">${n}</button>`).join('')}</div><button class="fbtn xo dbfbtn" data-a="colf">Filtres<span id="fcount">${colCountTxt()}</span></button></div>
+    <div class="grid compact dbgrid c${UI.dbcols||3}" style="grid-template-columns:repeat(${UI.dbcols||3},minmax(0,1fr))">${grid||'<p class="muted" style="grid-column:1/-1">Aucune carte ne correspond.</p>'}</div></div><div id="sortfab">${sortFab()}</div>`;}
 function cosPickModal(){
   if(!UI.cosPick||!UI.ded) return '';
   const cat=UI.cosPick,cur=(cat==='coin'?UI.ded.coin:UI.ded.sleeve)||'';
@@ -1996,7 +2015,7 @@ function renderColFilters(){
   return `<div class="modal-bg fbg" data-a="closecolf"><div class="modal fmodal"><h3 class="xo grp" style="margin:0 0 14px">Filtres</h3><div class="filters one">
     ${colChk('stars','Étoiles',[['P','✯'],['M','✯✯'],['G','✯✯✯']])}
     ${colChk('cat','Catégorie',[['creature','Combattants'],['sort','Atouts'],['objet','Objets']])}
-    ${colChk('type','Type',TYPE_ORDER.map(t=>[t,TYPES[t].name]),'t3')}${ACC.p?colChk('own','Possession',[['oui','Possédées'],['non','Non possédées']]):''}</div>
+    ${colChk('type','Type',TYPE_ORDER.map(t=>[t,TYPES[t].name]),'t3')}${ACC.p&&!inBuilder()?colChk('own','Possession',[['oui','Possédées'],['non','Non possédées']]):''}</div>
     <div class="fbtns"><button class="ghost" data-a="colreset">Réinitialiser</button><button class="primary xo" data-a="closecolf">Voir les cartes</button></div></div></div>`;
 }
 
@@ -3054,10 +3073,11 @@ const H = {
   avclose(_,e,el){if(e.target!==el)return;UI.avPick=false;render();},
   shopdecks(){H.go('params','shop');requestAnimationFrame(()=>{const e=document.getElementById('shopdecks'),hd=document.querySelector('header');if(e)window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-12);});},
   newdeck(){if(!ACC.p||(ACC.p.custom_decks||[]).length>=CUSTOM_MAX)return;const n=(ACC.p.custom_decks||[]).length;
-    UI.ded={id:rid(),name:'MON DECK '+(n+1),cards:{},coin:null,sleeve:null};UI.nav.cartes=['decks','mes',UI.ded.id];window.scrollTo(0,0);render();},
+    UI.ded={id:rid(),name:'MON DECK '+(n+1),cards:{},coin:null,sleeve:null,fresh:true};UI.ded.name0=UI.ded.name;UI.nav.cartes=['decks','mes',UI.ded.id];window.scrollTo(0,0);render();},
   dkadd(id){const D=UI.ded;if(!D||!CARDS[id])return;const n=D.cards[id]||0;if(n>=Math.min(CUSTOM_COPIES,ownedQty(id))||dedTotal()>=CUSTOM_SIZE)return;D.cards[id]=n+1;render();},
   dkrem(id){const D=UI.ded;if(!D||!D.cards[id])return;D.cards[id]--;if(!D.cards[id])delete D.cards[id];render();},
   dbopen(){if(!UI.ded)return;UI.sortOpen=false;UI.nav.cartes=['decks','mes',UI.ded.id,'cartes'];window.scrollTo(0,0);render();},
+  dbcols(n){n=+n;if([3,4,5].includes(n)){UI.dbcols=n;render();}},
   dkclear(){if(!UI.ded)return;if(UI.buyAsk!=='dkclear'){UI.buyAsk='dkclear';return render();}UI.buyAsk=null;UI.ded.cards={};render();},
   dbdone(){UI.dbuild=false;render();},
   dbclose(_,e,el){if(e.target!==el)return;UI.dbuild=false;render();},
@@ -3067,7 +3087,10 @@ const H = {
   cosset(k){const x=COS(k);if(!UI.ded||!x)return;UI.ded[x.cat==='coin'?'coin':'sleeve']=x.base?null:k;UI.cosPick=null;render();},
   dksave(){const D=UI.ded;if(!ACC.p||!D)return;const name=D.name.replace(/[<>&"'`]/g,'').trim().slice(0,24);if(!name){toast('Donne un nom à ton deck');return;}
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);
-    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,coin:D.coin,sleeve:D.sleeve}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;toast('Deck enregistré !');});},
+    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,coin:D.coin,sleeve:D.sleeve}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
+  dkback(){if(!UI.ded)return;if(dedDirty()){UI.dkquit=true;return render();}UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);render();},
+  dkstay(_,e,el){if(e&&el&&el.classList.contains('modal-bg')&&e.target!==el)return;UI.dkquit=false;render();},
+  dkleave(){UI.dkquit=false;UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);render();},
   dkdel(){const D=UI.ded;if(!ACC.p||!D)return;const saved=(ACC.p.custom_decks||[]).some(d=>d.id===D.id);
     if(!saved){UI.ded=null;UI.nav.cartes=['decks','mes'];return render();}
     if(UI.buyAsk!=='dkdel'){UI.buyAsk='dkdel';return render();}UI.buyAsk=null;
@@ -3241,8 +3264,10 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
 document.addEventListener('change',e=>{if(e.target.closest('[data-col]')){colUpdate(e);return;}
   const k=e.target.closest('[data-colchk]');
   if(k){const [key,v]=k.dataset.colchk.split(':'),a=UI.col[key],i=a.indexOf(v);if(k.checked&&i<0)a.push(v);if(!k.checked&&i>=0)a.splice(i,1);
-    const g=$('#colgrid');if(g)g.innerHTML=colGridHTML();const c=$('#fcount');if(c)c.innerHTML=colCountTxt();return;}const o=e.target.closest('[data-opt]');if(o)UI[o.dataset.opt]=o.checked;});
+    if(inBuilder())return render();const g=$('#colgrid');if(g)g.innerHTML=colGridHTML();const c=$('#fcount');if(c)c.innerHTML=colCountTxt();return;}const o=e.target.closest('[data-opt]');if(o)UI[o.dataset.opt]=o.checked;});
 function colUpdate(e){const el=e.target.closest('[data-col]');if(!el)return false;UI.col[el.dataset.col]=el.value;const g=$('#colgrid');if(g)g.innerHTML=colGridHTML();const c=$('#fcount');if(c)c.innerHTML=colCountTxt();return true;}
+// « Tout retirer » : la confirmation s'annule dès qu'on fait défiler la page
+window.addEventListener('scroll',()=>{if(UI.buyAsk==='dkclear'){UI.buyAsk=null;render();}},{passive:true});
 document.addEventListener('input',e=>{if(e.target.id==='dkname'&&UI.ded){const el=e.target,u=el.value.toUpperCase();if(u!==el.value){const p=el.selectionStart;el.value=u;try{el.setSelectionRange(p,p);}catch(_){}}UI.ded.name=u;const b=document.querySelector('[data-a="dksave"]');if(b)b.disabled=!(e.target.value.trim()&&dedDirty());return;}if(e.target.dataset&&e.target.dataset.af){const el=e.target,k=el.dataset.af;if(k==='name'){const v=cleanName(el.value);if(v!==el.value)el.value=v;}UI.af[k]=el.value;return;}if(/^nm[01]$/.test(e.target.id||'')){const el=e.target,v=cleanName(el.value);if(v!==el.value){const pos=Math.min(v.length,el.selectionStart||v.length);el.value=v;try{el.setSelectionRange(pos,pos);}catch(_){}}return;}if(colUpdate(e))return;const n=e.target.closest('[data-note]');if(n&&HIST[+n.dataset.note])HIST[+n.dataset.note].notes=n.value;});
 // Fenêtre Filtres ouverte : la collection derrière ne bouge pas
 document.addEventListener('wheel',e=>{if(UI.colf&&UI.tab==='cartes')e.preventDefault();},{passive:false});
