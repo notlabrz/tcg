@@ -828,8 +828,9 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 .dkadd .dkin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font-size:20px;font-weight:800;color:#fff;background:#000b;padding:3px 10px;border-radius:10px;pointer-events:none}
 .dkadd.max:not(.in){opacity:.45}
 .coin3d.flat .cface{background:color-mix(in srgb,var(--cc) 92%,#fff);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--cc) 70%,#000),inset 0 0 0 8px color-mix(in srgb,var(--cc) 82%,#fff),0 6px 16px #0009}
-.dkbtns .backbtn.dkb{left:auto;transform:none}
-.dkbtns .dkb:first-child{right:calc(50% + 6px)}.dkbtns .dkb.dks{left:calc(50% + 6px);right:auto;background:var(--accent);color:#1a1400;border-color:var(--accent);font-family:'Exo 2',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:15px}
+.dkbtns{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));z-index:34;display:flex;gap:12px;white-space:nowrap}
+.dkbtns .backbtn.dkb{position:static;left:auto;transform:none}
+.dkbtns .dkb.dks{background:var(--accent);color:#1a1400;border-color:var(--accent);font-family:'Exo 2',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:15px}
 .dkbtns .dkb.dks:disabled{background:var(--panel2);color:var(--muted);border-color:#5a6480;opacity:.7}
 .dked{padding-bottom:110px}.dkdelw{text-align:center;margin-top:6px}.dkdel{background:none;border:0;color:#f85149;font-size:14px;text-decoration:underline;padding:8px}.dkdel:hover{background:none}
 .modal.dkq{max-width:380px;text-align:center}.dkq p{color:var(--muted);margin:6px 0 16px}.dkqb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.dkqb button{padding:10px 16px}
@@ -842,6 +843,13 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 .dbgrid{margin-top:12px!important}
 .dbgrid>*{min-width:0}.dbgrid .card{width:100%!important;min-width:0!important;max-width:none!important}
 .dbgrid.c5 .card .nm{font-size:10px}.dbgrid.c5 .card .top{font-size:8px}.dbgrid.c5 .card .txt{font-size:8.5px}
+.dktitle{position:relative}.dkmw{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:25}
+.dkdots{width:30px;height:30px;padding:0 0 6px;border-radius:9px;font-size:18px;font-weight:800;line-height:1;letter-spacing:1px}
+.dkmbg{position:fixed;inset:0;z-index:24}
+.dkmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:26;min-width:190px;background:var(--panel);border:1px solid #5a6480;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 30px #000a}
+.dkmenu button{text-align:left;border:0;background:none;padding:10px 12px;border-radius:9px;font-size:14.5px}.dkmenu button:hover{background:var(--panel2)}
+.dkmenu button.red{color:#f85149}.dkmenu button:disabled{opacity:.4}
+.modal.dkq{padding-top:16px}.dkq h3{font-size:22px;margin:0 0 4px}.dkqb{flex-wrap:nowrap!important}.dkqb button{flex:1;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -864,7 +872,7 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.43.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
+const APP_VERSION = 'v1.43.3';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
 const CONFIG = {
   actionsPerTurn: 3,
   startHand: 6,
@@ -1760,7 +1768,7 @@ function render(){
   { const n=UI.nav.combat.join('/'); document.body.classList.toggle('noscroll',UI.tab==='combat'&&!G&&['','solo','versus','solo/journalier','versus/prive'].includes(n)); }
   if(!inMatch){UI.gmenu=false;UI.sheet=null;if(UI.mmodal)UI.mmodal=null;}
   const _ms=$('#modal .mscroll'),_mst=_ms?_ms.scrollTop:0;
-  $('#modal').innerHTML = UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Rester</button><button class="primary xo" data-a="dkleave">Quitter sans sauvegarder</button></div></div></div>`:UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
+  $('#modal').innerHTML = UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
     return `<button class="avcir ${sel?'sel':''} ${cur?'cur':''}" data-a="avsel:${a.k||'base'}" aria-label="${a.n}"><span class="shopav">${a.k?avatarHTML(a.k):AVATAR_SVG}</span></button>`;}).join('')}</div>
     ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?`<div class="modal-bg" data-a="logoutno"><div class="modal qmodal"><h3 class="xo">Se déconnecter ?</h3><div class="qbtns"><button data-a="logoutno">Non</button><button class="primary xo" data-a="acclogout">Oui</button></div></div></div>`:UI.detail?renderDetail(UI.detail):UI.colf&&UI.tab==='cartes'?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
@@ -1899,12 +1907,13 @@ function renderDeckEditor(id){
   const ident=`<div class="box dkid"><div class="dkit"><span class="dkl">Type</span><div class="dkv"><span class="dktype xo" style="color:${t.color};border-color:${t.color}">${t.name}</span></div></div>
     <div class="dkit"><span class="dkl">Sleeves</span><button class="dkv dkpick" data-a="cospick:sleeve" aria-label="Changer les sleeves">${cos('sleeve',D.sleeve)}</button></div>
     <div class="dkit"><span class="dkl">Pièce</span><button class="dkv dkpick" data-a="cospick:coin" aria-label="Changer la pièce">${cos('coin',D.coin)}</button></div></div>`;
-  return `<div class="page ctr dked"><h2 class="ptitle">${saved?'Modifier le deck':'Nouveau deck'}</h2>
+  const full10=(ACC.p.custom_decks||[]).length>=CUSTOM_MAX;
+  const menu=UI.dkmenu?`<div class="dkmbg" data-a="dkmenu"></div><div class="dkmenu"><button data-a="dkdup" ${saved&&!full10?'':'disabled'}>Dupliquer le deck</button><button class="red" data-a="dkdel" data-buy="dkdel">${UI.buyAsk==='dkdel'?'Confirmer la suppression':'Supprimer le deck'}</button></div>`:'';
+  return `<div class="page ctr dked"><div class="dktitle"><h2 class="ptitle">${saved?'Modifier le deck':'Nouveau deck'}</h2><div class="dkmw"><button class="dkdots" data-a="dkmenu" aria-label="Options du deck">…</button>${menu}</div></div>
     <div class="box sbox dkname"><label class="dkl" for="dkname">Nom du deck</label><input id="dkname" maxlength="24" value="${esc(D.name)}" autocomplete="off" autocapitalize="characters"></div>
     ${ident}
     <div class="box sbox"><div class="dkcount"><span class="xo">Cartes du deck</span><b class="${full?'full':''}">${tot} / ${CUSTOM_SIZE}</b></div>
       <div style="margin-top:10px">${slotsHTML('dbopen')}</div></div>
-    ${saved?`<div class="dkdelw"><button class="dkdel" data-a="dkdel" data-buy="dkdel">${UI.buyAsk==='dkdel'?'Confirmer la suppression du deck':'Supprimer ce deck'}</button></div>`:''}
     <div class="dkbtns"><button class="backbtn dkb" data-a="dkback"><span class="bchev">‹</span> Retour</button><button class="backbtn dkb dks" data-a="dksave" ${dirty&&D.name.trim()?'':'disabled'}>Sauvegarder</button></div>
   </div>`;
 }
@@ -3088,12 +3097,16 @@ const H = {
   dksave(){const D=UI.ded;if(!ACC.p||!D)return;const name=D.name.replace(/[<>&"'`]/g,'').trim().slice(0,24);if(!name){toast('Donne un nom à ton deck');return;}
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);
     accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,coin:D.coin,sleeve:D.sleeve}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
+  dkmenu(){UI.dkmenu=!UI.dkmenu;UI.buyAsk=null;render();},
+  dkdup(){const D=UI.ded;if(!ACC.p||!D||(ACC.p.custom_decks||[]).length>=CUSTOM_MAX)return;UI.dkmenu=false;
+    const cards={};dedList().forEach(([id,n])=>cards[id]=n);const name=('COPIE '+D.name).slice(0,24);
+    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:rid(),name,cards,coin:D.coin,sleeve:D.sleeve}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck dupliqué !');});},
   dkback(){if(!UI.ded)return;if(dedDirty()){UI.dkquit=true;return render();}UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);render();},
   dkstay(_,e,el){if(e&&el&&el.classList.contains('modal-bg')&&e.target!==el)return;UI.dkquit=false;render();},
   dkleave(){UI.dkquit=false;UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);render();},
   dkdel(){const D=UI.ded;if(!ACC.p||!D)return;const saved=(ACC.p.custom_decks||[]).some(d=>d.id===D.id);
-    if(!saved){UI.ded=null;UI.nav.cartes=['decks','mes'];return render();}
-    if(UI.buyAsk!=='dkdel'){UI.buyAsk='dkdel';return render();}UI.buyAsk=null;
+    if(!saved){UI.ded=null;UI.dkmenu=false;UI.nav.cartes=['decks','mes'];return render();}
+    if(UI.buyAsk!=='dkdel'){UI.buyAsk='dkdel';return render();}UI.buyAsk=null;UI.dkmenu=false;
     accRun(async()=>{const r=await SB.rpc('delete_deck',{p_id:D.id});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];toast('Deck supprimé');});},
   dfold(g){UI.dfold=UI.dfold||{};UI.dfold[g]=!UI.dfold[g];render();},
   achopen(k){UI.achOpen=UI.achOpen===k?null:k;render();},
