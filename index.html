@@ -859,6 +859,8 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 .ownsetup{position:relative}.ownsetup .fdown{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-size:9.5px;font-weight:700;background:#0d1016;border:1px solid var(--line);color:var(--muted);padding:1px 7px;border-radius:8px;white-space:nowrap;z-index:2}
 .killghost{position:fixed;z-index:31;pointer-events:none}.killghost>.mcard{height:100%}
 .bover.hold{opacity:0;pointer-events:none}.bover{transition:opacity .3s}
+.fnum{position:fixed;z-index:40;pointer-events:none;font-family:'Exo 2',sans-serif;font-style:italic;font-weight:900;font-size:30px;text-shadow:0 2px 0 #000,0 0 12px #000}
+.fnum.dmg{color:#ff5a4e}.fnum.heal{color:#4ee07a}
 </style>
 </head>
 <body>
@@ -881,7 +883,7 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.44.4';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
+const APP_VERSION = 'v1.45.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
 const CONFIG = {
   actionsPerTurn: 3,
   startHand: 6,
@@ -1172,11 +1174,47 @@ function killLeft(){
 let KILL_T=null;
 function atkHold(){const left=killLeft();if(left<=0)return false;
   if(!KILL_T)KILL_T=setTimeout(()=>{KILL_T=null;render();},left+30);return true;}
+function floatNum(el,txt,cls,delay){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fnum '+cls;f.textContent=txt;
+  f.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height*.35}px`;document.body.appendChild(f);
+  const a=f.animate([{transform:'translate(-50%,0) scale(.6)',opacity:0},{transform:'translate(-50%,-14px) scale(1.15)',opacity:1,offset:.25},{transform:'translate(-50%,-46px) scale(1)',opacity:0}],{duration:1000,delay:delay||0,easing:'ease-out',fill:'both'});a.onfinish=()=>f.remove();}
+// Combattant vaincu hors attaque (Frappe, capacité, brûlure…) : une copie tremble puis disparaît à sa place
+function deathGhost(r,html,delay){
+  const gh=document.createElement('div');gh.className='killghost';gh.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;gh.innerHTML=html;
+  document.body.appendChild(gh);
+  const hide=()=>{const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),o=e&&e.closest('.board .mcard,.board .mempty');if(o&&!gh.contains(o))o.style.visibility='hidden';return o;};
+  let occ=hide();
+  const a=gh.animate([{transform:'none'},{transform:'translateX(-8px) rotate(-3deg)',offset:.3},{transform:'translateX(8px) rotate(3deg)',offset:.5},{transform:'none',opacity:1,offset:.62},{transform:'scale(.6) rotate(8deg)',opacity:0,filter:'brightness(2)'}],{duration:760,delay:delay||0,easing:'ease-out',fill:'both'});
+  a.onfinish=()=>{gh.remove();render();};
+}
+function hpFx(){
+  if(!G||UI.tab!=='combat'||G.phase==='setup'||!G.revealed){UI.hpPrev=null;return;}
+  const key=G.flip+':'+G.round,cur={},info={};[0,1].forEach(p=>mine(p).forEach(c=>{cur[c.uid]=c.dmg||0;info[c.uid]={p,id:c.id,rem:curDef(c)};}));
+  const disc=[0,1].map(p=>PL(p).discard.length);
+  const old=UI.hpPrev&&UI.hpPrev.key===key?UI.hpPrev:null;UI.hpPrev={key,m:cur,info,disc};if(!old)return;const prev=old.m;
+  // vaincus hors attaque : partis du plateau et arrivés au cimetière (l'écran n'est pas encore redessiné ici)
+  Object.keys(prev).filter(u=>!(u in cur)).forEach(u=>{const o=old.info[u];if(!o||disc[o.p]<=old.disc[o.p]||!PL(o.p).discard.includes(o.id))return;
+    if(UI.atkFx&&!UI.atkFx.done&&String(UI.atkFx.d)===u)return; // l'attaque gère déjà son K.O.
+    const el=document.querySelector(`.board .mcard[data-uid="${u}"]`);if(!el)return;
+    const r=el.getBoundingClientRect(),h=el.outerHTML.replace(/ data-(a|drag|uid|drop)="[^"]*"/g,'');
+    requestAnimationFrame(()=>{deathGhost(r,h,0);floatNum({getBoundingClientRect:()=>r},'-'+o.rem,'dmg',0);});});
+  const ch=Object.keys(cur).filter(u=>u in prev&&cur[u]!==prev[u]);if(!ch.length)return;
+  requestAnimationFrame(()=>ch.forEach(u=>{
+    const el=document.querySelector(`.board .mcard[data-uid="${u}"]`);if(!el||!el.animate)return;const d=cur[u]-prev[u];
+    const byAtk=UI.atkFx&&!UI.atkFx.done&&String(UI.atkFx.d)===u; // l'attaque a déjà son propre tremblement
+    if(d>0){if(!byAtk)el.animate([{transform:'none',filter:'none'},{transform:'translateX(-7px) rotate(-2.5deg)',filter:'brightness(1.4) saturate(2) hue-rotate(-25deg)'},{transform:'translateX(7px) rotate(2.5deg)'},{transform:'translateX(-4px)'},{transform:'none',filter:'none'}],{duration:420,easing:'ease-out'});
+      floatNum(el,'-'+d,'dmg',byAtk?300:0);}
+    else{el.animate([{boxShadow:'0 0 0 0 #3fb95000',filter:'none'},{boxShadow:'0 0 22px 7px #3fb950d9',filter:'brightness(1.25) saturate(1.3)',offset:.4},{boxShadow:'0 0 0 0 #3fb95000',filter:'none'}],{duration:900,easing:'ease-out'});
+      floatNum(el,'+'+(-d),'heal',0);}
+  }));
+}
 function attackFx(){
   if(!G||UI.tab!=='combat') return;
   if(G.fxAtk){const key=G.flip+':'+G.round+':'+G.fxAtk.n;
     if(UI.fxAtkSeen!==key){UI.fxAtkSeen=key;UI.atkFx={t0:performance.now(),a:G.fxAtk.a,d:G.fxAtk.d,p:G.fxAtk.p,dc:G.fxAtk.dc};}}
-  const F=UI.atkFx; if(!F) return;
+  if(UI.atkFx) requestAnimationFrame(attackFxApply); // après la mise à jour de l'écran
+}
+function attackFxApply(){
+  const F=UI.atkFx; if(!F||!G) return;
   const el=performance.now()-F.t0; if(el>(F.kill?1000:620)){UI.atkFx=null;return;}
   // champion vaincu : une copie reste affichée à sa place pendant l'attaque, puis disparaît
   if(!F.done&&!document.querySelector(`.mcard[data-uid="${F.d}"]`)&&F.dc){
@@ -1185,12 +1223,12 @@ function attackFx(){
       if(!F.kill){F.kill=true;const r=occ.getBoundingClientRect(),gh=document.createElement('div');gh.className='killghost';
         gh.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;gh.innerHTML=mBoardCard(1-F.p,F.dc,true);
         gh.querySelectorAll('[data-a],[data-drag],[data-uid]').forEach(x=>{x.removeAttribute('data-a');x.removeAttribute('data-drag');x.removeAttribute('data-uid');});
-        document.body.appendChild(gh);F.ghost=gh;const t=performance.now()-F.t0;
+        document.body.appendChild(gh);F.ghost=gh;const t=performance.now()-F.t0;if(t<300)floatNum(gh,'-'+curDef(F.dc),'dmg',300-t);
         const g1=gh.animate([{transform:'none'},{transform:'translateX(-8px) rotate(-3deg)',offset:.3},{transform:'translateX(8px) rotate(3deg)',offset:.5},{transform:'none',opacity:1,offset:.62},{transform:'scale(.6) rotate(8deg)',opacity:0,filter:'brightness(2)'}],{duration:700,delay:280,easing:'ease-out',fill:'both'});
         g1.currentTime=t;g1.onfinish=()=>{F.done=true;gh.remove();render();document.querySelectorAll('.board .mcard,.board [data-drop="champ"]').forEach(x=>x.style.visibility='');};}}
   }
   // l'écran peut être redessiné pendant l'animation : on la reprend où elle en était
-  requestAnimationFrame(()=>{
+  {
     const A=document.querySelector(`.mcard[data-uid="${F.a}"]`),D=document.querySelector(`.mcard[data-uid="${F.d}"]`);
     if(!A||!A.animate||A.dataset.fx==='1') return; A.dataset.fx='1';
     const ra=A.getBoundingClientRect(),tgt=D||F.ghost||document.querySelector(`[data-drop="champ"][data-p="${1-F.p}"]`);
@@ -1201,7 +1239,7 @@ function attackFx(){
     const a1=A.animate([{transform:'none'},{transform:`translate(${dx*.15}px,${dy*.15}px) scale(.94)`,offset:.25},{transform:`translate(${dx*.62}px,${dy*.62}px) scale(1.12)`,offset:.5},{transform:'none'}],{duration:600,easing:'ease-in-out'});
     a1.currentTime=t;
     if(D&&D.dataset.fx!=='1'){D.dataset.fx='1';const a2=D.animate([{transform:'none'},{transform:'translateX(-8px) rotate(-3deg)'},{transform:'translateX(8px) rotate(3deg)'},{transform:'translateX(-4px)'},{transform:'none'}],{duration:360,delay:280,easing:'ease-out'});a2.currentTime=t;}
-  });
+  }
 }
 function checkFlip(){
   if(!G||!G.flip||UI.flipSeen===G.flip||UI.tab!=='combat'||document.getElementById('coinflip')) return;
@@ -1851,6 +1889,7 @@ function render(){
   if(typeof checkFlip==='function') setTimeout(checkFlip,0);
   if(typeof aiSchedule==='function') setTimeout(aiSchedule,0);
   attackFx();
+  hpFx();
   const ha=$('#hacc'); if(ha&&typeof levelOf==='function'){const av=`<span class="havatar">${avatarHTML(ACC.p&&ACC.p.avatar)}</span>`;
     if(ACC.p){const L=levelOf(ACC.p.points);ha.className='hacc on';ha.innerHTML=`${av}<span class="hinfo"><span class="hname">${esc(ACC.p.name)}</span><span class="hlv"><b>Niv. ${L.lv}</b><span class="hbar"><i style="width:${Math.round(L.rest/L.need*100)}%"></i></span></span></span>`;}
     else{ha.className='hacc';ha.innerHTML=`${av}<span class="hguest">Compte invité</span>`;}}
@@ -2641,7 +2680,7 @@ function canPlayNow(p){return !!G&&G.phase==='actions'&&!G.pending.length&&!G.ha
 function bslot(p,c,champ){
   const hidden=G.phase==='setup'&&!G.revealed;
   if(c&&hidden&&champ&&handVisible(p)){const drop=!PL(p).ready&&(G.online?p===MY_SEAT:p===G.cur);
-    return `<div class="ownsetup" ${drop?`data-drop="champ" data-p="${p}"`:''}>${mBoardCard(p,c,champ)}</div>`;}
+    const h=mBoardCard(p,c,champ);return drop?h.replace('<div class="mcard','<div data-drop="champ" data-p="'+p+'" class="mcard'):h;}
   return c?(hidden?backHTML(p,'mcard',champ&&!PL(p).ready&&(G.online?p===MY_SEAT:p===G.cur)?`data-drop="champ" data-p="${p}"`:''):mBoardCard(p,c,champ)):`<div class="mempty" ${!champ&&canPlayNow(p)?'data-drop="bench"':champ?`data-drop="champ" data-p="${p}"`:''}>${champ?'—':'libre'}</div>`;
 }
 // Échange possible avec ce combattant du banc (coût, Étreinte)
@@ -3087,7 +3126,7 @@ const H = {
     MY_SEAT=0;UI.confirmQuit=false;UI.flipSeen=null;
     newMatch({ai:{level:k,seat:1},decks:[resolveDeck(0),aiDeckOfDay(i)],names:[ACC.p.name,'IA '+AI_LEVELS[i].n],avatars:[ACC.p.avatar||'',''],mode:'blitz',variant:'std',hideHands:false,online:true});
     window.scrollTo(0,0);render();},
-  aiback(){const G0=G;G=null;UNDO=[];MY_SEAT=null;UI.tab='combat';UI.nav.combat=['solo','journalier',G0&&G0.ai&&!aiDone(G0.ai.level)?G0.ai.level:''].filter(Boolean);window.scrollTo(0,0);render();},
+  aiback(){const G0=G,won=!!(G0&&G0.ai&&G0.lastWinner===MY_SEAT);G=null;UNDO=[];MY_SEAT=null;UI.tab='combat';UI.nav.combat=['solo','journalier',G0&&G0.ai&&!won&&!aiDone(G0.ai.level)?G0.ai.level:''].filter(Boolean);window.scrollTo(0,0);render();},
   ssel(uid){setupToggle(+uid);render();},
   // préparation par glisser-déposer : choisit ce ✯ comme champion et valide
   setdrop(uid){uid=+uid;if(!G||G.phase!=='setup')return;const seat=seatOfHand(uid);if(seat<0||PL(seat).ready)return;
