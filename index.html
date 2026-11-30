@@ -850,6 +850,13 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 .dkmenu button{text-align:left;border:0;background:none;padding:10px 12px;border-radius:9px;font-size:14.5px}.dkmenu button:hover{background:var(--panel2)}
 .dkmenu button.red{color:#f85149}.dkmenu button:disabled{opacity:.4}
 .modal.dkq{padding-top:16px}.dkq h3{font-size:22px;margin:0 0 4px}.dkqb{flex-wrap:nowrap!important}.dkqb button{flex:1;white-space:nowrap}
+.fxb .fxt{font-size:clamp(30px,9vw,46px);color:#fff;text-align:center;padding:0 16px;text-shadow:0 4px 18px #000;animation:fxpop .35s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes fxpop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.mcard.flipin{animation:cardflip .7s ease-out both;transform-style:preserve-3d}
+@keyframes cardflip{0%{transform:perspective(700px) rotateY(180deg)}100%{transform:perspective(700px) rotateY(0)}}
+.mcard .flipback{position:absolute;inset:-1px;border-radius:inherit;z-index:5;animation:flipback .7s steps(1,end) both;pointer-events:none}
+@keyframes flipback{0%{opacity:1}50%,100%{opacity:0}}
+.mcard{position:relative}
 </style>
 </head>
 <body>
@@ -872,7 +879,7 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.43.3';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
+const APP_VERSION = 'v1.44.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
 const CONFIG = {
   actionsPerTurn: 3,
   startHand: 6,
@@ -1118,12 +1125,49 @@ function sleeveCSS(k){const sk=sleeveK(k);if(sk!==k)return sleeveCSS(sk);if(SLV[
   else{const c=deckColor(k);g1=hexMix(c,'#000000',.35);g2=hexMix(c,'#000000',.78);lt=hexMix(c,'#ffffff',.55);ic=COIN_IC[DECK_COIN[k]||'drop'];}
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 98" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g1}"/><stop offset="1" stop-color="${g2}"/></linearGradient><pattern id="p" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="7" fill="#fff" opacity="${cs&&!cs.neb?'.12':'.06'}"/></pattern></defs><rect width="70" height="98" fill="url(#g)"/>${extra}<rect width="70" height="98" fill="url(#p)"/><rect x="4.5" y="4.5" width="61" height="89" rx="5" fill="none" stroke="${lt}" stroke-opacity=".6" stroke-width="1.2"/><circle cx="35" cy="49" r="15.5" fill="#00000055" stroke="${lt}" stroke-opacity=".85" stroke-width="1.4"/><g transform="translate(25 39) scale(.8333)" fill="${lt}" color="${lt}">${ic}</g></svg>`;
   return SLV[k]=`background:url("data:image/svg+xml,${encodeURIComponent(svg)}") center/cover no-repeat`;}
-function backHTML(p,cls){return `<div class="${cls} back slv" style='${sleeveCSS(G.decks[p])}'></div>`;}
+function backHTML(p,cls,attrs){return `<div class="${cls} back slv" style='${sleeveCSS(G.decks[p])}' ${attrs||''}></div>`;}
 function coinFaces(k){k=coinK(k);const ic=COS(k)?'<text x="12" y="16.3" text-anchor="middle" font-family="\'Exo 2\',sans-serif" font-weight="900" font-style="italic" font-size="10.5">DC</text>':COIN_IC[DECK_COIN[k]||'drop'];
   return `<div class="cface front"><svg viewBox="0 0 24 24" fill="currentColor">${ic}</svg></div><div class="cface back"><span>✯</span></div>`;}
 function coinColor(k){k=coinK(k);const cs=COS(k);return cs?cs.c:deckColor(k);}
 function coinStill(k,cls){k=coinK(k);return `<div class="dkcoin ${cls||''}"><div class="coin3d still ${COS(k)?(COS(k).base?'flat':'metal'):''}" style="--cc:${coinColor(k)}">${coinFaces(k)}</div></div>`;}
 // Affiche une fois par match le lancer de pièce : chaque joueur voit la pièce de son propre deck
+/* ---- Effets de match : annonces plein écran, cartes qui se retournent, attaque ---- */
+const FXQ=[];let FXON=false;
+const fxBusy=()=>FXON||FXQ.length>0;
+function fxBanner(txt,ms){FXQ.push([txt,ms||1300]);if(!FXON)fxNext();}
+function fxNext(){
+  if(document.getElementById('coinflip')){FXON=true;return setTimeout(fxNext,250);} // après le lancer de pièce
+  const it=FXQ.shift(); if(!it){FXON=false;return;} FXON=true;
+  const el=document.createElement('div');el.className='cflip fxb';el.innerHTML=`<div class="fxt xo">${it[0]}</div>`;
+  document.body.appendChild(el);let gone=false;
+  const close=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>{el.remove();fxNext();},300);};
+  el.addEventListener('click',close);setTimeout(close,it[1]);
+}
+function matchFx(){
+  if(!G||UI.tab!=='combat') return;
+  const rk=G.flip+':'+G.round, me=G.online?MY_SEAT:null;
+  const atkNew=!!(G.fxAtk&&UI.fxAtkSeen!==rk+':'+G.fxAtk.n);
+  if(G.revealed&&UI.fxRev!==rk){UI.fxRev=rk;
+    if(G.turn<=1){UI.revealAt=Date.now();setTimeout(()=>{if(G)fxBanner(G.round>1?`Manche ${G.round} !`:'Début du match !');},800);}}
+  if(G.phase==='actions'&&!isOver()){const tk=rk+':'+G.turn;
+    if(UI.fxTurn!==tk){UI.fxTurn=tk;
+      if(me==null||G.cur===me){const t=me==null?`Au tour de ${esc(G.names[G.cur])}`:'À ton tour';
+        const wait=Date.now()-(UI.revealAt||0)<1500?850:atkNew?700:0;
+        wait?setTimeout(()=>fxBanner(t),wait):fxBanner(t);}}}
+}
+// Animation d'une attaque : le champion fonce sur le champion adverse, qui tremble
+function attackFx(){
+  if(!G||!G.fxAtk||UI.tab!=='combat') return;
+  const key=G.flip+':'+G.round+':'+G.fxAtk.n; if(UI.fxAtkSeen===key) return; UI.fxAtkSeen=key;
+  const A=document.querySelector(`.mcard[data-uid="${G.fxAtk.a}"]`), D=document.querySelector(`.mcard[data-uid="${G.fxAtk.d}"]`);
+  if(!A||!A.animate) return;
+  const ra=A.getBoundingClientRect(),tgt=D||document.querySelector(`[data-drop="champ"][data-p="${1-G.fxAtk.p}"]`);
+  let dx=0,dy=(G.fxAtk.p===(G.online?MY_SEAT:0)?-1:1)*120;
+  if(tgt){const rd=tgt.getBoundingClientRect();dx=(rd.left+rd.width/2)-(ra.left+ra.width/2);dy=(rd.top+rd.height/2)-(ra.top+ra.height/2);}
+  A.style.zIndex=30;A.style.position=A.style.position||'relative';
+  A.animate([{transform:'none'},{transform:`translate(${dx*.18}px,${dy*.18}px) scale(.94)`,offset:.25},{transform:`translate(${dx*.62}px,${dy*.62}px) scale(1.1)`,offset:.5},{transform:'none'}],{duration:560,easing:'ease-in-out'});
+  if(D) D.animate([{transform:'none'},{transform:'translateX(-7px) rotate(-3deg)'},{transform:'translateX(7px) rotate(3deg)'},{transform:'translateX(-4px)'},{transform:'none'}],{duration:340,delay:270,easing:'ease-out'});
+}
 function checkFlip(){
   if(!G||!G.flip||UI.flipSeen===G.flip||UI.tab!=='combat'||document.getElementById('coinflip')) return;
   UI.flipSeen=G.flip;
@@ -1261,13 +1305,25 @@ function setupToggle(uid){
   const sel=G.setupSel[seat], i=sel.indexOf(uid);
   if(i>=0) sel.splice(i,1); else if(sel.length<CONFIG.maxStarters) sel.push(uid); else if(CONFIG.maxStarters===1) sel[0]=uid;
 }
+// Préparation : on pose son champion face cachée (on peut encore en changer), puis on valide
+function setupPlace(seat,uid){
+  const P=PL(seat); if(P.ready) return;
+  const i=P.hand.findIndex(h=>h.uid===uid); if(i<0) return;
+  if(P.champion) P.hand.push({uid:nu(),id:P.champion.id}); // l'ancien choix revient en main
+  P.champion=makeC(P.hand.splice(i,1)[0].id,true); G.setupSel[seat]=[];
+}
 function setupConfirm(seat){
   if(seat==null) seat=G.cur;
   const P=PL(seat), sel=G.setupSel[seat];
-  const ids=sel.map(u=>{const i=P.hand.findIndex(h=>h.uid===u);return P.hand.splice(i,1)[0].id;});
-  P.champion=makeC(ids[0],true); P.bench=ids.slice(1).map(id=>makeC(id,true));
-  log(`${G.names[seat]} pose ${ids.length} combattant${s_(ids.length)} face cachée.`,'sys');
-  if(!PL(1-seat).champion){ if(!G.online){G.cur=1-seat;G.handoff=G.hide;} return; }
+  if(sel.length&&!P.champion){
+    const ids=sel.map(u=>{const i=P.hand.findIndex(h=>h.uid===u);return P.hand.splice(i,1)[0].id;});
+    P.champion=makeC(ids[0],true); P.bench=ids.slice(1).map(id=>makeC(id,true)); G.setupSel[seat]=[];
+  }
+  if(!P.champion||P.ready) return;
+  P.ready=true;
+  const nb=1+P.bench.length;
+  log(`${G.names[seat]} pose ${nb} combattant${s_(nb)} face cachée.`,'sys');
+  if(!PL(1-seat).ready){ if(!G.online){G.cur=1-seat;G.handoff=G.hide;} return; }
   G.revealed=true;
   [0,1].forEach(p=>{const P=PL(p);log(`Révélation · ${G.names[p]} : champion ${nm(P.champion)}${P.bench.length?`, banc ${P.bench.map(nm).join(' et ')}`:', banc vide'}.`);});
   G.cur=G.first; startTurn();
@@ -1499,6 +1555,7 @@ function doAttack(kind){
   if(kind==='spe'){G.actions-=speCost(a.id); if(sp.kw==='pari'){coin=Math.random()<.5; log(`🪙 Pari : la pièce tombe sur ${coin?'FACE':'PILE'}.`,coin?'good':'bad');}}
   else G.actions-=atkCost();
   const k=attackCalc(kind,coin);
+  G.fxAtk={n:((G.fxAtk&&G.fxAtk.n)||0)+1,a:a.uid,d:d.uid,p}; // pour l'animation de l'attaque
   log(`⚔ ${nm(a)} attaque ${nm(d)} (${kind==='spe'?'attaque spéciale '+speLabel(card):'attaque de base'}) : ${k.txt}.`);
   if(!k.miss){G.maxHit=G.maxHit||[0,0];G.maxHit[p]=Math.max(G.maxHit[p]||0,k.dmg);damage(1-p,d,k.dmg,p);}
   if(!k.miss&&!mine(1-p).includes(d)&&abIs(card,'frenesie')&&A.champion===a){
@@ -1732,13 +1789,13 @@ function aiSetup(seat,level){
 // Moteur : l'IA joue un coup à la fois, avec un petit délai pour qu'on voie ce qu'elle fait
 let AI_T=null;
 function aiNeeds(){if(!G||!G.ai)return false;const s=G.ai.seat;
-  if(G.phase==='setup') return !PL(s).champion;
+  if(G.phase==='setup') return !PL(s).ready;
   return !isOver()&&G.phase==='actions'&&actingPlayer()===s;}
 function aiSchedule(){
   if(AI_T||!aiNeeds()) return;
   AI_T=setTimeout(()=>{AI_T=null;if(!aiNeeds())return;
-    if(document.getElementById('coinflip')||(typeof DRAG!=='undefined'&&DRAG.on)) return aiSchedule();
-    aiStep();render();},G.phase==='setup'?600:800);
+    if(document.getElementById('coinflip')||fxBusy()||(typeof DRAG!=='undefined'&&DRAG.on)) return aiSchedule();
+    aiStep();render();},G.phase==='setup'?600:1000);
 }
 function aiStep(){
   const s=G.ai.seat,lv=G.ai.level;
@@ -1753,10 +1810,12 @@ function aiStep(){
 function render(){
   if(typeof DRAG!=='undefined'&&DRAG.on){DRAG.later=true;return;} // pas de rendu pendant un glisser (il est fait au lâcher)
   if(G&&G.deckDefs) regDeckDefs(G.deckDefs); // decks perso des joueurs de la partie
+  matchFx();
   if(typeof hidePop==='function') hidePop();
   if(typeof checkReward==='function') checkReward();
   if(typeof checkFlip==='function') setTimeout(checkFlip,0);
   if(typeof aiSchedule==='function') setTimeout(aiSchedule,0);
+  attackFx();
   const ha=$('#hacc'); if(ha&&typeof levelOf==='function'){const av=`<span class="havatar">${avatarHTML(ACC.p&&ACC.p.avatar)}</span>`;
     if(ACC.p){const L=levelOf(ACC.p.points);ha.className='hacc on';ha.innerHTML=`${av}<span class="hinfo"><span class="hname">${esc(ACC.p.name)}</span><span class="hlv"><b>Niv. ${L.lv}</b><span class="hbar"><i style="width:${Math.round(L.rest/L.need*100)}%"></i></span></span></span>`;}
     else{ha.className='hacc';ha.innerHTML=`${av}<span class="hguest">Compte invité</span>`;}}
@@ -2546,7 +2605,7 @@ function mBar(p,right){
 function canPlayNow(p){return !!G&&G.phase==='actions'&&!G.pending.length&&!G.handoff&&p===G.cur&&mine_(p);}
 function bslot(p,c,champ){
   const hidden=G.phase==='setup'&&!G.revealed;
-  return c?(hidden?backHTML(p,'mcard'):mBoardCard(p,c,champ)):`<div class="mempty" ${!champ&&canPlayNow(p)?'data-drop="bench"':champ?`data-drop="champ" data-p="${p}"`:''}>${champ?'—':'libre'}</div>`;
+  return c?(hidden?backHTML(p,'mcard',champ&&!PL(p).ready&&(G.online?p===MY_SEAT:p===G.cur)?`data-drop="champ" data-p="${p}"`:''):mBoardCard(p,c,champ)):`<div class="mempty" ${!champ&&canPlayNow(p)?'data-drop="bench"':champ?`data-drop="champ" data-p="${p}"`:''}>${champ?'—':'libre'}</div>`;
 }
 // Échange possible avec ce combattant du banc (coût, Étreinte)
 function swapOk(uid){const P=cp(),b=P.bench.find(x=>x.uid===uid);return !!b&&!!P.champion&&!isHeld(P.champion)&&G.actions>=swapCost(b);}
@@ -2580,7 +2639,8 @@ function mBoardCard(p,c,isChamp){
   const rep=pd&&pd.kind==='replace'&&pd.p===p&&mine_(p);
   const drag=isChamp?(canPlayNow(p)&&(canAttack('base')||swapTargets().length)?`data-drag="c:${c.uid}"`:'')
     :rep?`data-drag="r:${c.uid}"`:canPlayNow(p)&&swapOk(c.uid)?`data-drag="b:${c.uid}"`:'';
-  return `<div class="mcard ${target?'target':''}" style="--tc:${cardColor(card)}" data-a="${act}" data-card="${c.id}" data-uid="${c.uid}" ${drag}>
+  const fe=UI.revealAt?Date.now()-UI.revealAt:1e9,fl=fe<750;
+  return `<div class="mcard ${target?'target':''} ${fl?'flipin':''}" style="--tc:${cardColor(card)};${fl?`animation-delay:-${fe}ms`:''}" data-a="${act}" data-card="${c.id}" data-uid="${c.uid}" ${drag}>${fl?`<i class="flipback" style='${sleeveCSS(G.decks[p])};animation-delay:-${fe}ms'></i>`:''}
     <div class="mtop"><span>${TYPES[card.type].name}</span><b>${STARS[card.size]}</b></div>
     <div class="mnm">${esc(card.name)}</div>
     ${card.ab?`<div class="mab">✦ ${abLabel(card)}</div>`:''}
@@ -2591,7 +2651,7 @@ function mBoardCard(p,c,isChamp){
 function mHandCard(p,h){
   const card=C(h.id),P=PL(p),pd=G.pending[0];
   let cls='',act=`sheet:${h.uid}`,badge='',setupDrag=false;
-  if(G.phase==='setup'&&!P.champion&&(G.online?p===MY_SEAT:(p===G.cur&&!G.handoff))){
+  if(G.phase==='setup'&&!P.ready&&(G.online?p===MY_SEAT:(p===G.cur&&!G.handoff))){
     if(card.cat==='creature'&&card.size==='P'){cls='target';setupDrag=true;}
     else cls='dim';
   } else if(pd&&pd.kind==='discard'&&pd.p===p){cls='target'+(pd.chosen.includes(h.uid)?' sel':'');act=`pk:${h.uid}`;}
@@ -2617,9 +2677,12 @@ function midParts(){
   const undo=canUndo?`<button class="ghost" data-a="undo" title="Revenir à l'état précédent (pendant votre tour)">↶</button>`:'';
   const head=`<span class="small">${G.mode==='blitz'?'Match rapide':'Manche '+G.round}</span>`;
   if(G.phase==='setup'){
-    const seat=G.online?MY_SEAT:G.cur, k=G.setupSel[seat].length;
-    if(G.online&&PL(seat).champion) main=`${head}<div>Champion posé. En attente de ${esc(G.names[1-seat])}…</div>`;
-    else {
+    const seat=G.online?MY_SEAT:G.cur, P=PL(seat);
+    if(G.online&&P.ready) main=`${head}<div>Champion validé. En attente de ${esc(G.names[1-seat])}…</div>`;
+    else if(P.champion&&!G.handoff){
+      main=`${head}<div>Champion posé face cachée. Valide pour lancer la partie.</div>`;
+      btns=`<button class="primary xo" data-a="setupok">Valider</button>`;
+    } else {
       main=`${head}<div><b>${G.online?'Vous':esc(G.names[seat])}</b> : posez un combattant ✯ de votre main.</div>`;
     }
   }
@@ -2684,7 +2747,7 @@ function cardView(id,btns,close,inst,p){
 function renderSheet(){
   const uid=UI.sheet; let id=null,btns='';
   for(let p=0;p<2;p++){const h=PL(p).hand.find(x=>x.uid===uid);if(h&&h.id&&handVisible(p)){id=h.id;
-    if(G.phase==='setup'&&!PL(p).champion&&(G.online?p===MY_SEAT:(p===G.cur&&!G.handoff))&&C(h.id).cat==='creature'&&C(h.id).size==='P')
+    if(G.phase==='setup'&&!PL(p).ready&&(G.online?p===MY_SEAT:(p===G.cur&&!G.handoff))&&C(h.id).cat==='creature'&&C(h.id).size==='P')
       btns=`<button class="primary" data-a="setdrop:${h.uid}">Poser ce champion</button>`;
     if(canPlayNow(p)) btns=handActions(h).filter(a=>a.ok).map(a=>{const cost=(a.label.match(/\((\d+)\)/)||[])[1];
       return `<button class="primary" data-a="play:${h.uid}:${a.key}">${a.key==='pose'?'Poser':a.key==='evolve'?'Faire évoluer':'Utiliser'}${cost!=null?` (${cost}${ASTAR})`:''}</button>`;}).join('');}}
@@ -2988,11 +3051,11 @@ const H = {
   aiback(){const G0=G;G=null;UNDO=[];MY_SEAT=null;UI.tab='combat';UI.nav.combat=['solo','journalier',G0&&G0.ai&&!aiDone(G0.ai.level)?G0.ai.level:''].filter(Boolean);window.scrollTo(0,0);render();},
   ssel(uid){setupToggle(+uid);render();},
   // préparation par glisser-déposer : choisit ce ✯ comme champion et valide
-  setdrop(uid){uid=+uid;if(!G||G.phase!=='setup')return;const seat=seatOfHand(uid);if(seat<0||PL(seat).champion)return;
+  setdrop(uid){uid=+uid;if(!G||G.phase!=='setup')return;const seat=seatOfHand(uid);if(seat<0||PL(seat).ready)return;
     if(ACT_SEAT!=null?seat!==ACT_SEAT:(!G.online&&(seat!==G.cur||G.handoff)))return;
     const h=PL(seat).hand.find(x=>x.uid===uid);if(!h||C(h.id).cat!=='creature'||C(h.id).size!=='P')return;
-    G.setupSel[seat]=[uid];act(()=>setupConfirm(seat));},
-  setupok(){const seat=ACT_SEAT!=null?ACT_SEAT:G.cur;if(G.setupSel[seat].length&&!PL(seat).champion)act(()=>setupConfirm(seat));},
+    act(()=>setupPlace(seat,uid));},
+  setupok(){const seat=ACT_SEAT!=null?ACT_SEAT:G.cur;const P=PL(seat);if(!P.ready&&(P.champion||G.setupSel[seat].length))act(()=>setupConfirm(seat));},
   play(uid,key){
     const h=cp().hand.find(x=>x.uid===+uid); if(!h) return;
     const a=handActions(h).find(x=>x.key===key); if(!a||!a.ok) return;
@@ -3365,8 +3428,8 @@ function hostAllowed(seat,a,args){
   if(a==='nextround'||a==='rematch') return isOver();
   if(G.phase==='setup'){
     if(a==='ssel') return seatOfHand(+args[0])===seat;
-    if(a==='setupok') return !PL(seat).champion;
-    if(a==='setdrop') return seatOfHand(+args[0])===seat&&!PL(seat).champion;
+    if(a==='setupok') return !PL(seat).ready;
+    if(a==='setdrop') return seatOfHand(+args[0])===seat&&!PL(seat).ready;
     return false;
   }
   if(G.phase!=='actions') return false;
