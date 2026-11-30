@@ -856,6 +856,9 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 @keyframes cardflip{0%{transform:perspective(700px) rotateY(180deg)}100%{transform:perspective(700px) rotateY(0)}}
 .mcard .flipback{position:absolute;inset:-1px;border-radius:inherit;z-index:5;animation:flipback .7s steps(1,end) both;pointer-events:none}
 @keyframes flipback{0%{opacity:1}50%,100%{opacity:0}}
+.ownsetup{position:relative}.ownsetup .fdown{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-size:9.5px;font-weight:700;background:#0d1016;border:1px solid var(--line);color:var(--muted);padding:1px 7px;border-radius:8px;white-space:nowrap;z-index:2}
+.killghost{position:fixed;z-index:31;pointer-events:none}.killghost>.mcard{height:100%}
+.bover.hold{opacity:0;pointer-events:none}.bover{transition:opacity .3s}
 </style>
 </head>
 <body>
@@ -878,7 +881,7 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.44.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
+const APP_VERSION = 'v1.44.4';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
 const CONFIG = {
   actionsPerTurn: 3,
   startHand: 6,
@@ -1157,17 +1160,40 @@ function matchFx(){
         wait?fxLater(()=>{if(G&&G.phase==='actions'&&G.cur===(me==null?G.cur:me))fxBanner(t);},wait):fxBanner(t);}}}
 }
 // Animation d'une attaque : le champion fonce sur le champion adverse, qui tremble
+// vrai pendant l'animation d'une attaque qui vient de finir la manche (le message attend la fin)
+// Temps restant de l'animation d'une attaque mortelle (le message de fin et le cimetière attendent)
+function killLeft(){
+  if(!G||!G.fxAtk) return 0;
+  const key=G.flip+':'+G.round+':'+G.fxAtk.n, ch=PL(1-G.fxAtk.p).champion;
+  if(ch&&ch.uid===G.fxAtk.d) return 0;
+  const t0=UI.fxAtkSeen===key?(UI.atkFx&&!UI.atkFx.done?UI.atkFx.t0:-1e9):performance.now();
+  return Math.max(0,1000-(performance.now()-t0));
+}
+let KILL_T=null;
+function atkHold(){const left=killLeft();if(left<=0)return false;
+  if(!KILL_T)KILL_T=setTimeout(()=>{KILL_T=null;render();},left+30);return true;}
 function attackFx(){
   if(!G||UI.tab!=='combat') return;
   if(G.fxAtk){const key=G.flip+':'+G.round+':'+G.fxAtk.n;
-    if(UI.fxAtkSeen!==key){UI.fxAtkSeen=key;UI.atkFx={t0:performance.now(),a:G.fxAtk.a,d:G.fxAtk.d,p:G.fxAtk.p};}}
+    if(UI.fxAtkSeen!==key){UI.fxAtkSeen=key;UI.atkFx={t0:performance.now(),a:G.fxAtk.a,d:G.fxAtk.d,p:G.fxAtk.p,dc:G.fxAtk.dc};}}
   const F=UI.atkFx; if(!F) return;
-  const el=performance.now()-F.t0; if(el>620){UI.atkFx=null;return;}
+  const el=performance.now()-F.t0; if(el>(F.kill?1000:620)){UI.atkFx=null;return;}
+  // champion vaincu : une copie reste affichée à sa place pendant l'attaque, puis disparaît
+  if(!F.done&&!document.querySelector(`.mcard[data-uid="${F.d}"]`)&&F.dc){
+    const ch=PL(1-F.p).champion,occ=(ch&&document.querySelector(`.board .mcard[data-uid="${ch.uid}"]`))||document.querySelector(`.board [data-drop="champ"][data-p="${1-F.p}"]`);
+    if(occ){occ.style.visibility='hidden';
+      if(!F.kill){F.kill=true;const r=occ.getBoundingClientRect(),gh=document.createElement('div');gh.className='killghost';
+        gh.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;gh.innerHTML=mBoardCard(1-F.p,F.dc,true);
+        gh.querySelectorAll('[data-a],[data-drag],[data-uid]').forEach(x=>{x.removeAttribute('data-a');x.removeAttribute('data-drag');x.removeAttribute('data-uid');});
+        document.body.appendChild(gh);F.ghost=gh;const t=performance.now()-F.t0;
+        const g1=gh.animate([{transform:'none'},{transform:'translateX(-8px) rotate(-3deg)',offset:.3},{transform:'translateX(8px) rotate(3deg)',offset:.5},{transform:'none',opacity:1,offset:.62},{transform:'scale(.6) rotate(8deg)',opacity:0,filter:'brightness(2)'}],{duration:700,delay:280,easing:'ease-out',fill:'both'});
+        g1.currentTime=t;g1.onfinish=()=>{F.done=true;gh.remove();render();document.querySelectorAll('.board .mcard,.board [data-drop="champ"]').forEach(x=>x.style.visibility='');};}}
+  }
   // l'écran peut être redessiné pendant l'animation : on la reprend où elle en était
   requestAnimationFrame(()=>{
     const A=document.querySelector(`.mcard[data-uid="${F.a}"]`),D=document.querySelector(`.mcard[data-uid="${F.d}"]`);
     if(!A||!A.animate||A.dataset.fx==='1') return; A.dataset.fx='1';
-    const ra=A.getBoundingClientRect(),tgt=D||document.querySelector(`[data-drop="champ"][data-p="${1-F.p}"]`);
+    const ra=A.getBoundingClientRect(),tgt=D||F.ghost||document.querySelector(`[data-drop="champ"][data-p="${1-F.p}"]`);
     let dx=0,dy=(F.p===(G&&G.online?MY_SEAT:0)?-1:1)*120;
     if(tgt){const rd=tgt.getBoundingClientRect();dx=(rd.left+rd.width/2)-(ra.left+ra.width/2);dy=(rd.top+rd.height/2)-(ra.top+ra.height/2);}
     A.style.zIndex=30;
@@ -1564,7 +1590,7 @@ function doAttack(kind){
   if(kind==='spe'){G.actions-=speCost(a.id); if(sp.kw==='pari'){coin=Math.random()<.5; log(`🪙 Pari : la pièce tombe sur ${coin?'FACE':'PILE'}.`,coin?'good':'bad');}}
   else G.actions-=atkCost();
   const k=attackCalc(kind,coin);
-  G.fxAtk={n:((G.fxAtk&&G.fxAtk.n)||0)+1,a:a.uid,d:d.uid,p}; // pour l'animation de l'attaque
+  G.fxAtk={n:((G.fxAtk&&G.fxAtk.n)||0)+1,a:a.uid,d:d.uid,p,dc:JSON.parse(JSON.stringify(d)),dl:D.discard.length}; // pour l'animation de l'attaque
   log(`⚔ ${nm(a)} attaque ${nm(d)} (${kind==='spe'?'attaque spéciale '+speLabel(card):'attaque de base'}) : ${k.txt}.`);
   if(!k.miss){G.maxHit=G.maxHit||[0,0];G.maxHit[p]=Math.max(G.maxHit[p]||0,k.dmg);damage(1-p,d,k.dmg,p);}
   if(!k.miss&&!mine(1-p).includes(d)&&abIs(card,'frenesie')&&A.champion===a){
@@ -2586,7 +2612,7 @@ function renderCombat(){
   const ho=G.handoff?`<div class="handoff"><div><p class="muted">Passez l'écran à</p><h2>${esc(G.names[G.cur])}</h2><button class="primary" data-a="ready">Je suis prêt</button></div></div>`:'';
   const hp=handOwner(), me=G.online?MY_SEAT:hp, op=1-me, m=midParts();
   const btnz=m.btns?`<div class="azone"><div class="abtns">${m.btns}</div></div>`:'', msg=m.main?`<div class="azone"><div class="amsg">${m.main}</div></div>`:'';
-  const over=m.over?`<div class="bover"><div class="boverin">${m.main}<div class="abtns">${m.btns}</div></div></div>`:'';
+  const over=m.over?`<div class="bover ${atkHold()?'hold':''}"><div class="boverin">${m.main}<div class="abtns">${m.btns}</div></div></div>`:'';
   return `${netBanner()}<div class="match2"><div class="tinfo tr">${m.info}</div>${oppHand(op)}<div class="board">
     <div class="ring r1"></div><div class="ring r2"></div>
     <div class="brow bench"><div class="bside">${pileDisc(op)}</div>${benchPair(op)}<div class="bside"></div></div>
@@ -2614,6 +2640,8 @@ function mBar(p,right){
 function canPlayNow(p){return !!G&&G.phase==='actions'&&!G.pending.length&&!G.handoff&&p===G.cur&&mine_(p);}
 function bslot(p,c,champ){
   const hidden=G.phase==='setup'&&!G.revealed;
+  if(c&&hidden&&champ&&handVisible(p)){const drop=!PL(p).ready&&(G.online?p===MY_SEAT:p===G.cur);
+    return `<div class="ownsetup" ${drop?`data-drop="champ" data-p="${p}"`:''}>${mBoardCard(p,c,champ)}</div>`;}
   return c?(hidden?backHTML(p,'mcard',champ&&!PL(p).ready&&(G.online?p===MY_SEAT:p===G.cur)?`data-drop="champ" data-p="${p}"`:''):mBoardCard(p,c,champ)):`<div class="mempty" ${!champ&&canPlayNow(p)?'data-drop="bench"':champ?`data-drop="champ" data-p="${p}"`:''}>${champ?'—':'libre'}</div>`;
 }
 // Échange possible avec ce combattant du banc (coût, Étreinte)
@@ -2621,7 +2649,9 @@ function swapOk(uid){const P=cp(),b=P.bench.find(x=>x.uid===uid);return !!b&&!!P
 function benchPair(p){const P=PL(p);return `<div class="pair"><span class="lb">Banc</span><div class="pr">${bslot(p,P.bench[0],false)}${bslot(p,P.bench[1],false)}</div></div>`;}
 function champZone(p){const P=PL(p);return `<div class="cz"><span class="lb ch">Champion</span><div class="czc">${bslot(p,P.champion,true)}${P.elan&&P.champion?`<span class="flag czflag">Élan +${CONFIG.elan} ATK</span>`:''}</div></div>`;}
 function pileDeck(p){return `<div class="pile deck"><div class="slv" style='${sleeveCSS(G.decks[p])}'><span class="pcnt">${PL(p).deck.length}</span></div></div>`;}
-function pileDisc(p){const D=PL(p).discard,top=D.length?C(D[D.length-1]):null;
+function pileDisc(p){let D=PL(p).discard;
+  if(G.fxAtk&&p===1-G.fxAtk.p&&G.fxAtk.dl!=null&&killLeft()>0){D=D.slice(0,G.fxAtk.dl);atkHold();} // la carte vaincue arrive au cimetière après l'animation
+  const top=D.length?C(D[D.length-1]):null;
   return `<div class="pile disc ${top?'full':''}" data-a="mmodal:disc${p}" ${top?`style="--tc:${cardColor(top)}"`:''}>${top?`<b>${esc(top.name)}</b>`:''}<div>Cimetière<br>(${D.length})</div></div>`;}
 function oppHand(p){const n=PL(p).hand.length;
   return `<div class="ohand"><div class="obacks">${n?Array.from({length:n},()=>`<i class="slv" style='${sleeveCSS(G.decks[p])}'></i>`).join(''):'<i class="ghost" aria-hidden="true"></i>'}</div><div class="mhandlbl">${G.online?'Main de '+esc(G.names[p]):'Main de '+esc(G.names[p])} · ${n} carte${s_(n)}</div></div>`;}
@@ -2648,7 +2678,7 @@ function mBoardCard(p,c,isChamp){
   const rep=pd&&pd.kind==='replace'&&pd.p===p&&mine_(p);
   const drag=isChamp?(canPlayNow(p)&&(canAttack('base')||swapTargets().length)?`data-drag="c:${c.uid}"`:'')
     :rep?`data-drag="r:${c.uid}"`:canPlayNow(p)&&swapOk(c.uid)?`data-drag="b:${c.uid}"`:'';
-  const fe=UI.revealAt?Date.now()-UI.revealAt:1e9,fl=fe<750;
+  const fe=UI.revealAt?Date.now()-UI.revealAt:1e9,fl=fe<750&&!handVisible(p);
   return `<div class="mcard ${target?'target':''} ${fl?'flipin':''}" style="--tc:${cardColor(card)};${fl?`animation-delay:-${fe}ms`:''}" data-a="${act}" data-card="${c.id}" data-uid="${c.uid}" ${drag}>${fl?`<i class="flipback" style='${sleeveCSS(G.decks[p])};animation-delay:-${fe}ms'></i>`:''}
     <div class="mtop"><span>${TYPES[card.type].name}</span><b>${STARS[card.size]}</b></div>
     <div class="mnm">${esc(card.name)}</div>
