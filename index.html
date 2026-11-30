@@ -856,7 +856,6 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 @keyframes cardflip{0%{transform:perspective(700px) rotateY(180deg)}100%{transform:perspective(700px) rotateY(0)}}
 .mcard .flipback{position:absolute;inset:-1px;border-radius:inherit;z-index:5;animation:flipback .7s steps(1,end) both;pointer-events:none}
 @keyframes flipback{0%{opacity:1}50%,100%{opacity:0}}
-.mcard{position:relative}
 </style>
 </head>
 <body>
@@ -879,7 +878,7 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.44.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
+const APP_VERSION = 'v1.44.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
 const CONFIG = {
   actionsPerTurn: 3,
   startHand: 6,
@@ -1132,8 +1131,10 @@ function coinColor(k){k=coinK(k);const cs=COS(k);return cs?cs.c:deckColor(k);}
 function coinStill(k,cls){k=coinK(k);return `<div class="dkcoin ${cls||''}"><div class="coin3d still ${COS(k)?(COS(k).base?'flat':'metal'):''}" style="--cc:${coinColor(k)}">${coinFaces(k)}</div></div>`;}
 // Affiche une fois par match le lancer de pièce : chaque joueur voit la pièce de son propre deck
 /* ---- Effets de match : annonces plein écran, cartes qui se retournent, attaque ---- */
-const FXQ=[];let FXON=false;
-const fxBusy=()=>FXON||FXQ.length>0;
+const FXQ=[];let FXON=false,FXWAIT=0;
+const fxBusy=()=>FXON||FXQ.length>0||FXWAIT>0;
+// annonce différée (compte comme « en cours » pour que l'IA attende)
+function fxLater(fn,ms){FXWAIT++;setTimeout(()=>{FXWAIT--;fn();},ms);}
 function fxBanner(txt,ms){FXQ.push([txt,ms||1300]);if(!FXON)fxNext();}
 function fxNext(){
   if(document.getElementById('coinflip')){FXON=true;return setTimeout(fxNext,250);} // après le lancer de pièce
@@ -1148,25 +1149,33 @@ function matchFx(){
   const rk=G.flip+':'+G.round, me=G.online?MY_SEAT:null;
   const atkNew=!!(G.fxAtk&&UI.fxAtkSeen!==rk+':'+G.fxAtk.n);
   if(G.revealed&&UI.fxRev!==rk){UI.fxRev=rk;
-    if(G.turn<=1){UI.revealAt=Date.now();setTimeout(()=>{if(G)fxBanner(G.round>1?`Manche ${G.round} !`:'Début du match !');},800);}}
+    if(G.turn<=1){UI.revealAt=Date.now();fxLater(()=>{if(G)fxBanner(G.round>1?`Manche ${G.round} !`:'Début du match !');},800);}}
   if(G.phase==='actions'&&!isOver()){const tk=rk+':'+G.turn;
     if(UI.fxTurn!==tk){UI.fxTurn=tk;
       if(me==null||G.cur===me){const t=me==null?`Au tour de ${esc(G.names[G.cur])}`:'À ton tour';
         const wait=Date.now()-(UI.revealAt||0)<1500?850:atkNew?700:0;
-        wait?setTimeout(()=>fxBanner(t),wait):fxBanner(t);}}}
+        wait?fxLater(()=>{if(G&&G.phase==='actions'&&G.cur===(me==null?G.cur:me))fxBanner(t);},wait):fxBanner(t);}}}
 }
 // Animation d'une attaque : le champion fonce sur le champion adverse, qui tremble
 function attackFx(){
-  if(!G||!G.fxAtk||UI.tab!=='combat') return;
-  const key=G.flip+':'+G.round+':'+G.fxAtk.n; if(UI.fxAtkSeen===key) return; UI.fxAtkSeen=key;
-  const A=document.querySelector(`.mcard[data-uid="${G.fxAtk.a}"]`), D=document.querySelector(`.mcard[data-uid="${G.fxAtk.d}"]`);
-  if(!A||!A.animate) return;
-  const ra=A.getBoundingClientRect(),tgt=D||document.querySelector(`[data-drop="champ"][data-p="${1-G.fxAtk.p}"]`);
-  let dx=0,dy=(G.fxAtk.p===(G.online?MY_SEAT:0)?-1:1)*120;
-  if(tgt){const rd=tgt.getBoundingClientRect();dx=(rd.left+rd.width/2)-(ra.left+ra.width/2);dy=(rd.top+rd.height/2)-(ra.top+ra.height/2);}
-  A.style.zIndex=30;A.style.position=A.style.position||'relative';
-  A.animate([{transform:'none'},{transform:`translate(${dx*.18}px,${dy*.18}px) scale(.94)`,offset:.25},{transform:`translate(${dx*.62}px,${dy*.62}px) scale(1.1)`,offset:.5},{transform:'none'}],{duration:560,easing:'ease-in-out'});
-  if(D) D.animate([{transform:'none'},{transform:'translateX(-7px) rotate(-3deg)'},{transform:'translateX(7px) rotate(3deg)'},{transform:'translateX(-4px)'},{transform:'none'}],{duration:340,delay:270,easing:'ease-out'});
+  if(!G||UI.tab!=='combat') return;
+  if(G.fxAtk){const key=G.flip+':'+G.round+':'+G.fxAtk.n;
+    if(UI.fxAtkSeen!==key){UI.fxAtkSeen=key;UI.atkFx={t0:performance.now(),a:G.fxAtk.a,d:G.fxAtk.d,p:G.fxAtk.p};}}
+  const F=UI.atkFx; if(!F) return;
+  const el=performance.now()-F.t0; if(el>620){UI.atkFx=null;return;}
+  // l'écran peut être redessiné pendant l'animation : on la reprend où elle en était
+  requestAnimationFrame(()=>{
+    const A=document.querySelector(`.mcard[data-uid="${F.a}"]`),D=document.querySelector(`.mcard[data-uid="${F.d}"]`);
+    if(!A||!A.animate||A.dataset.fx==='1') return; A.dataset.fx='1';
+    const ra=A.getBoundingClientRect(),tgt=D||document.querySelector(`[data-drop="champ"][data-p="${1-F.p}"]`);
+    let dx=0,dy=(F.p===(G&&G.online?MY_SEAT:0)?-1:1)*120;
+    if(tgt){const rd=tgt.getBoundingClientRect();dx=(rd.left+rd.width/2)-(ra.left+ra.width/2);dy=(rd.top+rd.height/2)-(ra.top+ra.height/2);}
+    A.style.zIndex=30;
+    const t=performance.now()-F.t0;
+    const a1=A.animate([{transform:'none'},{transform:`translate(${dx*.15}px,${dy*.15}px) scale(.94)`,offset:.25},{transform:`translate(${dx*.62}px,${dy*.62}px) scale(1.12)`,offset:.5},{transform:'none'}],{duration:600,easing:'ease-in-out'});
+    a1.currentTime=t;
+    if(D&&D.dataset.fx!=='1'){D.dataset.fx='1';const a2=D.animate([{transform:'none'},{transform:'translateX(-8px) rotate(-3deg)'},{transform:'translateX(8px) rotate(3deg)'},{transform:'translateX(-4px)'},{transform:'none'}],{duration:360,delay:280,easing:'ease-out'});a2.currentTime=t;}
+  });
 }
 function checkFlip(){
   if(!G||!G.flip||UI.flipSeen===G.flip||UI.tab!=='combat'||document.getElementById('coinflip')) return;
