@@ -880,6 +880,8 @@ body.gated #app{padding-top:0}
 body.gated{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:none}
 html:has(body.gated){overflow:hidden;overscroll-behavior:none}
 .gatepg{box-sizing:border-box;height:100dvh;min-height:0!important;overflow:hidden}
+#boot .boottap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16vh + env(safe-area-inset-bottom));margin:0;white-space:nowrap}
+.gatebtns{margin-top:12px}
 </style>
 </head>
 <body class="booting">
@@ -903,7 +905,7 @@ html:has(body.gated){overflow:hidden;overscroll-behavior:none}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.47.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
+const APP_VERSION = 'v1.47.2';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
 const CONFIG = {
   actionsPerTurn: 3,
   startHand: 6,
@@ -2445,7 +2447,7 @@ function accMsg(){return `${ACC.err?`<p class="accerr">${esc(ACC.err)}</p>`:''}$
 function logoutModalHTML(){return `<div class="modal-bg" data-a="logoutno"><div class="modal qmodal"><h3 class="xo">Se déconnecter ?</h3><div class="qbtns"><button data-a="logoutno">Non</button><button class="primary xo" data-a="acclogout">Oui</button></div></div></div>`;}
 function renderGate(){
   const g=UI.gate||'menu',logo=`<div class="gatelogo"><b class="xo">DC</b> <span class="xo">TCG</span></div><div class="bootsub xo">Duel des champions</div>`;
-  const back=`<button class="gateback" data-a="gate:menu"><span class="bchev">‹</span> Retour</button>`;
+  const back=`<button class="backbtn" data-a="gate:menu"><span class="bchev">‹</span> Retour</button>`;
   if(ACC.off) return `<div class="gatepg">${logo}<div class="box sbox"><h3 class="xo">Connexion impossible</h3><p class="muted cap">Le serveur des comptes est injoignable. Vérifie ta connexion internet puis réessaie.</p></div><div class="setact"><button class="primary xo" data-a="reload">Réessayer</button></div></div>`;
   if(ACC.user&&!ACC.p) return `<div class="gatepg">${logo}<div class="box sbox"><h3 class="xo">Dernière étape</h3><p class="muted cap">Termine la création de ton profil pour commencer à jouer.</p></div>${accMsg()}
     <div class="setact"><button class="primary xo" data-a="accfinish" ${ACC.busy?'disabled':''}>Terminer</button></div><p class="cap"><button class="ghost sbtn" data-a="logoutask">Se déconnecter</button></p></div>`;
@@ -2453,8 +2455,7 @@ function renderGate(){
     <div class="setact"><button class="primary xo" data-a="acclogin" ${ACC.busy?'disabled':''}>Se connecter</button></div>${back}</div>`;
   if(g==='creer') return `<div class="gatepg">${logo}<div class="box sbox"><h3 class="xo">Créer un compte</h3>${accField('name','Nom')}${accField('pass','Mot de passe','password')}${accField('pass2','Confirmer','password')}</div>${accMsg()}
     <div class="setact"><button class="primary xo" data-a="accnext" ${ACC.busy?'disabled':''}>Créer le compte</button></div>${back}</div>`;
-  return `<div class="gatepg">${logo}<p class="muted cap gatetxt">Connecte-toi ou crée ton compte pour jouer.</p>
-    <div class="gatebtns"><button class="primary xo" data-a="gate:connexion">Se connecter</button><button class="xo" data-a="gate:creer">Créer un compte</button></div></div>`;
+  return `<div class="gatepg">${logo} <div class="gatebtns"><button class="primary xo" data-a="gate:connexion">Se connecter</button><button class="xo" data-a="gate:creer">Créer un compte</button></div></div>`;
 }
 function renderCompte(sub){
   const head=navHead('params',sub==='creer'?'Créer un compte':sub==='connexion'?'Connexion':'Compte');
