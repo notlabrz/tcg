@@ -874,10 +874,16 @@ body.gated #app{padding-top:0}
 .gatepg .gatelogo{margin-bottom:-4px}.gatepg .bootsub{margin-bottom:18px}.gatepg .box{text-align:left}
 .gatebtns{display:flex;flex-direction:column;gap:10px;margin-top:6px}.gatebtns button{padding:14px;font-size:17px}
 .gatetxt{margin:0 0 6px}.gateback{align-self:center;background:none;border:0;color:var(--muted);font-size:15px;padding:10px}.gateback:hover{background:none;color:var(--text)}
+#boot .boottap{display:none;margin-top:28px;background:none;border:0;color:#fff;font-size:20px;letter-spacing:.08em;text-transform:uppercase;padding:14px 22px;animation:tappulse 1.6s ease-in-out infinite}
+#boot.ready{cursor:pointer}#boot.ready .boottap{display:block}#boot.ready .bootspin{display:none}
+@keyframes tappulse{0%,100%{opacity:.45}50%{opacity:1}}
+body.gated{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:none}
+html:has(body.gated){overflow:hidden;overscroll-behavior:none}
+.gatepg{box-sizing:border-box;height:100dvh;min-height:0!important;overflow:hidden}
 </style>
 </head>
 <body class="booting">
-<div id="boot" aria-live="polite"><div class="bootlogo"><b class="xo">DC</b> <span class="xo">TCG</span></div><div class="bootsub xo">Duel des champions</div><div class="bootspin" role="progressbar" aria-label="Chargement"></div></div>
+<div id="boot" aria-live="polite" data-a="enter"><div class="bootlogo"><b class="xo">DC</b> <span class="xo">TCG</span></div><div class="bootsub xo">Duel des champions</div><div class="bootspin" role="progressbar" aria-label="Chargement"></div><button class="boottap xo" data-a="enter">Cliquez pour jouer</button></div>
 <header>
   <h1>DC <span>TCG</span></h1>
   <button id="hacc" class="hacc" data-a="go:params:compte" aria-label="Compte"></button>
@@ -897,7 +903,7 @@ body.gated #app{padding-top:0}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.47.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
+const APP_VERSION = 'v1.47.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
 const CONFIG = {
   actionsPerTurn: 3,
   startHand: 6,
@@ -1909,8 +1915,11 @@ function render(){
     else{ha.className='hacc';ha.innerHTML=`${av}<span class="hguest">Compte invité</span>`;}}
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===UI.tab));
   const mh=$('.mhand'), hk=UI.tab==='combat'&&G&&typeof handOwner==='function'?handOwner()+':'+G.turn:null, hsl=mh&&hk===render.hk?mh.scrollLeft:0;
-  const gate=!ACC.ready?'boot':(ACC.off||!ACC.user||!ACC.p)?'gate':'';
-  document.body.classList.toggle('booting',gate==='boot');document.body.classList.toggle('gated',gate==='gate');
+  // ouverture : chargement, puis « Cliquez pour jouer » si un compte est trouvé ; sinon écran de connexion
+  let gate=!ACC.ready?'boot':(ACC.off||!ACC.user||!ACC.p)?'gate':UI.booted?'':'tap';
+  if(gate==='gate') UI.booted=true;
+  document.body.classList.toggle('booting',gate==='boot'||gate==='tap');document.body.classList.toggle('gated',gate==='gate');
+  $('#boot').classList.toggle('ready',gate==='tap');
   if(gate){$('#app').innerHTML=gate==='gate'?renderGate():'';$('#modal').innerHTML=UI.logoutAsk&&ACC.user?logoutModalHTML():'';return;}
   $('#app').innerHTML = UI.tab==='home'?renderHome():UI.tab==='cartes'?renderCartes():UI.tab==='params'?renderParams():renderCombat();
   render.hk=hk; if(hsl){const m2=$('.mhand');if(m2)m2.scrollLeft=hsl;} // garde la position de la main entre deux affichages du même tour
@@ -3232,6 +3241,7 @@ const H = {
       const r=await SB.rpc('create_profile',{p_name:n,p_deck:null});if(r.error)throw r.error;setProfile(r.data);});},
   gate(g){UI.gate=['menu','connexion','creer'].includes(g)?g:'menu';ACC.err='';UI.af={deck:'vague',step:1};render();},
   reload(){location.reload();},
+  enter(){if(!ACC.ready||!ACC.p)return;UI.booted=true;render();},
   logoutask(){UI.logoutAsk=true;render();},
   logoutno(_,e,el){if(el.classList.contains('modal-bg')&&e.target!==el)return;UI.logoutAsk=false;render();},
   acclogout(){UI.logoutAsk=false;accRun(async()=>{if(SB)await SB.auth.signOut();ACC.user=null;setProfile(null);G=null;UI.nav.params=['compte'];UI.tab='home';UI.gate='menu';UI.af={deck:'vague',step:1};});},
