@@ -885,6 +885,10 @@ html:has(body.gated){overflow:hidden;overscroll-behavior:none}
 .gatepg .setact{margin-top:2px}
 body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 #boot .bootver{position:absolute;top:calc(14px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:12px;color:var(--muted,#8b94a7);opacity:.75;letter-spacing:.04em}
+.mydkt{flex:1}.mydkwarn{margin-left:auto;color:#f0883e;font-size:12.5px;font-weight:700;white-space:nowrap;padding-left:8px}
+.dkbuild .dslots.mini{display:grid;grid-template-columns:repeat(15,54px);grid-auto-flow:row;gap:5px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.dkbuild .dslots.mini .dslot{aspect-ratio:5/7;height:auto;width:54px;padding:3px}
+.dkbuild .dslots.mini .dslot .sn{-webkit-line-clamp:3;font-size:8.5px}
 </style>
 </head>
 <body class="booting">
@@ -908,7 +912,7 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.47.4';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.48.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -2000,7 +2004,7 @@ function deckCompoHTML(k){
    Enregistrés dans le profil (custom_decks) ; chacun devient un deck jouable
    sous la clé u_<id>. Le deck d'un adversaire en ligne arrive sous la clé o_<id>.
    ========================================================= */
-const CUSTOM_MAX=10, CUSTOM_SIZE=30, CUSTOM_COPIES=3;
+const CUSTOM_MAX=20, CUSTOM_SIZE=30, CUSTOM_COPIES=3;
 const DK_GROUPS=[['Combattants ✯',id=>C(id).size==='P'],['Combattants ✯✯',id=>C(id).size==='M'],['Combattants ✯✯✯',id=>C(id).size==='G'],
   ['Atouts',id=>C(id).cat==='sort'],['Objets',id=>C(id).cat==='objet']];
 // Type du deck : le type le plus représenté parmi ses combattants (à égalité : celui de la carte la plus forte)
@@ -2058,7 +2062,7 @@ function renderMesDecks(){
   if(!ACC.p) return `<div class="page ctr">${navHead('cartes','Mes decks')}<div class="box sbox"><p class="muted cap">Connecte-toi à ton compte (Paramètres › Compte) pour créer tes propres decks avec les cartes de ta collection.</p></div></div>`;
   const ks=myCustomKeys(), n=ks.length;
   const tiles=ks.map(k=>{const d=DECKS[k],sz=deckSize(k),ok=deckPlayable(k);
-    return `<button class="dtile mydk" style="--tc:${deckColor(k)}" data-a="go:cartes:decks:mes:${k.slice(2)}"><span class="mydkslv" style='${sleeveCSS(k)}'></span><span class="mydkt"><span class="dt-name xo">${esc(d.name)}</span><small>${TYPES[d.type].name} · ${sz}/${CUSTOM_SIZE} cartes${ok?'':' · <b class="warn">indisponible</b>'}</small></span></button>`;}).join('');
+    return `<button class="dtile mydk" style="--tc:${deckColor(k)}" data-a="go:cartes:decks:mes:${k.slice(2)}"><span class="mydkslv" style='${sleeveCSS(k)}'></span><span class="mydkt"><span class="dt-name xo">${esc(d.name)}</span></span>${ok?'':'<b class="mydkwarn">Indisponible</b>'}</button>`;}).join('');
   return `<div class="page ctr">${navHead('cartes','Mes decks')}
     <div class="box sbox mydkbox"><div class="mydkhead"><span class="muted">${n} / ${CUSTOM_MAX} decks</span></div>
     <div class="dtiles mydks">${tiles}${n<CUSTOM_MAX?`<button class="dtile mydk mynew" data-a="newdeck"><b class="plus">+</b><span class="xo">Créer un deck</span></button>`:''}</div></div></div>`;
@@ -2073,7 +2077,7 @@ function renderDeckEditor(id){
     <div class="dkit"><span class="dkl">Sleeves</span><button class="dkv dkpick" data-a="cospick:sleeve" aria-label="Changer les sleeves">${cos('sleeve',D.sleeve)}</button></div>
     <div class="dkit"><span class="dkl">Pièce</span><button class="dkv dkpick" data-a="cospick:coin" aria-label="Changer la pièce">${cos('coin',D.coin)}</button></div></div>`;
   const full10=(ACC.p.custom_decks||[]).length>=CUSTOM_MAX;
-  const menu=UI.dkmenu?`<div class="dkmbg" data-a="dkmenu"></div><div class="dkmenu"><button data-a="dkdup" ${saved&&!full10?'':'disabled'}>Dupliquer le deck</button><button class="red" data-a="dkdel" data-buy="dkdel">${UI.buyAsk==='dkdel'?'Confirmer la suppression':'Supprimer le deck'}</button></div>`:'';
+  const menu=UI.dkmenu?`<div class="dkmbg" data-a="dkmenu"></div><div class="dkmenu"><button data-a="dkdup" ${saved&&!full10?'':'disabled'}>Dupliquer le deck</button><button class="red" data-a="dkdel" data-buy="dkdel">${UI.buyAsk==='dkdel'?'Confirmer':'Supprimer le deck'}</button></div>`:'';
   return `<div class="page ctr dked"><div class="dktitle"><h2 class="ptitle">${saved?'Modifier le deck':'Nouveau deck'}</h2><div class="dkmw"><button class="dkdots" data-a="dkmenu" aria-label="Options du deck">…</button>${menu}</div></div>
     <div class="box sbox dkname"><label class="dkl" for="dkname">Nom du deck</label><input id="dkname" maxlength="24" value="${esc(D.name)}" autocomplete="off" autocapitalize="characters"></div>
     ${ident}
