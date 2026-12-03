@@ -884,10 +884,11 @@ html:has(body.gated){overflow:hidden;overscroll-behavior:none}
 .gatebtns{margin-top:12px}
 .gatepg .setact{margin-top:2px}
 body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
+#boot .bootver{position:absolute;top:calc(14px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:12px;color:var(--muted,#8b94a7);opacity:.75;letter-spacing:.04em}
 </style>
 </head>
 <body class="booting">
-<div id="boot" aria-live="polite" data-a="enter"><div class="bootlogo"><b class="xo">DC</b> <span class="xo">TCG</span></div><div class="bootsub xo">Duel des champions</div><div class="bootspin" role="progressbar" aria-label="Chargement"></div><button class="boottap xo" data-a="enter">Cliquez pour jouer</button></div>
+<div id="boot" aria-live="polite" data-a="enter"><div class="bootver" id="bootver"></div><div class="bootlogo"><b class="xo">DC</b> <span class="xo">TCG</span></div><div class="bootsub xo">Duel des champions</div><div class="bootspin" role="progressbar" aria-label="Chargement"></div><button class="boottap xo" data-a="enter">Cliquez pour jouer</button></div>
 <header>
   <h1>DC <span>TCG</span></h1>
   <button id="hacc" class="hacc" data-a="go:params:compte" aria-label="Compte"></button>
@@ -907,7 +908,8 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.47.3';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
+const APP_VERSION = 'v1.47.4';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+{const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
   startHand: 6,
@@ -2194,8 +2196,7 @@ function renderColFilters(){
 /* ---- onglet Paramètres ---- */
 function renderParams(){
   const nav=UI.nav.params;
-  if(!nav.length) return `<div class="page ctr">${imenu([['go:params:compte','compte','Compte'],['go:params:shop','shop','Shop'],['go:params:actu','actu','Actualités',true],['go:params:regles','regles','Astuces']])}
-    <p class="muted" style="position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));text-align:center;font-size:11px;margin:0;opacity:.7">DC TCG · ${APP_VERSION}</p></div>`;
+  if(!nav.length) return `<div class="page ctr">${imenu([['go:params:compte','compte','Compte'],['go:params:shop','shop','Shop'],['go:params:actu','actu','Actualités',true],['go:params:regles','regles','Astuces']])}</div>`;
   if(nav[0]==='compte') return renderCompte(nav[1]);
   if(nav[0]==='shop') return renderShop();
   return `<div class="page rules">${navHead('params','Astuces')}${rulesAccordion()}</div>`;
