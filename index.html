@@ -861,9 +861,23 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 .bover.hold{opacity:0;pointer-events:none}.bover{transition:opacity .3s}
 .fnum{position:fixed;z-index:40;pointer-events:none;font-family:'Exo 2',sans-serif;font-style:italic;font-weight:900;font-size:30px;text-shadow:0 2px 0 #000,0 0 12px #000}
 .fnum.dmg{color:#ff5a4e}.fnum.heal{color:#4ee07a}
+/* chargement et porte d'entrée (connexion obligatoire) */
+#boot{position:fixed;inset:0;z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg,#0d1016)}
+body.booting #boot{display:flex}
+body.booting header,body.booting .bottombar,body.booting #app,body.gated header,body.gated .bottombar{display:none!important}
+.bootlogo,.gatelogo{font-size:clamp(44px,14vw,64px);line-height:1;color:#fff;letter-spacing:.02em}.bootlogo span,.gatelogo span{color:#3b8ff0}
+.bootsub{color:var(--muted,#8b94a7);font-size:15px;letter-spacing:.12em;text-transform:uppercase}
+.bootspin{margin-top:26px;width:34px;height:34px;border-radius:50%;border:3px solid #ffffff22;border-top-color:var(--accent,#f5c518);animation:bootspin .8s linear infinite}
+@keyframes bootspin{to{transform:rotate(360deg)}}
+body.gated #app{padding-top:0}
+.gatepg{min-height:100dvh;max-width:440px;margin:0 auto;padding:40px 16px calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}
+.gatepg .gatelogo{margin-bottom:-4px}.gatepg .bootsub{margin-bottom:18px}.gatepg .box{text-align:left}
+.gatebtns{display:flex;flex-direction:column;gap:10px;margin-top:6px}.gatebtns button{padding:14px;font-size:17px}
+.gatetxt{margin:0 0 6px}.gateback{align-self:center;background:none;border:0;color:var(--muted);font-size:15px;padding:10px}.gateback:hover{background:none;color:var(--text)}
 </style>
 </head>
-<body>
+<body class="booting">
+<div id="boot" aria-live="polite"><div class="bootlogo"><b class="xo">DC</b> <span class="xo">TCG</span></div><div class="bootsub xo">Duel des champions</div><div class="bootspin" role="progressbar" aria-label="Chargement"></div></div>
 <header>
   <h1>DC <span>TCG</span></h1>
   <button id="hacc" class="hacc" data-a="go:params:compte" aria-label="Compte"></button>
@@ -883,7 +897,7 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.45.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
+const APP_VERSION = 'v1.47.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en bas de Paramètres)
 const CONFIG = {
   actionsPerTurn: 3,
   startHand: 6,
@@ -1895,6 +1909,9 @@ function render(){
     else{ha.className='hacc';ha.innerHTML=`${av}<span class="hguest">Compte invité</span>`;}}
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===UI.tab));
   const mh=$('.mhand'), hk=UI.tab==='combat'&&G&&typeof handOwner==='function'?handOwner()+':'+G.turn:null, hsl=mh&&hk===render.hk?mh.scrollLeft:0;
+  const gate=!ACC.ready?'boot':(ACC.off||!ACC.user||!ACC.p)?'gate':'';
+  document.body.classList.toggle('booting',gate==='boot');document.body.classList.toggle('gated',gate==='gate');
+  if(gate){$('#app').innerHTML=gate==='gate'?renderGate():'';$('#modal').innerHTML=UI.logoutAsk&&ACC.user?logoutModalHTML():'';return;}
   $('#app').innerHTML = UI.tab==='home'?renderHome():UI.tab==='cartes'?renderCartes():UI.tab==='params'?renderParams():renderCombat();
   render.hk=hk; if(hsl){const m2=$('.mhand');if(m2)m2.scrollLeft=hsl;} // garde la position de la main entre deux affichages du même tour
   const inMatch=UI.tab==='combat'&&!!G; document.body.classList.toggle('inmatch',inMatch);
@@ -1903,7 +1920,7 @@ function render(){
   const _ms=$('#modal .mscroll'),_mst=_ms?_ms.scrollTop:0;
   $('#modal').innerHTML = UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
     return `<button class="avcir ${sel?'sel':''} ${cur?'cur':''}" data-a="avsel:${a.k||'base'}" aria-label="${a.n}"><span class="shopav">${a.k?avatarHTML(a.k):AVATAR_SVG}</span></button>`;}).join('')}</div>
-    ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?`<div class="modal-bg" data-a="logoutno"><div class="modal qmodal"><h3 class="xo">Se déconnecter ?</h3><div class="qbtns"><button data-a="logoutno">Non</button><button class="primary xo" data-a="acclogout">Oui</button></div></div></div>`:UI.detail?renderDetail(UI.detail):UI.colf&&UI.tab==='cartes'?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
+    ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?logoutModalHTML():UI.detail?renderDetail(UI.detail):UI.colf&&UI.tab==='cartes'?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
   {const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hdrh',h.offsetHeight+'px');}
   if(inMatch) sizeBoard();
@@ -2325,6 +2342,8 @@ const ownsDeck=k=>!ACC.p||ACC.p.decks.includes(k)||!!(DECKS[k]&&DECKS[k].mine);
 let OWNC=null;
 function ownsCard(id){if(!ACC.p)return true;if(!OWNC){OWNC=new Set();ownedDecks().forEach(k=>DECKS[k].list.forEach(([c])=>OWNC.add(c)));Object.keys(ACC.p.cards||{}).forEach(c=>OWNC.add(c));}return OWNC.has(id);}
 function setProfile(p){ACC.p=p||null;OWNC=null;syncCustom();fixPicks();}
+// Compte sans aucun deck jouable : on prévient au lieu de lancer le match
+function noDeck(){if(!ACC.p||playDecks().length)return false;toast('Tu n\'as pas encore de deck');return true;}
 function fixPicks(){const o=playDecks();if(!o.length)return;for(let i=0;i<2;i++){if(!o.includes(UI.pick[i]))UI.pick[i]=o[0];}
   if(ACC.p&&/^JOUEUR\d$/.test(UI.names[0]||''))UI.names[0]=ACC.p.name;}
 // Niveaux : 500 points du niveau 1 au 2, puis +50 à chaque niveau (550, 600…)
@@ -2351,7 +2370,7 @@ function supaInit(){
   s.onload=async()=>{try{SB=window.supabase.createClient(SUPA.url,SUPA.key,{auth:{persistSession:true,autoRefreshToken:true}});
       const {data}=await SB.auth.getSession(); if(data&&data.session){ACC.user=data.session.user;await loadProfile();}
     }catch(e){ACC.err=accErr(e);} ACC.ready=true; render();};
-  s.onerror=()=>{ACC.ready=true;ACC.err='Serveur des comptes injoignable (hors ligne ?). Tu joues en invité.';render();};
+  s.onerror=()=>{ACC.ready=true;ACC.off=true;render();};
   document.head.appendChild(s);
 }
 async function loadProfile(){if(!SB||!ACC.user)return;const {data,error}=await SB.from('profiles').select('*').eq('id',ACC.user.id).maybeSingle();if(error)throw error;setProfile(data);}
@@ -2413,19 +2432,34 @@ function startDeckPick(withBtn){const k=UI.af.deck;return `<div class="sdecks">$
   ${withBtn?`${accMsg()}<div class="setact" style="margin-top:16px"><button class="primary xo" data-a="acccreate" ${ACC.busy?'disabled':''}>Créer le compte</button></div>`:''}
   <div class="sdcompo"><h3 class="xo grp" style="color:${deckColor(k)}">Contenu du ${DECKS[k].name}</h3>${deckCompoHTML(k)}</div>`;}
 function accMsg(){return `${ACC.err?`<p class="accerr">${esc(ACC.err)}</p>`:''}${ACC.busy?'<p class="muted cap">Merci de patienter…</p>':''}`;}
+// Écran d'accueil sans compte : connexion ou création (on ne peut plus jouer en invité)
+function logoutModalHTML(){return `<div class="modal-bg" data-a="logoutno"><div class="modal qmodal"><h3 class="xo">Se déconnecter ?</h3><div class="qbtns"><button data-a="logoutno">Non</button><button class="primary xo" data-a="acclogout">Oui</button></div></div></div>`;}
+function renderGate(){
+  const g=UI.gate||'menu',logo=`<div class="gatelogo"><b class="xo">DC</b> <span class="xo">TCG</span></div><div class="bootsub xo">Duel des champions</div>`;
+  const back=`<button class="gateback" data-a="gate:menu"><span class="bchev">‹</span> Retour</button>`;
+  if(ACC.off) return `<div class="gatepg">${logo}<div class="box sbox"><h3 class="xo">Connexion impossible</h3><p class="muted cap">Le serveur des comptes est injoignable. Vérifie ta connexion internet puis réessaie.</p></div><div class="setact"><button class="primary xo" data-a="reload">Réessayer</button></div></div>`;
+  if(ACC.user&&!ACC.p) return `<div class="gatepg">${logo}<div class="box sbox"><h3 class="xo">Dernière étape</h3><p class="muted cap">Termine la création de ton profil pour commencer à jouer.</p></div>${accMsg()}
+    <div class="setact"><button class="primary xo" data-a="accfinish" ${ACC.busy?'disabled':''}>Terminer</button></div><p class="cap"><button class="ghost sbtn" data-a="logoutask">Se déconnecter</button></p></div>`;
+  if(g==='connexion') return `<div class="gatepg">${logo}<div class="box sbox"><h3 class="xo">Connexion</h3>${accField('name','Nom')}${accField('pass','Mot de passe','password')}</div>${accMsg()}
+    <div class="setact"><button class="primary xo" data-a="acclogin" ${ACC.busy?'disabled':''}>Se connecter</button></div>${back}</div>`;
+  if(g==='creer') return `<div class="gatepg">${logo}<div class="box sbox"><h3 class="xo">Créer un compte</h3>${accField('name','Nom')}${accField('pass','Mot de passe','password')}${accField('pass2','Confirmer','password')}</div>${accMsg()}
+    <div class="setact"><button class="primary xo" data-a="accnext" ${ACC.busy?'disabled':''}>Créer le compte</button></div>${back}</div>`;
+  return `<div class="gatepg">${logo}<p class="muted cap gatetxt">Connecte-toi ou crée ton compte pour jouer.</p>
+    <div class="gatebtns"><button class="primary xo" data-a="gate:connexion">Se connecter</button><button class="xo" data-a="gate:creer">Créer un compte</button></div></div>`;
+}
 function renderCompte(sub){
   const head=navHead('params',sub==='creer'?'Créer un compte':sub==='connexion'?'Connexion':'Compte');
   if(ACC.off) return `<div class="page ctr">${head}<div class="box sbox"><h3 class="xo">Bientôt disponible</h3><p class="muted cap">Le serveur des comptes n'est pas encore configuré. Tu joues en invité : toutes les cartes et tous les decks sont disponibles.</p></div></div>`;
   if(!ACC.ready) return `<div class="page ctr">${head}<p class="muted cap">Chargement…</p></div>`;
   if(sub==='creer'&&!ACC.user&&UI.af.step!==2) return `<div class="page ctr">${head}<div class="box sbox">${accField('name','Nom')}${accField('pass','Mot de passe','password')}${accField('pass2','Confirmer','password')}</div>${accMsg()}
-    <div class="setact"><button class="primary xo" data-a="accnext" ${ACC.busy?'disabled':''}>Continuer</button></div></div>`;
+    <div class="setact"><button class="primary xo" data-a="accnext" ${ACC.busy?'disabled':''}>Créer le compte</button></div></div>`;
   if(sub==='creer'&&!ACC.user) return `<div class="page ctr">${head}<div class="box sbox"><h3 class="xo">Deck de départ</h3><p class="muted cap" style="margin:0 0 12px">${esc(cleanName(UI.af.name))}, choisis ton premier deck.</p>${startDeckPick(true)}</div></div>`;
   if(sub==='connexion'&&!ACC.user) return `<div class="page ctr">${head}<div class="box sbox">${accField('name','Nom')}${accField('pass','Mot de passe','password')}</div>${accMsg()}
     <div class="setact"><button class="primary xo" data-a="acclogin" ${ACC.busy?'disabled':''}>Se connecter</button></div></div>`;
   if(!ACC.user) return `<div class="page ctr">${head}<div class="box sbox"><h3 class="xo" style="margin-bottom:0">Mode invité</h3></div>${accMsg()}
     <div class="accbtns"><button class="primary xo" data-a="go:params:compte:creer">Créer un compte</button><button class="xo" data-a="go:params:compte:connexion">Se connecter</button></div></div>`;
-  if(!ACC.p) return `<div class="page ctr">${head}<div class="box sbox"><h3 class="xo">Deck de départ</h3><p class="muted cap">Dernière étape : choisis ton deck de départ.</p>${startDeckPick()}</div>${accMsg()}
-    <div class="setact"><button class="primary xo" data-a="accfinish" ${ACC.busy?'disabled':''}>Valider</button></div><p class="cap"><button class="ghost sbtn" data-a="logoutask">Se déconnecter</button></p></div>`;
+  if(!ACC.p) return `<div class="page ctr">${head}<div class="box sbox"><h3 class="xo">Dernière étape</h3><p class="muted cap">Termine la création de ton profil pour commencer à jouer.</p></div>${accMsg()}
+    <div class="setact"><button class="primary xo" data-a="accfinish" ${ACC.busy?'disabled':''}>Terminer</button></div><p class="cap"><button class="ghost sbtn" data-a="logoutask">Se déconnecter</button></p></div>`;
   const p=ACC.p, L=levelOf(p.points), pct=Math.round(L.rest/L.need*100);
   return `<div class="page ctr">${head}<div class="box sbox accpro"><div class="pavatar" data-a="avpick" role="button" aria-label="Changer de photo de profil">${avatarHTML(p.avatar)}</div><div class="accname xo">${esc(p.name)}</div>
       <div class="lvl"><span class="xo">Niveau ${L.lv}</span><span class="muted">${L.rest} / ${L.need} points</span></div><div class="lvbar"><i style="width:${pct}%"></i></div>
@@ -3113,16 +3147,16 @@ const H = {
   close(_,e,el){if(el.classList.contains('modal-bg')&&e.target!==el)return;UI.detail=null;render();},
   closeexp(_,e,el){if(el.classList.contains('modal-bg')&&e.target!==el)return;UI.exportText=null;render();},
   pick(i,k){saveNames();UI.pick[+i]=k;UI.rand[+i]=false;render();},
-  nethost(){saveNames();NET.myDeck=resolveDeck(0);netHost();},
+  nethost(){if(noDeck())return;saveNames();NET.myDeck=resolveDeck(0);netHost();},
   netresume(){saveNames();netHost(netSaved());},
-  netjoin(){saveNames();NET.myDeck=resolveDeck(0);const el=$('#netcode');UI.joinCode=(el?el.value:'').trim().toUpperCase();if(UI.joinCode.length!==4){NET.err='Le code fait 4 caractères.';render();return;}netJoin(UI.joinCode);},
+  netjoin(){if(noDeck())return;saveNames();NET.myDeck=resolveDeck(0);const el=$('#netcode');UI.joinCode=(el?el.value:'').trim().toUpperCase();if(UI.joinCode.length!==4){NET.err='Le code fait 4 caractères.';render();return;}netJoin(UI.joinCode);},
   netcancel(){netLeave();render();},
   netretry(){netJoin(NET.code);},
   set(key,val){saveNames();UI[key]=val;render();},
-  start(){saveNames();UI.confirmQuit=false;fixPicks();const o=ownedDecks(),rnd=()=>o[Math.floor(Math.random()*o.length)];
+  start(){if(noDeck())return;saveNames();UI.confirmQuit=false;fixPicks();const o=ownedDecks(),rnd=()=>o[Math.floor(Math.random()*o.length)];
     newMatch({decks:UI.pick.map((k,i)=>UI.rand[i]?rnd():k),names:UI.names,mode:UI.mode,variant:'std',hideHands:UI.hideHands});render();},
   ready(){G.handoff=false;render();},
-  aiplay(k){const i=AI_LEVELS.findIndex(x=>x.k===k);if(!ACC.p||i<0||aiDone(k))return;fixPicks();if(NET.role)netLeave();
+  aiplay(k){const i=AI_LEVELS.findIndex(x=>x.k===k);if(!ACC.p||i<0||aiDone(k)||noDeck())return;fixPicks();if(NET.role)netLeave();
     MY_SEAT=0;UI.confirmQuit=false;UI.flipSeen=null;
     newMatch({ai:{level:k,seat:1},decks:[resolveDeck(0),aiDeckOfDay(i)],names:[ACC.p.name,'IA '+AI_LEVELS[i].n],avatars:[ACC.p.avatar||'',''],mode:'blitz',variant:'std',hideHands:false,online:true});
     window.scrollTo(0,0);render();},
@@ -3181,24 +3215,26 @@ const H = {
     if(name.length<3){ACC.err='Le nom doit faire au moins 3 caractères.';return render();}
     const pb=pwProblem(pw);if(pb){ACC.err=pb;return render();}
     if(pw!==pw2){ACC.err='Les deux mots de passe sont différents.';return render();}
-    accRun(async()=>{const {data:free,error}=await SB.rpc('name_available',{p_name:name});if(error)throw error;if(!free)throw new Error('duplicate');UI.af.step=2;window.scrollTo(0,0);});},
-  acccreate(){const name=cleanName(UI.af.name),pw=UI.af.pass||'',deck=UI.af.deck;
+    H.acccreate();},
+  acccreate(){const name=cleanName(UI.af.name),pw=UI.af.pass||'';
     if(name.length<3||pwProblem(pw)){UI.af.step=1;return render();}
     accRun(async()=>{const {data:free,error:e0}=await SB.rpc('name_available',{p_name:name});if(e0)throw e0;if(!free){UI.af.step=1;throw new Error('duplicate');}
       const {data,error}=await SB.auth.signUp({email:accEmail(name),password:pw});if(error)throw error;
       if(!data.session)throw new Error("Compte créé mais pas connecté : désactive « Confirm email » dans Supabase (Authentication › Providers › Email).");
-      ACC.user=data.session.user;const r=await SB.rpc('create_profile',{p_name:name,p_deck:deck});if(r.error)throw r.error;setProfile(r.data);
-      UI.af={deck:'vague',step:1};UI.nav.params=['compte'];toast('Compte créé, bienvenue '+name+' !');});},
+      ACC.user=data.session.user;const r=await SB.rpc('create_profile',{p_name:name,p_deck:null});if(r.error)throw r.error;setProfile(r.data);
+      UI.af={deck:'vague',step:1};UI.nav.params=['compte'];UI.tab='home';UI.gate='menu';toast('Compte créé, bienvenue '+name+' !');});},
   acclogin(){const name=cleanName(UI.af.name),pw=UI.af.pass||'';if(!name||!pw){ACC.err='Entre ton nom et ton mot de passe.';return render();}
     accRun(async()=>{const {data,error}=await SB.auth.signInWithPassword({email:accEmail(name),password:pw});if(error)throw error;
-      ACC.user=data.user;await loadProfile();UI.af={deck:'vague'};UI.nav.params=['compte'];if(ACC.p)toast('Connecté : '+ACC.p.name);});},
+      ACC.user=data.user;await loadProfile();UI.af={deck:'vague'};UI.nav.params=['compte'];UI.tab='home';UI.gate='menu';if(ACC.p)toast('Connecté : '+ACC.p.name);});},
   accfinish(){const name=cleanName(UI.af.name||'')||'';accRun(async()=>{
       // nom repris de l'identifiant si besoin
       let n=name; if(!n){const e=(ACC.user&&ACC.user.email)||'';const hex=e.slice(1,e.indexOf('@'));n=new TextDecoder().decode(new Uint8Array((hex.match(/../g)||[]).map(h=>parseInt(h,16)))).toUpperCase();}
-      const r=await SB.rpc('create_profile',{p_name:n,p_deck:UI.af.deck});if(r.error)throw r.error;setProfile(r.data);});},
+      const r=await SB.rpc('create_profile',{p_name:n,p_deck:null});if(r.error)throw r.error;setProfile(r.data);});},
+  gate(g){UI.gate=['menu','connexion','creer'].includes(g)?g:'menu';ACC.err='';UI.af={deck:'vague',step:1};render();},
+  reload(){location.reload();},
   logoutask(){UI.logoutAsk=true;render();},
   logoutno(_,e,el){if(el.classList.contains('modal-bg')&&e.target!==el)return;UI.logoutAsk=false;render();},
-  acclogout(){UI.logoutAsk=false;accRun(async()=>{if(SB)await SB.auth.signOut();ACC.user=null;setProfile(null);UI.nav.params=['compte'];});},
+  acclogout(){UI.logoutAsk=false;accRun(async()=>{if(SB)await SB.auth.signOut();ACC.user=null;setProfile(null);G=null;UI.nav.params=['compte'];UI.tab='home';UI.gate='menu';UI.af={deck:'vague',step:1};});},
   buydeck(k){if(!ACC.p||!DECKS[k]||ownsDeck(k))return;if(UI.buyAsk!==k){UI.buyAsk=k;return render();}UI.buyAsk=null;
     accRun(async()=>{const r=await SB.rpc('buy_deck',{p_deck:k});if(r.error)throw r.error;setProfile(r.data);toast(DECKS[k].name+' débloqué !');});},
   sermenu(){UI.serOpen=!UI.serOpen;render();},
