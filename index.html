@@ -648,7 +648,7 @@ body.dragmode{user-select:none;-webkit-user-select:none}
 /*old*/.pmini-x{width:17px;aspect-ratio:0.5732;background:var(--packimg) center/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #0008)}
 .ptime{min-height:18px;font-size:15px;color:var(--muted);margin:0}
 .pkstack{position:relative;display:grid;place-items:center}
-.pkback{position:absolute;width:min(290px,66vw);aspect-ratio:777/1072;border-radius:14px;background:linear-gradient(160deg,#5c616c,#2c2f36);border:3px solid #c9ced8;transform:translateX(calc(var(--o)*12px));opacity:.9}
+.pkback{position:absolute;width:min(290px,66vw,calc((100vh - 200px)*.725));aspect-ratio:777/1072;border-radius:14px;background:linear-gradient(160deg,#5c616c,#2c2f36);border:3px solid #c9ced8;transform:translateX(calc(var(--o)*12px));opacity:.9}
 .pkcur{position:relative;animation:pkin .25s ease-out}
 @keyframes pkin{from{transform:scale(.9) translateY(10px);opacity:.3}to{transform:none;opacity:1}}
 .pkcur .card.art{width:min(290px,66vw,calc((100vh - 200px)*.725))}
@@ -916,7 +916,7 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.49.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.49.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
