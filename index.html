@@ -647,11 +647,13 @@ body.dragmode{user-select:none;-webkit-user-select:none}
 .pminis{display:flex;gap:6px;min-height:26px;align-items:center}
 /*old*/.pmini-x{width:17px;aspect-ratio:0.5732;background:var(--packimg) center/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #0008)}
 .ptime{min-height:18px;font-size:15px;color:var(--muted);margin:0}
-.pkstack{position:relative;display:grid;place-items:center}
-.pkback{position:absolute;width:var(--pkw,min(290px,66vw));aspect-ratio:777/1072;box-sizing:border-box;border-radius:14px;background:linear-gradient(160deg,#5c616c,#2c2f36);border:3px solid #c9ced8;transform:translateX(calc(var(--o)*12px));opacity:.9}
+.pkstack{position:relative;display:grid;place-items:center;padding-top:33px}
+.pkstack .pkback{top:0;left:0;align-self:start;justify-self:start}
+.pkback{position:absolute;width:var(--pkw,min(290px,66vw));height:calc(var(--pkw,290px) * 1072 / 777);box-sizing:border-box;border-radius:14px;background:linear-gradient(160deg,#5c616c,#2c2f36);border:3px solid #c9ced8;transform:translateX(calc(var(--o)*12px));opacity:.9}
 .pkcur{position:relative;animation:pkin .25s ease-out}
 @keyframes pkin{from{transform:scale(.9) translateY(10px);opacity:.3}to{transform:none;opacity:1}}
-.pkcur .card.art{width:var(--pkw,min(290px,66vw));aspect-ratio:777/1072}
+.pkcur .card.art{width:var(--pkw,min(290px,66vw));height:calc(var(--pkw,290px) * 1072 / 777);aspect-ratio:auto;flex:none;max-width:none;max-height:none}
+.pkcur .pnewtag{position:absolute;left:0;bottom:calc(100% + 8px)}
 .pnew{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--accent);color:#1a1400;font-weight:800;font-size:11px;padding:3px 8px;border-radius:10px;white-space:nowrap;z-index:3}
 .pnew.big{top:-14px;font-size:13px;padding:4px 12px}
 .pkhint{color:#cfd3db;margin:0;font-size:14px}
@@ -916,7 +918,7 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.49.2';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.49.3';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
