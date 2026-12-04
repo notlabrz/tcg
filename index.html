@@ -896,9 +896,11 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 .dkbuild .dslots.mini{display:grid;grid-template-columns:repeat(15,54px);grid-auto-flow:row;gap:5px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .dkbuild .dslots.mini .dslot{aspect-ratio:5/7;height:auto;width:54px;padding:3px}
 .dkbuild .dslots.mini .dslot .sn{-webkit-line-clamp:3;font-size:8.5px}
-.dbox{width:62px;height:78px;display:block;filter:drop-shadow(0 4px 8px #0008)}
-.mydkbx{flex:0 0 auto;width:36px;height:46px;display:grid;place-items:center}.mydkbx .dbox{width:36px;height:46px;filter:drop-shadow(0 2px 4px #0008)}
-.cospk .dbox{width:52px;height:66px}
+.dbox{width:64px;height:64px;display:block;filter:drop-shadow(0 4px 8px #0008)}
+.mydkbx{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center}.mydkbx .dbox{width:40px;height:40px;filter:drop-shadow(0 2px 4px #0008)}
+.cospk .dbox{width:56px;height:56px}
+.dtile .dtbx{display:block;width:40px;height:40px;flex:0 0 auto}.dtile .dtbx .dbox{width:40px;height:40px;filter:drop-shadow(0 2px 4px #0008)}
+.dtile:has(.dtbx){display:flex;align-items:center;gap:10px;text-align:left}
 </style>
 </head>
 <body class="booting">
@@ -922,7 +924,7 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.50.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.50.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -1990,7 +1992,7 @@ function menu(items){
 }
 function deckTile(k,action,on){
   return `<button class="dtile ${on?'on':''} ${ownsDeck(k)||String(action).startsWith('go:cartes')?'':'nown'}" style="--tc:${deckColor(k)}" data-a="${action}">
-      <div class="dt-name xo">${DECKS[k].name}</div></button>`;
+      <span class="dtbx">${deckIcon(k)}</span><div class="dt-name xo">${DECKS[k].name}</div></button>`;
 }
 // Identité du deck : type, sleeves (dos des cartes) et pièce
 function deckIdHTML(k){const t=TYPES[DECKS[k].type],c=deckColor(k);
@@ -2072,7 +2074,7 @@ function renderMesDecks(){
   if(!ACC.p) return `<div class="page ctr">${navHead('cartes','Mes decks')}<div class="box sbox"><p class="muted cap">Connecte-toi à ton compte (Paramètres › Compte) pour créer tes propres decks avec les cartes de ta collection.</p></div></div>`;
   const ks=myCustomKeys(), n=ks.length;
   const tiles=ks.map(k=>{const d=DECKS[k],sz=deckSize(k),ok=deckPlayable(k);
-    return `<button class="dtile mydk" style="--tc:${deckColor(k)}" data-a="go:cartes:decks:mes:${k.slice(2)}"><span class="mydkbx">${deckBoxSVG(((ACC.p.custom_decks||[]).find(x=>'u_'+x.id===k)||{}).box)}</span><span class="mydkt"><span class="dt-name xo">${esc(d.name)}</span></span>${ok?'':'<b class="mydkwarn">Indisponible</b>'}</button>`;}).join('');
+    return `<button class="dtile mydk" style="--tc:${deckColor(k)}" data-a="go:cartes:decks:mes:${k.slice(2)}"><span class="mydkbx">${deckIcon(k)}</span><span class="mydkt"><span class="dt-name xo">${esc(d.name)}</span></span>${ok?'':'<b class="mydkwarn">Indisponible</b>'}</button>`;}).join('');
   return `<div class="page ctr">${navHead('cartes','Mes decks')}
     <div class="box sbox mydkbox"><div class="mydkhead"><span class="muted">${n} / ${CUSTOM_MAX} decks</span></div>
     <div class="dtiles mydks">${tiles}${n<CUSTOM_MAX?`<button class="dtile mydk mynew" data-a="newdeck"><b class="plus">+</b><span class="xo">Créer un deck</span></button>`:''}</div></div></div>`;
@@ -2120,14 +2122,18 @@ function renderDeckBuilder(){const D=UI.ded,tot=dedTotal(),full=tot>=CUSTOM_SIZE
     <div class="dslots mini">${(()=>{const cs=slotCards();return Array.from({length:CUSTOM_SIZE},(_,i)=>slotHTML(cs[i],'dbrem')).join('');})()}</div></div>
     <div class="dbtools"><div class="dbcols" role="group" aria-label="Cartes par ligne">${[3,4,5].map(n=>`<button class="${(UI.dbcols||3)===n?'on':''}" data-a="dbcols:${n}">${n}</button>`).join('')}</div><button class="fbtn xo dbfbtn" data-a="colf">Filtres<span id="fcount">${colCountTxt()}</span></button></div>
     <div class="grid compact dbgrid c${UI.dbcols||3}" style="grid-template-columns:repeat(${UI.dbcols||3},minmax(0,1fr))">${grid||'<p class="muted" style="grid-column:1/-1">Aucune carte ne correspond.</p>'}</div></div><div id="sortfab">${sortFab()}</div>`;}
-// Deck box des decks perso : 8 couleurs, la grise est celle de base
-const DECKBOX=[{k:'gris',n:'Grise',c:'#4a5466'},{k:'rouge',n:'Rouge',c:'#c0392b'},{k:'orange',n:'Orange',c:'#e67e22'},{k:'jaune',n:'Jaune',c:'#e2b33c'},
-  {k:'vert',n:'Verte',c:'#2f9e55'},{k:'bleu',n:'Bleue',c:'#2f6fd6'},{k:'violet',n:'Violette',c:'#7c4ddb'},{k:'rose',n:'Rose',c:'#d9488f'}];
-function deckBoxSVG(k){const c=(DECKBOX.find(x=>x.k===k)||DECKBOX[0]).c,d=hexMix(c,'#000000',.4),dd=hexMix(c,'#000000',.6),l=hexMix(c,'#ffffff',.35);
-  return `<svg class="dbox" viewBox="0 0 64 80" aria-hidden="true"><path d="M10 15 L44 15 L55 6 L21 6 Z" fill="${l}"/><path d="M44 15 L55 6 L55 66 L44 75 Z" fill="${d}"/>
-    <rect x="10" y="15" width="34" height="60" rx="2.5" fill="${c}"/><rect x="10" y="15" width="34" height="17" rx="2.5" fill="${dd}" opacity=".45"/>
-    <line x1="10" y1="32" x2="44" y2="32" stroke="${dd}" stroke-width="1.3"/><circle cx="27" cy="52" r="9.5" fill="${dd}" fill-opacity=".35" stroke="${l}" stroke-width="1.6"/>
-    <g transform="translate(20 45) scale(.58)" fill="${l}">${STAR_P}</g></svg>`;}
+// Deck box des decks perso : 6 couleurs, celles des types de cartes (la grise est celle de base)
+const DECKBOX=[{k:'gris',n:'Grise',c:'#4a5466'},{k:'rouge',n:'Rouge',c:TYPES.feu.color},{k:'marron',n:'Marron',c:TYPES.roche.color},
+  {k:'jaune',n:'Jaune',c:TYPES.electrique.color},{k:'vert',n:'Verte',c:TYPES.plante.color},{k:'bleu',n:'Bleue',c:TYPES.eau.color}];
+// Dessin d'une deck box ; les decks préconstruits ont la leur, exclusive : couleur du deck et son logo à la place de l'étoile
+function deckBoxSVG(k,o){o=o||{};const c=o.c||(DECKBOX.find(x=>x.k===k)||DECKBOX[0]).c,d=hexMix(c,'#000000',.4),dd=hexMix(c,'#000000',.6),l=hexMix(c,'#ffffff',.35);
+  return `<svg class="dbox" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 15 L44 15 L55 6 L21 6 Z" fill="${l}"/><path d="M44 15 L55 6 L55 50 L44 59 Z" fill="${d}"/>
+    <rect x="10" y="15" width="34" height="44" rx="2.5" fill="${c}"/><rect x="10" y="15" width="34" height="13" rx="2.5" fill="${dd}" opacity=".45"/>
+    <line x1="10" y1="28" x2="44" y2="28" stroke="${dd}" stroke-width="1.3"/><circle cx="27" cy="43.5" r="9.5" fill="${dd}" fill-opacity=".35" stroke="${l}" stroke-width="1.6"/>
+    <g transform="translate(20 36.5) scale(.58)" fill="${l}" color="${l}">${o.ic||STAR_P}</g></svg>`;}
+function deckIcon(k){const d=DECKS[k];if(!d)return '';
+  if(d.custom){const s=d.mine?(((ACC.p&&ACC.p.custom_decks)||[]).find(x=>'u_'+x.id===k)||{}).box:null;return deckBoxSVG(s);}
+  return deckBoxSVG(null,{c:deckColor(k),ic:COIN_IC[DECK_COIN[k]||'drop']});}
 function cosPickModal(){
   if(!UI.cosPick||!UI.ded) return '';
   if(UI.cosPick==='box'){const cur=UI.ded.box||'gris';
