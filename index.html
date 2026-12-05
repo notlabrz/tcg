@@ -889,10 +889,17 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 .fxca{font-size:15px;color:var(--muted);line-height:1.3}.fxca b{display:block;color:#ffd45c;font-size:clamp(17px,5vw,22px);margin-top:2px}
 .fxcw{font-size:12px;color:var(--muted);letter-spacing:.06em}
 /* Écran de gain d'étoiles */
+/* Étoiles de victoire : même icône que dans les barres joueurs */
+.fxsl{background:none!important;box-shadow:none!important;width:40px;height:40px;color:#3a4254}
+.fxsl .sv{width:32px;height:32px}
+.fxsl.on{color:#ffd45c}
+.fxsl.nw{animation:fxsadd2 .55s var(--d) cubic-bezier(.2,1.6,.4,1) both}
+@keyframes fxsadd2{0%{transform:scale(1);color:#3a4254}45%{transform:scale(1.7) rotate(-12deg);color:#fff;filter:drop-shadow(0 0 10px #ffd45c)}100%{transform:none;color:#ffd45c;filter:drop-shadow(0 0 6px #ffd45c88)}}
+
 .fxbs{cursor:pointer}
 .fxstar{display:flex;flex-direction:column;align-items:center;animation:fxpop .35s cubic-bezier(.2,1.4,.4,1) both}
 .fxsn{font-size:22px;color:#ffd45c;margin:6px 0 12px;text-shadow:0 0 18px #ffb30066}
-.fxsls{display:flex;gap:8px}
+.fxsls{display:flex;gap:6px;padding:8px 20px;border-radius:999px;background:#0b0e14d9;border:1px solid #ffd45c55;box-shadow:inset 0 0 0 1px #ffffff0d,0 6px 20px #0008}
 .fxsl{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1a1f29;box-shadow:inset 0 0 0 2px #3a4254;color:#3a4254}
 .fxsl .ast{width:22px;height:22px;fill:currentColor}
 .fxsl.on{color:#ffd45c;box-shadow:inset 0 0 0 2px #ffd45c88}
@@ -1022,7 +1029,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.58.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.59.3';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -1344,6 +1351,7 @@ function castFx(){
   if(UI.castSeen===key) return !!UI.castOn;
   if(UI.castSeen==null&&G.phase!=='actions'){UI.castSeen=key;return false;}
   UI.castSeen=key;UI.castOn=true;const F=G.fxCast;
+  UI.sheet=null;{const md=$('#modal');if(md&&md.querySelector('.cview-bg'))md.innerHTML='';} // ferme la carte en grand
   const el=document.createElement('div');el.className='cflip fxcast';
   el.innerHTML=`<div class="fxc"><div class="fxcc">${cardArt(F.id,{})}</div><div class="fxci"><div class="fxcn xo">${esc(C(F.id).name)}</div><div class="fxca"><span>${F.t} :</span> <b class="xo">${esc(F.name)}</b></div><div class="fxcw xo">${esc(G.names[F.p])}</div></div></div>`;
   document.body.appendChild(el);fitArt();
@@ -1356,7 +1364,7 @@ function castFx(){
 function starFxHTML(F){
   const k=G.avatars&&G.avatars[F.p],a=AVATARS.find(x=>x.k===k),me=G.online?MY_SEAT:null;
   const av=a?`<i class="avc" style="background:${a.bg}">${a.e}</i>`:'<i class="avimg nr"></i>';
-  let st='';for(let i=0;i<G.win;i++){const nw=i>=F.from&&i<F.to;st+=`<span class="fxsl ${i<F.from?'on':''} ${nw?'nw':''}" ${nw?`style="--d:${.35+(i-F.from)*.32}s"`:''}>${ASTAR}</span>`;}
+  let st='';for(let i=0;i<G.win;i++){const nw=i>=F.from&&i<F.to;st+=`<span class="fxsl ${i<F.from?'on':''} ${nw?'nw':''}" ${nw?`style="--d:${.35+(i-F.from)*.32}s"`:''}>✯</span>`;}
   const n=F.to-F.from;
   return `<div class="fxstar"><div class="efav">${av}</div><div class="efname xo">${esc(me!=null&&F.p===me?ACC.p?ACC.p.name:G.names[F.p]:G.names[F.p])}</div><div class="fxsn xo">+${n} étoile${s_(n)}</div><div class="fxsls">${st}</div></div>`;
 }
@@ -2713,8 +2721,8 @@ function renderEndFx(){
       ${star(F.star,'sm')}<div class="efstats">
         <div><span>Ordre</span><b>${S.first?'1er':'2e'}</b></div>
         <div><span>Tours joués</span><b>${S.turns}</b></div>
-        <div><span>Étoiles gagnées</span><b>${S.stars} ${ASTAR}</b></div>
-        <div><span>Étoiles adverses</span><b>${S.ostars} ${ASTAR}</b></div>
+        <div><span>Étoiles gagnées</span><b>${S.stars} ✯</b></div>
+        <div><span>Étoiles adverses</span><b>${S.ostars} ✯</b></div>
         <div><span>Dégâts infligés</span><b>${S.dmg}</b></div></div></div>`;}
   else if(F.stage==='orecap')
     h=`<div class="efin efrecap efo">${av(F.oav,F.opp)}<div class="efvs">Adversaire</div>
@@ -3653,7 +3661,7 @@ const H = {
   setav(k){if(!ACC.p)return;UI.avPick=false;UI.avSel=null;if((ACC.p.avatar||'base')===k){return render();}accRun(async()=>{const r=await SB.rpc('set_avatar',{p_av:k==='base'?null:k});if(r.error)throw r.error;setProfile(r.data);});},
   swapsel(){if(G.phase!=='actions'||G.pending.length)return;const t=swapTargets();if(!t.length)return;G.pending.push({kind:'target',what:'swap',p:G.cur,options:t});render();},
   swap(uid){if(G.phase!=='actions'||G.pending.length||!swapOk(+uid))return;act(()=>doSwap(+uid));},
-  attack(kind){kind=kind==='spe'?'spe':'base';if(canAttack(kind))act(()=>doAttack(kind));},
+  attack(kind){kind=kind==='spe'?'spe':'base';if(canAttack(kind)){UI.sheet=null;act(()=>doAttack(kind));}},
   endturn(){act(endTurnNoAttack);},
   nextround(){act(nextRound);},
   rematch(){const g=G;newMatch({ai:g.ai,decks:g.decks,names:g.names,avatars:g.avatars,mode:g.mode,variant:'std',hideHands:g.hide,online:g.online});render();},
