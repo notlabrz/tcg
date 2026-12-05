@@ -915,7 +915,7 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 .killghost{position:fixed;z-index:31;pointer-events:none}.killghost>.mcard{height:100%}
 .bover.hold{opacity:0;pointer-events:none}.bover{transition:opacity .3s}
 .fnum{position:fixed;z-index:40;pointer-events:none;font-family:'Exo 2',sans-serif;font-style:italic;font-weight:900;font-size:30px;text-shadow:0 2px 0 #000,0 0 12px #000}
-.fnum.dmg{color:#ff5a4e}.fnum.heal{color:#4ee07a}
+.fnum.dmg{color:#ff5a4e}.fnum.heal{color:#4ee07a}.fnum.evo{color:#ffd45c;font-size:20px;white-space:nowrap}
 /* chargement et porte d'entrée (connexion obligatoire) */
 #boot{position:fixed;inset:0;z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg,#0d1016)}
 body.booting #boot{display:flex}
@@ -1029,7 +1029,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.59.3';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.61.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -1344,6 +1344,24 @@ function stageView(){
   if(!UI.stageT&&!castNew&&!UI.castOn){UI.stageT=1;setTimeout(()=>{if((UI.stageDoneN||0)<st.n)UI.stageDoneN=st.n;UI.stageT=0;render();},st.hold);}
   return Object.assign({},G,st.v);
 }
+// Déplacement des cartes sur le plateau (échange, remplacement du champion) : elles glissent jusqu'à leur nouvelle place
+function boardLoc(){const m={};if(!G||!G.players)return m;[0,1].forEach(p=>{const P=PL(p);if(P.champion)m[P.champion.uid]='c'+p;P.bench.forEach((c,i)=>m[c.uid]='b'+p+':'+i);});return m;}
+function flipBefore(){
+  if(!G||UI.tab!=='combat'||!document.querySelector('.board')) {UI.flipLoc=null;return null;}
+  const r={};document.querySelectorAll('.board .mcard[data-uid]').forEach(el=>{r[el.dataset.uid]=el.getBoundingClientRect();});
+  return {r,loc:UI.flipLoc||{}};
+}
+function flipAfter(f0){
+  const loc=G&&UI.tab==='combat'?boardLoc():null;UI.flipLoc=loc;if(!f0||!loc)return;
+  Object.keys(loc).forEach(u=>{const a=f0.loc[u],r0=f0.r[u];if(!a||a===loc[u]||!r0)return;
+    if(DRAG.on) return;
+    const el=document.querySelector(`.board .mcard[data-uid="${u}"]`);if(!el||!el.animate)return;const r1=el.getBoundingClientRect();
+    const dx=r0.left-r1.left,dy=r0.top-r1.top;if(Math.abs(dx)+Math.abs(dy)<6)return;
+    el.style.zIndex='5';
+    const an=el.animate([{transform:`translate(${dx}px,${dy}px)`,boxShadow:'0 10px 24px #000a'},{transform:`translate(${dx*.5}px,${dy*.5}px) scale(1.06)`,boxShadow:'0 16px 30px #000c',offset:.5},{transform:'none',boxShadow:'0 0 0 #0000'}],{duration:520,easing:'cubic-bezier(.4,0,.2,1)'});
+    an.onfinish=()=>{el.style.zIndex='';};
+    UI.evoUntil=Math.max(UI.evoUntil||0,performance.now()+560);});
+}
 function castFxSet(p,id,t,name){G.fxCast={n:((G.fxCast&&G.fxCast.n)||0)+1,p,id,t,name};}
 function castFx(){
   if(!G||UI.tab!=='combat'||!G.fxCast) return false;
@@ -1353,7 +1371,9 @@ function castFx(){
   UI.castSeen=key;UI.castOn=true;const F=G.fxCast;
   UI.sheet=null;{const md=$('#modal');if(md&&md.querySelector('.cview-bg'))md.innerHTML='';} // ferme la carte en grand
   const el=document.createElement('div');el.className='cflip fxcast';
-  el.innerHTML=`<div class="fxc"><div class="fxcc">${cardArt(F.id,{})}</div><div class="fxci"><div class="fxcn xo">${esc(C(F.id).name)}</div><div class="fxca"><span>${F.t} :</span> <b class="xo">${esc(F.name)}</b></div><div class="fxcw xo">${esc(G.names[F.p])}</div></div></div>`;
+  el.innerHTML=F.t==='use'
+    ?`<div class="fxc"><div class="fxcc">${cardArt(F.id,{})}</div><div class="fxci"><div class="fxcn xo">${esc(G.names[F.p])}</div><div class="fxca"><span>Utilise :</span> <b class="xo">${esc(F.name)}</b></div></div></div>`
+    :`<div class="fxc"><div class="fxcc">${cardArt(F.id,{})}</div><div class="fxci"><div class="fxcn xo">${esc(C(F.id).name)}</div><div class="fxca"><span>${F.t} :</span> <b class="xo">${esc(F.name)}</b></div><div class="fxcw xo">${esc(G.names[F.p])}</div></div></div>`;
   document.body.appendChild(el);fitArt();
   let gone=false;const close=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>{el.remove();UI.castOn=false;render();},250);};
   el.addEventListener('click',close);setTimeout(close,1500);
@@ -1418,7 +1438,13 @@ function hpFx(){
     if(UI.atkFx&&!UI.atkFx.done&&String(UI.atkFx.d)===u)return; // l'attaque gère déjà son K.O.
     const el=document.querySelector(`.board .mcard[data-uid="${u}"]`);if(!el)return;
     const r=el.getBoundingClientRect(),h=el.outerHTML.replace(/ data-(a|drag|uid|drop)="[^"]*"/g,'');
-    requestAnimationFrame(()=>{deathGhost(r,h,0);floatNum({getBoundingClientRect:()=>r},'-'+o.rem,'dmg',0);});});
+    requestAnimationFrame(()=>{deathGhost(r,h,0);floatNum({getBoundingClientRect:()=>r},'-'+((G.fxKill&&G.fxKill[u])||o.rem),'dmg',0);});});
+  // évolution : même carte (même uid) mais nouvel id → halo jaune, et l'IA attend la fin de l'animation
+  const evo=Object.keys(cur).filter(u=>old.info[u]&&old.info[u].id!==info[u].id);
+  if(evo.length){UI.evoUntil=performance.now()+1000;requestAnimationFrame(()=>evo.forEach(u=>{
+    const el=document.querySelector(`.board .mcard[data-uid="${u}"]`);if(!el||!el.animate)return;
+    el.animate([{boxShadow:'0 0 0 0 #ffd45c00',filter:'none',transform:'none'},{boxShadow:'0 0 24px 8px #ffd45ce0',filter:'brightness(1.35) saturate(1.3)',transform:'scale(1.06)',offset:.4},{boxShadow:'0 0 0 0 #ffd45c00',filter:'none',transform:'none'}],{duration:900,easing:'ease-out'});
+    floatNum(el,'Évolution','evo',0);}));}
   const ch=Object.keys(cur).filter(u=>u in prev&&cur[u]!==prev[u]);if(!ch.length)return;
   requestAnimationFrame(()=>ch.forEach(u=>{
     const el=document.querySelector(`.board .mcard[data-uid="${u}"]`);if(!el||!el.animate)return;const d=cur[u]-prev[u];
@@ -1445,7 +1471,7 @@ function attackFxApply(){
       if(!F.kill){F.kill=true;const r=occ.getBoundingClientRect(),gh=document.createElement('div');gh.className='killghost';
         gh.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;gh.innerHTML=mBoardCard(1-F.p,F.dc,true);
         gh.querySelectorAll('[data-a],[data-drag],[data-uid]').forEach(x=>{x.removeAttribute('data-a');x.removeAttribute('data-drag');x.removeAttribute('data-uid');});
-        document.body.appendChild(gh);F.ghost=gh;const t=performance.now()-F.t0;if(t<300)floatNum(gh,'-'+curDef(F.dc),'dmg',300-t);
+        document.body.appendChild(gh);F.ghost=gh;const t=performance.now()-F.t0;if(t<300)floatNum(gh,'-'+((G.fxKill&&G.fxKill[F.d])||curDef(F.dc)),'dmg',300-t);
         const g1=gh.animate([{transform:'none'},{transform:'translateX(-8px) rotate(-3deg)',offset:.3},{transform:'translateX(8px) rotate(3deg)',offset:.5},{transform:'none',opacity:1,offset:.62},{transform:'scale(.6) rotate(8deg)',opacity:0,filter:'brightness(2)'}],{duration:700,delay:280,easing:'ease-out',fill:'both'});
         g1.currentTime=t;g1.onfinish=()=>{F.done=true;gh.remove();render();document.querySelectorAll('.board .mcard,.board [data-drop="champ"]').forEach(x=>x.style.visibility='');};}}
   }
@@ -1649,7 +1675,10 @@ function heal(c,n){const b=curDef(c);c.dmg=Math.max(0,c.dmg-n);return curDef(c)-
 // o.self : dégâts que l'on s'inflige (recul d'Assaut) ; o.thorns : dégâts d'Épines (ne déclenchent pas d'Épines)
 function damage(p,c,n,src,label,o){
   o=o||{};
-  if(G.st&&typeof src==='number'&&src!==p){const real=Math.max(0,Math.min(n,curDef(c)));G.st.dmg[src]+=real;
+  // dégâts comptés en entier (même au-delà de la DEF restante) : indicateur rouge, stats et plus gros dégât
+  if(typeof src==='number'&&src!==p&&n>0){G.maxHit=G.maxHit||[0,0];G.maxHit[src]=Math.max(G.maxHit[src]||0,n);}
+  if(n>0&&curDef(c)-n<=0){const fk=G.fxKill&&Object.keys(G.fxKill).length<8?G.fxKill:{};fk[c.uid]=n;G.fxKill=fk;}
+  if(G.st&&typeof src==='number'&&src!==p){const real=Math.max(0,n);G.st.dmg[src]+=real;
     if(G.st.cur&&G.st.cur.p===src){const cd=G.st.cardDmg[src];cd[G.st.cur.id]=(cd[G.st.cur.id]||0)+real;}}
   c.dmg+=n;
   log(`${label?label+' : ':''}${nm(c)} (${G.names[p]}) subit ${n} dégât${s_(n)} → ${Math.max(0,curDef(c))}/${maxDef(c)} DEF.`, n?'bad':'');
@@ -1782,12 +1811,14 @@ function doEvolve(uid,tUid){
   const h=takeHand(uid), c=findC(G.cur,tUid), old=nm(c);
   const surv=c.placedTurn===G.turn;
   cp().discard.push(c.id); c.id=h.id; G.actions-=CONFIG.evolveCost; G.evolved.push(c.uid); G.evoCount++;
+  if(abIs(C(c.id),'eclaireur')||abIs(C(c.id),'eruption')) stageSnap(1000); // animation d'évolution avant l'écran de capacité
   if(abIs(C(c.id),'regeneration')&&c.dmg){c.dmg=0;log(`✦ Régénération : ${nm(c)} efface tous ses dégâts.`,'good');}
   log(`${G.names[G.cur]} fait évoluer ${old} en ${nm(c)}${surv?' (Survolté)':''} (${curDef(c)}/${maxDef(c)} DEF).`);
   onEnter(G.cur,c);
 }
 function doSpell(uid,tUid){
   const h=takeHand(uid),c=C(h.id),p=G.cur,P=cp(),n=G.names[p];
+  castFxSet(p,h.id,'use',c.name);
   P.discard.push(h.id); G.actions-=CONFIG.spellCost;
   if(c.id==='soin'){const t=findC(p,tUid),g=heal(t,CONFIG.heal);log(`${n} joue Soin : ${nm(t)} récupère ${g} DEF (${curDef(t)}/${maxDef(t)}).`,'good');}
   else if(c.id==='frappe'){const t=findC(1-p,tUid);log(`${n} joue Frappe sur ${nm(t)}.`);damage(1-p,t,CONFIG.frappe,p,'Frappe');aftermath();}
@@ -1798,6 +1829,7 @@ function doSpell(uid,tUid){
 }
 function doRenfort(uid,cardId){
   const h=takeHand(uid),P=cp();
+  castFxSet(G.cur,h.id,'use',C(h.id).name);
   P.discard.push(h.id); G.actions-=CONFIG.spellCost;
   if(!cardId){shuffle(P.deck);log(`${G.names[G.cur]} joue Renfort : aucun combattant ✯ dans le deck, l'atout est sans effet (deck mélangé).`,'sys');return;}
   P.deck.splice(P.deck.indexOf(cardId),1); shuffle(P.deck);
@@ -1807,6 +1839,7 @@ function doRenfort(uid,cardId){
 }
 function doItem(uid,tUid){
   const h=takeHand(uid),t=findC(G.cur,tUid);
+  castFxSet(G.cur,h.id,'use',C(h.id).name);
   t.item=h.id; G.actions-=CONFIG.itemCost;
   log(`${G.names[G.cur]} équipe ${nm(t)} de ${C(h.id).name}${h.id==='plastron'?` (${curDef(t)}/${maxDef(t)} DEF)`:''}.`);
 }
@@ -2107,7 +2140,7 @@ function aiNeeds(){if(!G||!G.ai)return false;const s=G.ai.seat;
 function aiSchedule(){
   if(AI_T||!aiNeeds()) return;
   AI_T=setTimeout(()=>{AI_T=null;if(!aiNeeds())return;
-    if(document.getElementById('coinflip')||fxBusy()||UI.castOn||stageBusy()||killLeft()>0||(typeof DRAG!=='undefined'&&DRAG.on)) return aiSchedule();
+    if(document.getElementById('coinflip')||fxBusy()||UI.castOn||stageBusy()||killLeft()>0||performance.now()<(UI.evoUntil||0)||(typeof DRAG!=='undefined'&&DRAG.on)) return aiSchedule();
     aiStep();render();},G.phase==='setup'?600:1000);
 }
 function aiStep(){
@@ -2149,7 +2182,9 @@ function renderMain(){
   document.body.classList.toggle('booting',gate==='boot'||gate==='tap');document.body.classList.toggle('gated',gate==='gate');
   $('#boot').classList.toggle('ready',gate==='tap');
   if(gate){$('#app').innerHTML=gate==='gate'?renderGate():'';$('#modal').innerHTML=UI.logoutAsk&&ACC.user?logoutModalHTML():'';return;}
+  const flip0=flipBefore();
   $('#app').innerHTML = UI.tab==='home'?renderHome():UI.tab==='cartes'?renderCartes():UI.tab==='params'?renderParams():renderCombat();
+  flipAfter(flip0);
   render.hk=hk; if(hsl){const m2=$('.mhand');if(m2)m2.scrollLeft=hsl;} // garde la position de la main entre deux affichages du même tour
   const inMatch=UI.tab==='combat'&&!!G; document.body.classList.toggle('inmatch',inMatch);
   document.body.style.background=inMatch?(MATS[myMat()]||''):'';
