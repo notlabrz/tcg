@@ -802,6 +802,26 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 .dkadd{position:relative}.dkadd.max{opacity:.45}.dkadd .dkn{position:absolute;top:-6px;right:-4px;z-index:2;background:#0c0f15;border:1px solid var(--line);color:#fff;font-weight:700;font-size:11.5px;padding:1px 6px;border-radius:9px}
 .dkbar{position:sticky;bottom:calc(136px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:10px;justify-content:center;padding:10px;margin:6px -6px 0;background:#0d1016e6;border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(6px)}
 .dkbar button{padding:11px 20px;font-size:15px}
+
+.dkrow{display:flex;gap:10px;align-items:stretch;margin-bottom:12px}
+.dked .dkrow .dkname{flex:1 1 0;min-width:0;margin-bottom:0}
+.dked .dkrow>.box{margin:0!important}
+.dkboxbtn{flex:0 0 96px;align-self:stretch;height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;margin:0;color:inherit;font:inherit;cursor:pointer}
+.dkboxbtn .dbox,.dkboxbtn .dbw{width:68px;height:68px}
+.dkacc{padding:12px 10px 14px;margin-bottom:14px}.dkacc h3.xo{margin:0 0 10px;text-align:center}.dkacc .dkid{margin:0;padding:0;background:none;border:0}
+.dbw{position:relative;display:inline-block;width:64px;height:64px;flex:none}.dbw .dbox{width:100%;height:100%}
+.dbw .dbcard{position:absolute;left:19%;top:29%;width:44%;pointer-events:none;filter:drop-shadow(0 1px 2px #000a)}
+.dbw .dbcard .card.art{width:100%}
+.mydkbx .dbw,.dtile .dtbx .dbw{width:40px;height:40px}
+.dbpick{max-height:calc(100vh - 40px);overflow:auto}
+.dbprev{display:flex;justify-content:center;margin:2px 0 8px}.dbprev .dbox,.dbprev .dbw{width:96px;height:96px}
+.dbsub{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 2px}
+.dbcols .cospk{min-width:0;padding:6px}.dbcols .dbox{width:44px;height:44px}
+.dbicons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:260px;overflow:auto;padding:4px}
+.dbic{padding:3px;border:2px solid transparent;border-radius:9px;background:none;min-width:0}.dbic .card.art{width:100%}
+.dbic.on{border-color:var(--accent)}.dbic.none{font-size:12px;color:var(--muted);border:2px dashed var(--line);aspect-ratio:777/1072}.dbic.none.on{border:2px solid var(--accent);color:#fff}
+.dbok{display:block;margin:12px auto 0}
+.dked .dkadd,.dked .dslot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cospickgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:6px 0}
 .cospk{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:14px;background:none;border:2px solid transparent;min-width:84px}.cospk:hover{background:none}
 .cospk.on{border-color:var(--accent)}.cospk small{font-size:12px;color:var(--muted)}
@@ -1002,7 +1022,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.57.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.58.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -1297,6 +1317,26 @@ function fxNext(){
   el.addEventListener('click',close);setTimeout(close,it[1]);
 }
 // Écran d'attaque / capacité : affiché avant que le coup ne soit dessiné (l'écran de jeu attend)
+// Étapes d'affichage : photo de la partie avant une suite d'effets (Épines, remplacement automatique du champion),
+// pour les montrer l'un après l'autre (attaque → riposte d'Épines → cimetière → remplacement)
+function stageSnap(hold){
+  if(SIM||!G) return;
+  const mk=G.start+':'+G.round;G.stageN=(G.stageN||0)+1;
+  const v={players:JSON.parse(JSON.stringify(G.players)),phase:G.phase,pending:JSON.parse(JSON.stringify(G.pending||[])),wins:G.wins.slice(),lastWinner:G.lastWinner,
+    fxStar:G.fxStar?Object.assign({},G.fxStar):G.fxStar,fxCast:G.fxCast?Object.assign({},G.fxCast):G.fxCast,turn:G.turn,cur:G.cur,actions:G.actions,after:G.after};
+  G.stages=(G.stages||[]).filter(x=>x.mk===mk).concat([{mk,n:G.stageN,hold,v}]).slice(-4);
+}
+function stagePending(){if(!G||!G.stages)return null;const mk=G.start+':'+G.round;if(UI.stageMk!==mk){UI.stageMk=mk;UI.stageDoneN=0;}
+  return G.stages.find(x=>x.mk===mk&&x.n>(UI.stageDoneN||0))||null;}
+function stageBusy(){return !!(UI.tab==='combat'&&stagePending());}
+function stageView(){
+  if(!G||UI.tab!=='combat') return null;
+  const st=stagePending(); if(!st) return null;
+  if(UI.stageCur!==st.n){UI.stageCur=st.n;UI.stageT=0;}
+  const c=st.v.fxCast,castNew=c&&(G.start+':'+G.round+':'+c.n)!==UI.castSeen;
+  if(!UI.stageT&&!castNew&&!UI.castOn){UI.stageT=1;setTimeout(()=>{if((UI.stageDoneN||0)<st.n)UI.stageDoneN=st.n;UI.stageT=0;render();},st.hold);}
+  return Object.assign({},G,st.v);
+}
 function castFxSet(p,id,t,name){G.fxCast={n:((G.fxCast&&G.fxCast.n)||0)+1,p,id,t,name};}
 function castFx(){
   if(!G||UI.tab!=='combat'||!G.fxCast) return false;
@@ -1309,7 +1349,7 @@ function castFx(){
   document.body.appendChild(el);fitArt();
   let gone=false;const close=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>{el.remove();UI.castOn=false;render();},250);};
   el.addEventListener('click',close);setTimeout(close,1500);
-  if(NET.role==='host'&&G.online) netBroadcast();
+  if(NET.role==='host'&&G.online&&!NOBC) netBroadcast();
   return true;
 }
 // Écran de gain d'étoiles : photo du joueur et ses 6 emplacements d'étoile
@@ -1610,7 +1650,7 @@ function damage(p,c,n,src,label,o){
   const card=C(c.id);
   if(n>=1&&!o.self&&!o.thorns&&PL(p).champion===c&&abIs(card,'epines')){
     const oc=PL(1-p).champion;
-    if(oc) damage(1-p,oc,card.abX,p,`🌿 Épines ${card.abX} de ${card.name}`,{thorns:true});
+    if(oc){stageSnap(1150);castFxSet(p,c.id,'Capacité',abLabel(card));damage(1-p,oc,card.abX,p,`🌿 Épines ${card.abX} de ${card.name}`,{thorns:true});}
   }
 }
 function vanquish(p,c,killer){
@@ -1637,6 +1677,7 @@ function aftermath(){
   const dead=[0,1].filter(i=>!PL(i).champion), lost=dead.filter(i=>!PL(i).bench.length);
   if(lost.length===2) return endRound(def,'deux champions vaincus, bancs vides');
   if(lost.length===1) return endRound(1-lost[0],'champion vaincu, banc vide');
+  if(dead.some(i=>PL(i).bench.length===1)) stageSnap(1100); // le champion part au cimetière avant d'être remplacé
   dead.forEach(i=>{
     const P=PL(i);
     if(P.bench.length===1) promote(i,P.bench[0].uid);
@@ -1916,7 +1957,8 @@ function untilMidnight(){const n=parisParts(new Date()),s=86400-(+n.hour*3600+ +
 
 // ---- simulation : exécute fn sur une copie de la partie, puis remet tout en place ----
 function gclone(g){return JSON.parse(JSON.stringify(g));}
-function simRun(state,fn){const g0=G,h=HIST.length;G=state;try{return fn();}finally{G=g0;HIST.length=h;}}
+let SIM=0;
+function simRun(state,fn){const g0=G,h=HIST.length;G=state;SIM++;try{return fn();}finally{SIM--;G=g0;HIST.length=h;}}
 function aiActor(){if(isOver())return -1;if(G.phase!=='actions')return -2;return actingPlayer();}
 
 // Tous les coups possibles pour le joueur qui doit agir
@@ -2057,7 +2099,7 @@ function aiNeeds(){if(!G||!G.ai)return false;const s=G.ai.seat;
 function aiSchedule(){
   if(AI_T||!aiNeeds()) return;
   AI_T=setTimeout(()=>{AI_T=null;if(!aiNeeds())return;
-    if(document.getElementById('coinflip')||fxBusy()||UI.castOn||killLeft()>0||(typeof DRAG!=='undefined'&&DRAG.on)) return aiSchedule();
+    if(document.getElementById('coinflip')||fxBusy()||UI.castOn||stageBusy()||killLeft()>0||(typeof DRAG!=='undefined'&&DRAG.on)) return aiSchedule();
     aiStep();render();},G.phase==='setup'?600:1000);
 }
 function aiStep(){
@@ -2070,7 +2112,13 @@ function aiStep(){
 /* =========================================================
    RENDU
    ========================================================= */
+let NOBC=false;
 function render(){
+  const realG=G,sv=stageView();if(sv){G=sv;NOBC=true;}
+  try{renderMain();}finally{if(sv){G=realG;NOBC=false;}}
+  if(sv&&NET.role==='host'&&G&&G.online) netBroadcast();
+}
+function renderMain(){
   if(typeof DRAG!=='undefined'&&DRAG.on){DRAG.later=true;return;} // pas de rendu pendant un glisser (il est fait au lâcher)
   if(G&&G.deckDefs) regDeckDefs(G.deckDefs); // decks perso des joueurs de la partie
   if(castFx()) return; // écran d'attaque : le plateau est redessiné quand il se ferme
@@ -2101,7 +2149,7 @@ function render(){
   { const n=UI.nav.combat.join('/'); document.body.classList.toggle('noscroll',UI.tab==='combat'&&!G&&['','solo','versus','solo/journalier','versus/prive'].includes(n)); }
   if(!inMatch){UI.gmenu=false;UI.sheet=null;if(UI.mmodal)UI.mmodal=null;}
   const _ms=$('#modal .mscroll'),_mst=_ms?_ms.scrollTop:0;
-  $('#modal').innerHTML = UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
+  $('#modal').innerHTML = UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose'):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
     return `<button class="avcir ${sel?'sel':''} ${cur?'cur':''}" data-a="avsel:${a.k||'base'}" aria-label="${a.n}"><span class="shopav">${a.k?avatarHTML(a.k):AVATAR_SVG}</span></button>`;}).join('')}</div>
     ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?logoutModalHTML():UI.detail?renderDetail(UI.detail):UI.colf&&UI.tab==='cartes'?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
@@ -2109,7 +2157,7 @@ function render(){
   if(inMatch) sizeBoard();
   {const ef=$('#endfx'),eh=G?renderEndFx():'';if(ef&&ef.dataset.k!==eh){ef.dataset.k=eh;ef.innerHTML=eh;}}
   fitArt();
-  if(NET.role==='host'&&G&&G.online) netBroadcast();
+  if(NET.role==='host'&&G&&G.online&&!NOBC) netBroadcast();
 }
 // Taille des cartes du plateau au format 2,5 × 3,5 (largeur/hauteur = 5/7), calculée selon la place disponible
 function sizeBoard(){
@@ -2219,12 +2267,12 @@ function matchDeckDefs(keys){const o={};keys.forEach(k=>{const x=exportDef(k);if
 
 /* ---- éditeur ---- */
 const rid=()=>Array.from({length:8},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');
-function dedFrom(d){return {id:d.id,name:String(d.name).toUpperCase(),cards:Object.assign({},d.cards||{}),coin:d.coin||null,sleeve:d.sleeve||null,box:d.box||null,mat:d.mat||null};}
+function dedFrom(d){return {id:d.id,name:String(d.name).toUpperCase(),cards:Object.assign({},d.cards||{}),coin:d.coin||null,sleeve:d.sleeve||null,box:d.box||null,mat:d.mat||null,icon:d.icon||null};}
 function dedList(){return Object.entries(UI.ded.cards).filter(([,n])=>n>0);}
 function dedTotal(){return dedList().reduce((t,[,n])=>t+n,0);}
 function dedDirty(){const s=(ACC.p.custom_decks||[]).find(d=>d.id===UI.ded.id);
-  if(!s){const b=UI.ded;return b.name!==b.name0||!!b.coin||!!b.sleeve||!!b.box||!!b.mat||dedTotal()>0;} const a=dedFrom(s),b=UI.ded; const norm=c=>JSON.stringify(Object.entries(c).filter(([,n])=>n>0).sort());
-  return a.name!==b.name||a.coin!==b.coin||a.sleeve!==b.sleeve||(a.box||null)!==(b.box||null)||(a.mat||null)!==(b.mat||null)||norm(a.cards)!==norm(b.cards);}
+  if(!s){const b=UI.ded;return b.name!==b.name0||!!b.coin||!!b.sleeve||!!b.box||!!b.mat||!!b.icon||dedTotal()>0;} const a=dedFrom(s),b=UI.ded; const norm=c=>JSON.stringify(Object.entries(c).filter(([,n])=>n>0).sort());
+  return a.name!==b.name||a.coin!==b.coin||a.sleeve!==b.sleeve||(a.box||null)!==(b.box||null)||(a.mat||null)!==(b.mat||null)||(a.icon||null)!==(b.icon&&b.cards[b.icon]?b.icon:null)||norm(a.cards)!==norm(b.cards);}
 function renderMesDecks(){
   if(!ACC.p) return `<div class="page ctr">${navHead('cartes','Mes decks')}<div class="box sbox"><p class="muted cap">Connecte-toi à ton compte (Paramètres › Compte) pour créer tes propres decks avec les cartes de ta collection.</p></div></div>`;
   const ks=myCustomKeys(), n=ks.length;
@@ -2240,14 +2288,15 @@ function renderDeckEditor(id){
   const D=UI.ded,list=dedList(),tot=dedTotal(),t=TYPES[autoType(list)],full=tot>=CUSTOM_SIZE;
   const saved=(ACC.p.custom_decks||[]).some(d=>d.id===D.id),dirty=dedDirty();
   const cos=(cat,cur)=>{const k=cur||({coin:'piece_base',sleeve:'sleeve_base',mat:'tapis_base'})[cat];return cosVis(cat,k);};
-  const ident=`<div class="box dkid"><div class="dkit"><span class="dkl">Deck box</span><button class="dkv dkpick" data-a="cospick:box" aria-label="Changer la deck box">${deckBoxSVG(D.box)}</button></div>
+  const ident=`<div class="box sbox dkacc"><h3 class="xo">Accessoires</h3><div class="dkid">
     <div class="dkit"><span class="dkl">Sleeves</span><button class="dkv dkpick" data-a="cospick:sleeve" aria-label="Changer les sleeves">${cos('sleeve',D.sleeve)}</button></div>
     <div class="dkit"><span class="dkl">Pièce</span><button class="dkv dkpick" data-a="cospick:coin" aria-label="Changer la pièce">${cos('coin',D.coin)}</button></div>
-    <div class="dkit"><span class="dkl">Tapis</span><button class="dkv dkpick" data-a="cospick:mat" aria-label="Changer le tapis de jeu">${cos('mat',D.mat)}</button></div></div>`;
+    <div class="dkit"><span class="dkl">Tapis</span><button class="dkv dkpick" data-a="cospick:mat" aria-label="Changer le tapis de jeu">${cos('mat',D.mat)}</button></div></div></div>`;
   const full10=(ACC.p.custom_decks||[]).length>=CUSTOM_MAX;
   const menu=UI.dkmenu?`<div class="dkmbg" data-a="dkmenu"></div><div class="dkmenu"><button data-a="dkdup" ${saved&&!full10?'':'disabled'}>Dupliquer le deck</button><button class="red" data-a="dkdel" data-buy="dkdel">${UI.buyAsk==='dkdel'?'Confirmer':'Supprimer le deck'}</button></div>`:'';
   return `<div class="page ctr dked"><div class="dktitle"><h2 class="ptitle">${saved?'Modifier le deck':'Nouveau deck'}</h2><div class="dkmw"><button class="dkdots" data-a="dkmenu" aria-label="Options du deck">…</button>${menu}</div></div>
-    <div class="box sbox dkname"><label class="dkl" for="dkname">Nom du deck</label><input id="dkname" maxlength="24" value="${esc(D.name)}" autocomplete="off" autocapitalize="characters"></div>
+    <div class="dkrow"><div class="box sbox dkname"><label class="dkl" for="dkname">Nom du deck</label><input id="dkname" maxlength="24" value="${esc(D.name)}" autocomplete="off" autocapitalize="characters"></div>
+    <button class="box sbox dkboxbtn" data-a="cospick:box" aria-label="Changer la deck box">${deckBoxCard(D.box,D.icon&&D.cards[D.icon]?D.icon:null)}</button></div>
     ${ident}
     <div class="box sbox"><div class="dkcount"><span class="xo">Cartes du deck</span><b class="${full?'full':''}">${tot} / ${CUSTOM_SIZE}</b></div>
       <div style="margin-top:10px">${slotsHTML('dbopen')}</div></div>
@@ -2264,7 +2313,7 @@ function slotCards(){const o=[];DK_GROUPS.forEach(([,f])=>dedList().filter(([id]
 function slotHTML(id,act){
   if(!id) return `<button class="dslot empty" data-a="${act==='dbopen'?'dbopen':'dbnop'}" aria-label="Emplacement libre"><span>+</span></button>`;
   const c=C(id),col=c.cat==='creature'?TYPES[c.type].color:c.cat==='sort'?'#a371f7':'#8b949e';
-  return `<button class="dslot" style="--tc:${col}" data-a="${act==='dbopen'?'dbopen':'dkrem:'+id}" title="${esc(c.name)}"><span class="sn">${esc(c.name)}</span><span class="ss">${c.cat==='creature'?STARS[c.size]:c.cat==='sort'?'Atout':'Objet'}</span></button>`;}
+  return `<button class="dslot" style="--tc:${col}" data-id="${id}" data-a="${act==='dbopen'?'dbopen':'dkrem:'+id}" title="${esc(c.name)}"><span class="sn">${esc(c.name)}</span><span class="ss">${c.cat==='creature'?STARS[c.size]:c.cat==='sort'?'Atout':'Objet'}</span></button>`;}
 function slotsHTML(act){const cs=slotCards();return `<div class="dslots">${Array.from({length:CUSTOM_SIZE},(_,i)=>slotHTML(cs[i],act)).join('')}</div>`;}
 // Page de construction : les 30 emplacements restent en haut, la collection défile en dessous
 const inBuilder=()=>UI.tab==='cartes'&&UI.nav.cartes[3]==='cartes'&&!!UI.ded;
@@ -2287,15 +2336,21 @@ function deckBoxSVG(k,o){o=o||{};const c=o.c||(DECKBOX.find(x=>x.k===k)||DECKBOX
     <rect x="10" y="15" width="34" height="44" rx="2.5" fill="${c}"/><rect x="10" y="15" width="34" height="13" rx="2.5" fill="${dd}" opacity=".45"/>
     <line x1="10" y1="28" x2="44" y2="28" stroke="${dd}" stroke-width="1.3"/><circle cx="27" cy="43.5" r="9.5" fill="${dd}" fill-opacity=".35" stroke="${l}" stroke-width="1.6"/>
     <g transform="translate(20 36.5) scale(.58)" fill="${l}" color="${l}">${o.ic||STAR_P}</g></svg>`;}
+// Deck box avec, à l'avant, la carte choisie comme icône du deck
+function deckBoxCard(box,icon){if(!icon||!CARDS[icon])return deckBoxSVG(box);return `<span class="dbw">${deckBoxSVG(box)}<span class="dbcard">${cardArt(icon,{})}</span></span>`;}
 function deckIcon(k){const d=DECKS[k];if(!d)return '';
-  if(d.custom){const s=d.mine?(((ACC.p&&ACC.p.custom_decks)||[]).find(x=>'u_'+x.id===k)||{}).box:null;return deckBoxSVG(s);}
+  if(d.custom){const s=d.mine?(((ACC.p&&ACC.p.custom_decks)||[]).find(x=>'u_'+x.id===k)||{}):{};return deckBoxCard(s.box,s.icon&&s.cards&&s.cards[s.icon]?s.icon:null);}
   return deckBoxSVG(null,{c:deckColor(k),ic:COIN_IC[DECK_COIN[k]||'drop']});}
 // Visuel d'un accessoire (pièce, sleeves ou tapis)
 function cosVis(cat,k){return cat==='coin'?coinStill(k):cat==='mat'?`<div class="dkmat" style='${matCSS(k)}'><i class="mr r1"></i><i class="mr r2"></i><i class="msl a"></i><i class="msl b"></i><i class="msl c"></i><i class="msl d"></i></div>`:`<div class="dkslv" style='${sleeveCSS(k)}'></div>`;}
 function cosPickModal(){
   if(!UI.cosPick||!UI.ded) return '';
   if(UI.cosPick==='box'){const cur=UI.ded.box||'gris';
-    return `<div class="modal-bg" data-a="cosclose"><div class="modal avpick"><h3 class="xo">Deck box</h3><div class="cospickgrid">${DECKBOX.map(x=>`<button class="cospk ${x.k===cur?'on':''}" data-a="boxset:${x.k}" aria-label="${x.n}">${deckBoxSVG(x.k)}<small>${x.n}</small></button>`).join('')}</div></div></div>`;}
+    const ic=UI.ded.icon&&UI.ded.cards[UI.ded.icon]?UI.ded.icon:null,ids=dedList().map(([id])=>id);
+    return `<div class="modal-bg" data-a="cosclose"><div class="modal avpick dbpick"><h3 class="xo">Deck box</h3><div class="dbprev">${deckBoxCard(UI.ded.box,ic)}</div>
+      <div class="dbsub xo">Couleur</div><div class="cospickgrid dbcols">${DECKBOX.map(x=>`<button class="cospk ${x.k===cur?'on':''}" data-a="boxset:${x.k}" aria-label="${x.n}">${deckBoxSVG(x.k)}<small>${x.n}</small></button>`).join('')}</div>
+      <div class="dbsub xo">Carte icône</div>${ids.length?`<div class="dbicons"><button class="dbic none ${ic?'':'on'}" data-a="iconset:">Aucune</button>${ids.map(id=>`<button class="dbic ${id===ic?'on':''}" data-a="iconset:${id}" aria-label="${esc(C(id).name)}">${cardArt(id,{})}</button>`).join('')}</div>`:'<p class="mcap">Ajoute des cartes à ton deck pour choisir sa carte icône.</p>'}
+      <button class="primary xo dbok" data-a="cosclose:ok">Valider</button></div></div>`;}
   const cat=UI.cosPick,cur=UI.ded[cat]||'';
   const opts=COSMETICS.filter(x=>x.cat===cat&&(x.base||(ACC.p.cosmetics||[]).includes(x.k)||(x.deck&&(ACC.p.decks||[]).includes(x.deck))));
   return `<div class="modal-bg" data-a="cosclose"><div class="modal avpick"><h3 class="xo">${({coin:'Pièce',sleeve:'Sleeves',mat:'Tapis de jeu'})[cat]} du deck</h3><div class="cospickgrid">${opts.map(x=>{const on=(x.base?'':x.k)===cur;
@@ -2621,7 +2676,7 @@ function endFxCheck(){
   if(!G||!G.online||G.phase!=='matchover'||!ACC.p) return;
   const key=matchKey(); if(UI.endSeen===key) return;
   if(killLeft()>0){atkHold();return;}
-  if(fxBusy()||UI.castOn){if(!endFxCheck.t)endFxCheck.t=setTimeout(()=>{endFxCheck.t=null;render();},250);return;}
+  if(fxBusy()||UI.castOn||stageBusy()){if(!endFxCheck.t)endFxCheck.t=setTimeout(()=>{endFxCheck.t=null;render();},250);return;}
   UI.endSeen=key;
   const me=MY_SEAT,st=G.st||{dmg:[0,0],stars:[0,0]},pt=st.pt||G.pturns||[0,0];
   UI.endFx={key,stage:'res',win:G.lastWinner===me,star:starCard(me),ostar:starCard(1-me),opp:G.names[1-me],oav:(G.avatars&&G.avatars[1-me])||'',odmg:st.dmg[1-me]||0,
@@ -3418,10 +3473,13 @@ document.addEventListener('scroll',hidePop,true);
 function act(fn){UNDO.push(JSON.stringify(G));if(UNDO.length>300)UNDO.shift();fn();if(!isOver()&&G.phase==='actions')flow();render();}
 function saveNames(){[0,1].forEach(i=>{const el=$('#nm'+i);if(el)UI.names[i]=cleanName(el.value)||(i?'JOUEUR2':'JOUEUR1');});}
 const H = {
-  tab(t){UI.colf=false;UI.sortOpen=false;if(UI.tab!==t)UI.nav[UI.tab]=[];else if(!(t==='combat'&&G))UI.nav[t]=[];UI.tab=t;window.scrollTo(0,0);render();},
-  go(tab,...path){path=path.filter(x=>x&&typeof x==='string');saveNames();if(UI.nav[tab]&&UI.tab!==tab){UI.nav[UI.tab]=[];UI.tab=tab;UI.colf=false;UI.sortOpen=false;} /* comme avec les onglets : la page quittée revient à son début */NET.err='';ACC.err='';UI.buyAsk=null;UI.nav[tab]=path;window.scrollTo(0,0);render();},
+  tab(t){UI.ret=null;UI.colf=false;UI.sortOpen=false;if(UI.tab!==t)UI.nav[UI.tab]=[];else if(!(t==='combat'&&G))UI.nav[t]=[];UI.tab=t;window.scrollTo(0,0);render();},
+  go(tab,...path){path=path.filter(x=>x&&typeof x==='string');saveNames();if(UI.nav[tab]&&UI.tab!==tab){UI.ret={from:UI.tab,nav:UI.nav[UI.tab].slice(),tab,len:path.length};UI.nav[UI.tab]=[];UI.tab=tab;UI.colf=false;UI.sortOpen=false;} /* comme avec les onglets : la page quittée revient à son début */NET.err='';ACC.err='';UI.buyAsk=null;UI.nav[tab]=path;window.scrollTo(0,0);render();},
   back(tab){if(tab==='params'&&UI.nav.params[0]==='compte'&&UI.nav.params.length>1){UI.af={deck:'vague',step:1};ACC.err='';UI.nav.params=['compte'];window.scrollTo(0,0);return render();}
-    saveNames();NET.err='';UI.nav[tab].pop();window.scrollTo(0,0);render();},
+    saveNames();NET.err='';
+    // page ouverte depuis un autre onglet (ex. Shop depuis l'accueil) : Retour ramène à cette page
+    const rt=UI.ret;if(rt&&rt.tab===tab&&UI.tab===tab&&UI.nav[tab].length<=rt.len){UI.ret=null;UI.nav[tab]=[];UI.tab=rt.from;UI.nav[rt.from]=rt.nav;window.scrollTo(0,0);return render();}
+    UI.nav[tab].pop();window.scrollTo(0,0);render();},
   choosedeck(i,k){if(!DECKS[k]||!ownsDeck(k))return;UI.pick[+i]=k;UI.rand[+i]=false;const n=UI.nav.combat,di=n.findIndex(x=>/^deck[01]$/.test(x));if(di>=0)UI.nav.combat=n.slice(0,di);window.scrollTo(0,0);render();},
   chooserand(i){UI.rand[+i]=true;const n=UI.nav.combat,di=n.findIndex(x=>/^deck[01]$/.test(x));if(di>=0)UI.nav.combat=n.slice(0,di);window.scrollTo(0,0);render();},
   pickrand(i){saveNames();UI.rand[+i]=!UI.rand[+i];render();},
@@ -3563,16 +3621,18 @@ const H = {
   dbclose(_,e,el){if(e.target!==el)return;UI.dbuild=false;render();},
   dbnop(){},
   cospick(cat){if(!UI.ded)return;UI.cosPick=cat;render();},
-  cosclose(_,e,el){if(e.target!==el)return;UI.cosPick=null;render();},
-  boxset(k){if(!UI.ded||!DECKBOX.some(x=>x.k===k))return;UI.ded.box=k==='gris'?null:k;UI.cosPick=null;render();},
+  dkviewclose(){UI.dkview=null;render();},
+  cosclose(ok,e,el){if(!ok&&e.target!==el)return;UI.cosPick=null;render();},
+  boxset(k){if(!UI.ded||!DECKBOX.some(x=>x.k===k))return;UI.ded.box=k==='gris'?null:k;render();},
+  iconset(id){if(!UI.ded)return;UI.ded.icon=id&&UI.ded.cards[id]?id:null;render();},
   cosset(k){const x=COS(k,UI.cosPick);if(!UI.ded||!x)return;UI.ded[x.cat]=x.base?null:k;UI.cosPick=null;render();},
   dksave(){const D=UI.ded;if(!ACC.p||!D)return;const name=D.name.replace(/[<>&"'`]/g,'').trim().slice(0,24);if(!name){toast('Donne un nom à ton deck');return;}
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);
-    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
+    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
   dkmenu(){UI.dkmenu=!UI.dkmenu;UI.buyAsk=null;render();},
   dkdup(){const D=UI.ded;if(!ACC.p||!D||(ACC.p.custom_decks||[]).length>=CUSTOM_MAX)return;UI.dkmenu=false;
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);const name=('COPIE '+D.name).slice(0,24);
-    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:rid(),name,cards,coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck dupliqué !');});},
+    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:rid(),name,cards,coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck dupliqué !');});},
   dkback(){if(!UI.ded)return;if(dedDirty()){UI.dkquit=true;return render();}UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);render();},
   dkstay(_,e,el){if(e&&el&&el.classList.contains('modal-bg')&&e.target!==el)return;UI.dkquit=false;render();},
   dkleave(){UI.dkquit=false;UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);render();},
@@ -3637,7 +3697,16 @@ function dispatch(a,args,e,el){
   }
   if(H[a]) H[a](...(args.length?args:[undefined]),e,el);
 }
+// Appui long (1 s) sur une carte de l'éditeur de deck : la carte s'ouvre en grand
+const LP={t:null,x:0,y:0,until:0};
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.dked .dslot[data-id],.dkbuild .dslot[data-id],.dked [data-a^="dkadd:"],.dkbuild [data-a^="dkadd:"]');
+  clearTimeout(LP.t);LP.t=null;if(!el)return;const id=el.dataset.id||el.dataset.a.split(':')[1];LP.x=e.clientX;LP.y=e.clientY;
+  LP.t=setTimeout(()=>{LP.t=null;if(!CARDS[id])return;LP.until=Date.now()+60000;UI.dkview=id;render();},1000);});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{clearTimeout(LP.t);LP.t=null;if(LP.until>Date.now())LP.until=Date.now()+400;}));
+document.addEventListener('pointermove',e=>{if(LP.t&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10){clearTimeout(LP.t);LP.t=null;}});
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.dked .dkadd,.dkbuild .dkadd,.dslot'))e.preventDefault();});
 document.addEventListener('click',e=>{
+  if(LP.until>Date.now()){LP.until=0;e.preventDefault();e.stopPropagation();return;}
   if(DRAG.suppress){DRAG.suppress=false;e.preventDefault();e.stopPropagation();return;}
   const el=e.target.closest('[data-a]');
   if(UI.achOpen&&!(el&&el.dataset.a&&el.dataset.a.startsWith('achopen'))){UI.achOpen=null;if(!el){render();return;}}
