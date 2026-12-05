@@ -953,6 +953,26 @@ body.gated #app{padding-top:0}
 .efrow{display:flex;gap:14px;align-items:center;justify-content:center;width:100%}
 .efstats{flex:1 1 0;max-width:200px;display:flex;flex-direction:column;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .efstats div{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.efstats span{color:var(--muted)}.efstats b{white-space:nowrap}
+.efrecap .efname{margin-top:8px;line-height:1.1}
+.efrecap .efvs{margin:2px 0 8px}
+.efx:has(.eftop){align-items:flex-start}
+.eftop{padding-top:clamp(0px,3vh,28px)}
+.efhead{display:flex;flex-direction:column;align-items:center}
+.efrwt{margin:14px 0 12px;font-size:16px;color:#ffd45c}
+.efcw{position:relative;isolation:isolate;display:flex;justify-content:center}
+.efcw::before{content:'';position:absolute;left:50%;top:50%;width:190%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,#fff6 0deg 1.4deg,transparent 1.4deg 12deg);
+  -webkit-mask:radial-gradient(circle,transparent 26%,#000 34%,#000 44%,transparent 62%);mask:radial-gradient(circle,transparent 26%,#000 34%,#000 44%,transparent 62%);
+  animation:efspin 24s linear infinite;opacity:.8}
+.efcw::after{content:'';position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-2;pointer-events:none;background:radial-gradient(circle,#ffffff1f,transparent 62%)}
+@keyframes efspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.efstar .efcw .card{filter:drop-shadow(0 0 6px #ffffff70)}
+.efrecap .efstats{gap:0;padding:4px 14px}
+.efrecap .efstats>div{padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.efrecap .efstats>div:last-child{border-bottom:0}
+.efst{color:#ffd45c;letter-spacing:1px;font-size:15px}.efst .sv{width:15px;height:15px}
+.efnone{color:var(--muted)}
+.efol{color:var(--muted);margin:0 0 6px;font-size:12px}
 .eft{font-size:24px;margin:0 0 16px;text-align:center}
 .efbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;min-width:220px;display:flex;flex-direction:column;gap:10px}
 .efbt{font-size:14px;text-align:center;color:var(--muted)}
@@ -1029,7 +1049,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.61.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.63.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -2745,27 +2765,30 @@ function renderEndFx(){
   const F=UI.endFx;
   if(!F||!G||G.phase!=='matchover'||F.key!==matchKey()) return '';
   const R=ENDREW[F.key], res=`<div class="efres xo ${F.win?'win':'lose'}">${F.win?'Victoire':'Défaite'}</div>`;
-  const star=(id,cls)=>id?`<div class="efstar ${cls||''}"><div class="eflab xo">Carte vedette</div>${cardArt(id,{cls:C(id).size==='G'?'holo':''})}</div>`:'';
+  const star=(id,cls,lab)=>id?`<div class="efstar ${cls||''}"><div class="eflab xo">${lab||'Carte vedette'}</div><div class="efcw">${cardArt(id,{cls:'tilt'+(C(id).size==='G'?' holo':'')})}</div></div>`:'';
   const avk=k=>{const a=AVATARS.find(x=>x.k===k);return a?`<i class="avc" style="background:${a.bg}">${a.e}</i>`:'<i class="avimg nr"></i>';};
   const av=(k,n)=>`<div class="efav">${avk(k)}</div><div class="efname xo">${esc(n)}</div>`;
   const last=endNextStage(F)==='done'&&!(F.stage==='rew'&&R&&R.wait);
   const tap=`<div class="eftap xo">${last?'Cliquez pour fermer':'Cliquez pour continuer'}</div>`;
+  const stars=n=>n>0?'✯'.repeat(n):'<span class="efnone">—</span>';
   const rw=(ic,n,t)=>`<div class="efrw"><span class="rwi">${ic}</span><span><b>+${n}</b> ${t}</span></div>`;
+  // haut de page commun (même position sur le récap, le récap adverse et les récompenses)
+  const head=`<div class="efhead">${av(ACC.p.avatar,ACC.p.name)}<div class="efvs">contre <b>${esc(F.opp)}</b></div>${res}</div>`;
   let h='';
   if(F.stage==='res') h=`<div class="efin efr">${res}${star(F.star)}</div>`;
   else if(F.stage==='recap'){const S=F.stats;
-    h=`<div class="efin efrecap">${av(ACC.p.avatar,ACC.p.name)}<div class="efvs">contre <b>${esc(F.opp)}</b></div>${res}
+    h=`<div class="efin efrecap eftop">${head}
       ${star(F.star,'sm')}<div class="efstats">
-        <div><span>Ordre</span><b>${S.first?'1er':'2e'}</b></div>
-        <div><span>Tours joués</span><b>${S.turns}</b></div>
-        <div><span>Étoiles gagnées</span><b>${S.stars} ✯</b></div>
-        <div><span>Étoiles adverses</span><b>${S.ostars} ✯</b></div>
-        <div><span>Dégâts infligés</span><b>${S.dmg}</b></div></div></div>`;}
+        <div><span>Ordre</span><b>A joué en ${S.first?'1er':'2e'}</b></div>
+        <div><span>Tours joués</span><b>${S.turns} tour${s_(S.turns)}</b></div>
+        <div><span>Étoiles gagnées</span><b class="efst">${stars(S.stars)}</b></div>
+        <div><span>Étoiles adverses</span><b class="efst">${stars(S.ostars)}</b></div>
+        <div><span>Dégâts infligés</span><b>${S.dmg} dégât${s_(S.dmg)}</b></div></div></div>`;}
   else if(F.stage==='orecap')
-    h=`<div class="efin efrecap efo">${av(F.oav,F.opp)}<div class="efvs">Adversaire</div>
-      ${star(F.ostar,'sm')}<div class="efstats"><div><span>Dégâts infligés</span><b>${F.odmg}</b></div></div></div>`;
+    h=`<div class="efin efrecap efo eftop">${head}
+      ${star(F.ostar,'sm',"Carte vedette adverse")}<div class="efstats"><div><span>Dégâts infligés</span><b>${F.odmg} dégât${s_(F.odmg)}</b></div></div></div>`;
   else if(F.stage==='rew')
-    h=`<div class="efin"><h2 class="eft xo">Récompenses du match</h2><div class="efbox">${!R||R.wait?'<div class="efwait">…</div>':rw(COIN,R.coins,'pièce'+s_(R.coins))+rw(XPI,R.pts,'points d\'expérience')}</div></div>`;
+    h=`<div class="efin efrecap eftop">${head}<h2 class="eft xo efrwt">Récompenses du match</h2><div class="efbox">${!R||R.wait?'<div class="efwait">…</div>':rw(COIN,R.coins,'pièce'+s_(R.coins))+rw(XPI,R.pts,'points d\'expérience')}</div></div>`;
   else if(F.stage==='lvl'){const d=R.to-R.from,need=ECO.lvlBase+(R.to-2)*ECO.lvlStep;
     h=`<div class="efin eflvl"><h2 class="eft xo">Niveau supérieur !</h2>${av(ACC.p.avatar,ACC.p.name)}
       <div class="eflv xo"><span>Niveau ${R.from}</span><b>›</b><span>Niveau ${R.to}</span></div><div class="lvbar eflbar"><i></i></div>
@@ -3624,7 +3647,7 @@ const H = {
   gate(g){UI.gate=['menu','connexion','creer'].includes(g)?g:'menu';ACC.err='';UI.af={deck:'vague',step:1};render();},
   reload(){location.reload();},
   enter(){if(!ACC.ready||!ACC.p)return;UI.booted=true;render();},
-  endfx(){endNext();render();},
+  endfx(_,e){if(e&&e.target.closest&&e.target.closest('.efcw'))return;endNext();render();},
   logoutask(){UI.logoutAsk=true;render();},
   logoutno(_,e,el){if(el.classList.contains('modal-bg')&&e.target!==el)return;UI.logoutAsk=false;render();},
   acclogout(){UI.logoutAsk=false;accRun(async()=>{if(SB)await SB.auth.signOut();ACC.user=null;setProfile(null);G=null;UI.nav.params=['compte'];UI.tab='home';UI.gate='menu';UI.af={deck:'vague',step:1};});},
