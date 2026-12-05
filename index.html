@@ -775,6 +775,20 @@ body.dragmode{user-select:none;-webkit-user-select:none}
 .aipage .aideckbox{margin-bottom:16px}
 .aipage .aigo{display:block;width:auto;min-width:200px;margin:0 auto;padding:11px 30px}
 .aipage .aidone{text-align:center}
+.aipage .aichal{margin-bottom:12px;padding-top:10px;padding-bottom:6px}.aipage .aihead{margin-bottom:10px!important}.aipage .aideckbox{margin-bottom:10px!important;padding-top:10px;padding-bottom:10px}.aipage .aideckbox .mcap{margin-bottom:0}.aipage .aichal h3,.aipage .aideckbox h3{margin-top:0}.aipage .aich{padding:5px 0}.aichal h3{margin-bottom:4px}
+.aich{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.25}
+.aich:first-of-type{border-top:0}
+.aichk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;color:#0b0e14;font-weight:900}
+.aich.ok .aichk{background:var(--good,#3fb950);border-color:var(--good,#3fb950)}
+.aich.ok .aicht{color:var(--muted);text-decoration:line-through}
+.aichr{display:flex;align-items:center;gap:3px;font-weight:700;white-space:nowrap;font-size:13px}.aichr .rwi{display:inline-flex}.aichr .coin{margin:0;width:14px;height:14px}.aichr .rwi+*{margin-right:4px}
+.airew.got{opacity:.6}
+.efsep{width:min(62vw,240px);height:1px;margin:2px 0 8px;background:linear-gradient(90deg,transparent,#ffffff59,transparent)}
+.efbox+.efbox{margin-top:10px}
+.efch{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-top:1px solid var(--line)}.efch:first-of-type{border-top:0}
+.efbt+.efch{border-top:0}
+.efcht{font-size:13px;color:var(--text)}.efchr{display:flex;align-items:center;gap:4px;font-size:14px}.efchr .rwi{display:inline-flex}.efchr b{margin-right:8px}.efchr .coin{margin:0}
+
 /* pages-menus de Match : pas de défilement */
 html:has(body.noscroll){overflow:hidden;overscroll-behavior:none}
 body.noscroll{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%}
@@ -954,10 +968,10 @@ body.gated #app{padding-top:0}
 .efstats{flex:1 1 0;max-width:200px;display:flex;flex-direction:column;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .efstats div{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.efstats span{color:var(--muted)}.efstats b{white-space:nowrap}
 .efrecap .efname{margin-top:8px;line-height:1.1}
-.efrecap .efvs{margin:2px 0 8px}
+.efrecap .efvs{margin:2px 0 6px}
 .efx:has(.eftop){align-items:flex-start}
 .eftop{padding-top:clamp(0px,3vh,28px)}
-.efhead{display:flex;flex-direction:column;align-items:center}
+.efhead{display:flex;flex-direction:column;align-items:center;margin-bottom:14px}
 .efrwt{margin:14px 0 12px;font-size:16px;color:#ffd45c}
 .efcw{position:relative;isolation:isolate;display:flex;justify-content:center}
 .efcw::before{content:'';position:absolute;left:50%;top:50%;width:190%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
@@ -967,15 +981,15 @@ body.gated #app{padding-top:0}
 .efcw::after{content:'';position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-2;pointer-events:none;background:radial-gradient(circle,#ffffff1f,transparent 62%)}
 @keyframes efspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .efstar .efcw .card{filter:drop-shadow(0 0 6px #ffffff70)}
-.efrecap .efstats{gap:0;padding:4px 14px}
-.efrecap .efstats>div{padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.efrecap .efstats{gap:0;padding:2px 12px;width:min(100%,230px)!important}
+.efrecap .efstats>div{padding:5px 0;font-size:12.5px;border-bottom:1px solid var(--line);align-items:center}
 .efrecap .efstats>div:last-child{border-bottom:0}
 .efst{color:#ffd45c;letter-spacing:1px;font-size:15px}.efst .sv{width:15px;height:15px}
 .efnone{color:var(--muted)}
 .efol{color:var(--muted);margin:0 0 6px;font-size:12px}
 .eft{font-size:24px;margin:0 0 16px;text-align:center}
 .efbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;min-width:220px;display:flex;flex-direction:column;gap:10px}
-.efbt{font-size:14px;text-align:center;color:var(--muted)}
+.efbt{font-size:12px;text-align:center;color:#fff;letter-spacing:.04em}
 .efrw{display:grid;grid-template-columns:32px auto;align-items:center;column-gap:8px;font-size:17px}
 .efrw .rwi{display:flex;justify-content:center;align-items:center}.efrw .coin{margin:0}.efrw .xpi{font-size:.8em;vertical-align:0}
 .efwait{text-align:center;font-size:22px;color:var(--muted);animation:tappulse 1.2s infinite}
@@ -1049,7 +1063,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.63.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.64.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -1700,6 +1714,7 @@ function damage(p,c,n,src,label,o){
   // dégâts comptés en entier (même au-delà de la DEF restante) : indicateur rouge, stats et plus gros dégât
   if(typeof src==='number'&&src!==p&&n>0){G.maxHit=G.maxHit||[0,0];G.maxHit[src]=Math.max(G.maxHit[src]||0,n);}
   if(n>0&&curDef(c)-n<=0){const fk=G.fxKill&&Object.keys(G.fxKill).length<8?G.fxKill:{};fk[c.uid]=n;G.fxKill=fk;}
+  if(G.st&&G.st.cur&&G.st.cur.p===src&&src!==p&&G.players[p].champion===c){G.st.atkMax=G.st.atkMax||[0,0];G.st.atkMax[src]=Math.max(G.st.atkMax[src]||0,n);}
   if(G.st&&typeof src==='number'&&src!==p){const real=Math.max(0,n);G.st.dmg[src]+=real;
     if(G.st.cur&&G.st.cur.p===src){const cd=G.st.cardDmg[src];cd[G.st.cur.id]=(cd[G.st.cur.id]||0)+real;}}
   c.dmg+=n;
@@ -1714,6 +1729,7 @@ function damage(p,c,n,src,label,o){
 }
 function vanquish(p,c,killer){
   const P=PL(p);
+  if(G.st&&typeof killer==='number'){G.st.ko=G.st.ko||[[],[]];const a=G.st.cur&&G.st.cur.p===killer?G.st.cur.id:null;G.st.ko[killer].push({ch:P.champion===c,atk:!!a,t:a?C(a).type:null});}
   if(P.champion===c) P.champion=null; else P.bench.splice(P.bench.indexOf(c),1);
   P.discard.push(c.id); if(c.item) P.discard.push(c.item);
   const card=C(c.id), t=G.tro[card.size];
@@ -2011,6 +2027,22 @@ const AI_LEVELS=[
   {k:'facile',n:'Facile',coins:2,pts:30},
   {k:'inter',n:'Moyen',coins:5,pts:40},
   {k:'expert',n:'Expert',coins:10,pts:50}];
+// Défis du journalier : 3 par niveau, chacun validable une fois par jour (récompense identique au serveur : claim_chal)
+const AI_CHAL={
+  debutant:{coins:3,pts:10,ko:1,hit:4,win:14},
+  facile:{coins:5,pts:10,ko:2,hit:5,win:12},
+  inter:{coins:8,pts:15,ko:2,hit:6,win:10},
+  expert:{coins:12,pts:20,ko:3,hit:7,win:9}};
+function aiDeckIdx(k){return AI_LEVELS.findIndex(x=>x.k===k);}
+// Type fort contre le deck de l'IA du jour (null si son deck est Neutre)
+function aiStrongType(k){const d=DECKS[aiDeckOfDay(aiDeckIdx(k))];return d?weakOf(d.type):null;}
+function aiChals(k){const c=AI_CHAL[k],t=aiStrongType(k),tn=t?TYPES[t].name:null;
+  return [
+    {txt:`Mettre le champion adverse K.O. ${c.ko} fois avec une attaque${tn?` de type ${tn}`:''}`,test:(st,me,win)=>win&&(st.ko&&st.ko[me]||[]).filter(x=>x.ch&&x.atk&&(!t||x.t===t)).length>=c.ko},
+    {txt:`Infliger ${c.hit} dégâts ou plus au champion adverse en une seule attaque`,test:(st,me,win)=>win&&((st.atkMax&&st.atkMax[me])||0)>=c.hit},
+    {txt:`Gagner le match en moins de ${c.win} tours`,test:(st,me,win,turn)=>win&&turn<c.win}];}
+function chalDone(k,i){return !!(ACC.p&&ACC.p.ai_day===parisDay()&&(ACC.p.ai_done||[]).includes(k+'#'+i));}
+function aiLocked(k){return [0,1,2].every(i=>chalDone(k,i));}
 function parisDay(){const n=parisParts(new Date());return `${n.year}-${n.month}-${n.day}`;}
 // Deck de l'IA : change chaque jour, différent pour chaque niveau
 function aiDeckOfDay(i){const [y,m,d]=parisDay().split('-').map(Number);const idx=Math.floor(Date.UTC(y,m-1,d)/864e5);return DECK_ORDER[(idx+i*2)%DECK_ORDER.length];}
@@ -2714,10 +2746,19 @@ function checkReward(){
   if(!SB||!ACC.p||!G||!G.online||G.phase!=='matchover') return;
   const key=matchKey(); if(ACC.rewarded.has(key)) return; ACC.rewarded.add(key);
   const hit=(G.maxHit&&G.maxHit[MY_SEAT])||0; if(hit>(ACC.p.best_hit||0)) SB.rpc('record_hit',{p_n:hit}).then(({data,error})=>{if(!error&&data){setProfile(data);render();}});
-  const from=levelOf(ACC.p.points).lv, got=(data,coins,pts)=>{setProfile(data);ENDREW[key]={coins,pts,from,to:levelOf(data.points).lv};render();};
+  const from=levelOf(ACC.p.points).lv, got=(data,coins,pts)=>{setProfile(data);ENDREW[key]={match:{coins,pts},chal:[],from,to:levelOf(data.points).lv};render();};
   // Match journalier contre l'IA : récompense du niveau (1 fois par jour), ne compte pas dans les victoires
-  if(G.ai){ if(G.lastWinner!==MY_SEAT||aiDone(G.ai.level)) return; const L=AI_LEVELS.find(x=>x.k===G.ai.level); ENDREW[key]={wait:true};
-    SB.rpc('claim_ai',{p_level:G.ai.level}).then(({data,error})=>{if(error||!data){ENDREW[key]=null;render();return;}got(data,L.coins,L.pts);}); return; }
+  if(G.ai){
+    const lv=G.ai.level,L=AI_LEVELS.find(x=>x.k===lv),win=G.lastWinner===MY_SEAT,st=G.st||{};
+    const daily=win&&!aiDone(lv),chs=aiChals(lv).map((c,i)=>({i,txt:c.txt,ok:!chalDone(lv,i)&&c.test(st,MY_SEAT,win,G.turn)})).filter(x=>x.ok);
+    if(!daily&&!chs.length) return;
+    ENDREW[key]={wait:true};const out={daily:daily?{coins:L.coins,pts:L.pts}:null,chal:[],from};
+    const finish=data=>{if(data)setProfile(data);out.to=levelOf(ACC.p.points).lv;if(!out.daily&&!out.chal.length){ENDREW[key]=null;}else ENDREW[key]=out;render();};
+    const doChal=()=>{if(!chs.length)return finish(null);const R=AI_CHAL[lv];
+      SB.rpc('claim_chal',{p_level:lv,p_idx:chs.map(x=>x.i)}).then(({data,error})=>{if(!error&&data){out.chal=chs.map(x=>({txt:x.txt,coins:R.coins,pts:R.pts}));}finish(!error&&data?data:null);});};
+    if(daily) SB.rpc('claim_ai',{p_level:lv}).then(({data,error})=>{if(error||!data)out.daily=null;else setProfile(data);doChal();});
+    else doChal();
+    return; }
   if(G.lastWinner!==MY_SEAT){SB.rpc('record_loss',{p_match:key}).then(({data,error})=>{if(!error&&data){setProfile(data);render();}});return;}
   ENDREW[key]={wait:true};
   SB.rpc('record_win',{p_match:key}).then(({data,error})=>{if(error||!data){ENDREW[key]=null;render();return;}got(data,ECO.winCoins,ECO.winPoints);});
@@ -2773,7 +2814,7 @@ function renderEndFx(){
   const stars=n=>n>0?'✯'.repeat(n):'<span class="efnone">—</span>';
   const rw=(ic,n,t)=>`<div class="efrw"><span class="rwi">${ic}</span><span><b>+${n}</b> ${t}</span></div>`;
   // haut de page commun (même position sur le récap, le récap adverse et les récompenses)
-  const head=`<div class="efhead">${av(ACC.p.avatar,ACC.p.name)}<div class="efvs">contre <b>${esc(F.opp)}</b></div>${res}</div>`;
+  const head=`<div class="efhead">${av(ACC.p.avatar,ACC.p.name)}<div class="efvs">contre <b>${esc(F.opp)}</b></div><div class="efsep"></div>${res}</div>`;
   let h='';
   if(F.stage==='res') h=`<div class="efin efr">${res}${star(F.star)}</div>`;
   else if(F.stage==='recap'){const S=F.stats;
@@ -2788,7 +2829,10 @@ function renderEndFx(){
     h=`<div class="efin efrecap efo eftop">${head}
       ${star(F.ostar,'sm',"Carte vedette adverse")}<div class="efstats"><div><span>Dégâts infligés</span><b>${F.odmg} dégât${s_(F.odmg)}</b></div></div></div>`;
   else if(F.stage==='rew')
-    h=`<div class="efin efrecap eftop">${head}<h2 class="eft xo efrwt">Récompenses du match</h2><div class="efbox">${!R||R.wait?'<div class="efwait">…</div>':rw(COIN,R.coins,'pièce'+s_(R.coins))+rw(XPI,R.pts,'points d\'expérience')}</div></div>`;
+    h=`<div class="efin efrecap eftop">${head}${!R||R.wait?'<div class="efbox"><div class="efwait">…</div></div>':
+      (R.match?`<div class="efbox"><div class="efbt xo">Récompenses du match</div>${rw(COIN,R.match.coins,'pièce'+s_(R.match.coins))+rw(XPI,R.match.pts,'points d\'expérience')}</div>`:'')+
+      (R.daily?`<div class="efbox"><div class="efbt xo">Récompenses quotidiennes</div>${rw(COIN,R.daily.coins,'pièce'+s_(R.daily.coins))+rw(XPI,R.daily.pts,'points d\'expérience')}</div>`:'')+
+      (R.chal&&R.chal.length?`<div class="efbox"><div class="efbt xo">Récompenses de défi</div>${R.chal.map(c=>`<div class="efch"><div class="efcht">✓ ${esc(c.txt)}</div><div class="efchr"><span class="rwi">${COIN}</span><b>+${c.coins}</b><span class="rwi">${XPI}</span><b>+${c.pts}</b></div></div>`).join('')}</div>`:'')}</div>`;
   else if(F.stage==='lvl'){const d=R.to-R.from,need=ECO.lvlBase+(R.to-2)*ECO.lvlStep;
     h=`<div class="efin eflvl"><h2 class="eft xo">Niveau supérieur !</h2>${av(ACC.p.avatar,ACC.p.name)}
       <div class="eflv xo"><span>Niveau ${R.from}</span><b>›</b><span>Niveau ${R.to}</span></div><div class="lvbar eflbar"><i></i></div>
@@ -2892,7 +2936,7 @@ function giftHTML(){const nx=giftNext();
   return `<div class="dgroup"><h3 class="xo grp">Cadeaux quotidiens</h3><div class="gift"><div class="gitems"><span>${COIN} <b>${GIFT.coins}</b></span><span>${JETON} <b>${GIFT.tokens}</b></span></div>
     ${nx?`<button class="off giftbtn" disabled><span id="gifttimer" class="mono">${fmtLeft(nx-Date.now())}</span></button>`:`<button class="primary xo giftbtn" data-a="claimgift">Récupérer</button>`}</div></div>`;}
 // minuteur des niveaux validés : à minuit (heure de Paris) ils se débloquent
-setInterval(()=>{const a=document.querySelectorAll('.aitm');if(!a.length)return;if([...a].some(x=>!aiDone(x.dataset.k)))return render();a.forEach(x=>x.textContent=fmtLeft(msToMidnight()));},1000);
+setInterval(()=>{const a=document.querySelectorAll('.aitm');if(!a.length)return;if([...a].some(x=>!aiLocked(x.dataset.k)))return render();a.forEach(x=>x.textContent=fmtLeft(msToMidnight()));},1000);
 setInterval(()=>{const t=$('#gifttimer');if(!t)return;const nx=giftNext();if(!nx)render();else t.textContent=fmtLeft(nx-Date.now());},1000);
 function renderShop(){
   const head=navHead('params','Shop');
@@ -3057,13 +3101,14 @@ function renderSetup(){
   if(path==='solo') return `<div class="page ctr vcenter">${navHead('combat','Solo')}${imenu([['go:combat:solo:event','evenement','Événement',true],['go:combat:solo:journalier','journalier','Journalier'],['go:combat:solo:ecran','ecran','Écran partagé']])}${reg}</div>`;
   if(path==='solo/journalier'||nav[0]==='solo'&&nav[1]==='journalier'&&AI_LEVELS.some(x=>x.k===nav[2])){
     if(!ACC.p) return `<div class="page ctr">${navHead('combat','Journalier')}<div class="box sbox"><p class="muted cap">Connecte-toi à ton compte (Paramètres › Compte) pour affronter l'IA et gagner les récompenses du jour.</p></div></div>`;
-    if(path==='solo/journalier') return `<div class="page ctr vcenter">${navHead('combat','Journalier')}<div class="imenu">${AI_LEVELS.map(L=>{const d=aiDone(L.k);return `<button class="mbtn aibtn b-ai-${L.k} ${d?'done':''}" ${d?'disabled':`data-a="go:combat:solo:journalier:${L.k}"`} aria-label="${L.n}${d?' (validé)':''}">${d?`<small class="aitm mono" data-k="${L.k}">${fmtLeft(msToMidnight())}</small>`:''}</button>`;}).join('')}</div></div>`;
+    if(path==='solo/journalier') return `<div class="page ctr vcenter">${navHead('combat','Journalier')}<div class="imenu">${AI_LEVELS.map(L=>{const d=aiLocked(L.k);return `<button class="mbtn aibtn b-ai-${L.k} ${d?'done':''}" ${d?'disabled':`data-a="go:combat:solo:journalier:${L.k}"`} aria-label="${L.n}${d?' (validé)':''}">${d?`<small class="aitm mono" data-k="${L.k}">${fmtLeft(msToMidnight())}</small>`:''}</button>`;}).join('')}</div></div>`;
     fixPicks();
-    const L=AI_LEVELS.find(x=>x.k===nav[2]),done=aiDone(L.k);
+    const L=AI_LEVELS.find(x=>x.k===nav[2]),done=aiLocked(L.k),dd=aiDone(L.k),CH=AI_CHAL[L.k];
     return `<div class="page ctr aipage">${navHead('combat','Journalier')}
-      <div class="box aihead"><span class="ailv xo">${L.n}</span><div class="airew"><span class="airt">Récompenses</span><span class="rwl"><span class="rwi">${COIN}</span><span><b>${L.coins}</b> pièce${s_(L.coins)}</span></span><span class="rwl"><span class="rwi">${XPI}</span><span><b>${L.pts}</b> points</span></span></div></div>
+      <div class="box aihead"><span class="ailv xo">${L.n}</span><div class="airew ${dd?'got':''}"><span class="airt">Récompenses${dd?' · reçues ✓':''}</span><span class="rwl"><span class="rwi">${COIN}</span><span><b>${L.coins}</b> pièce${s_(L.coins)}</span></span><span class="rwl"><span class="rwi">${XPI}</span><span><b>${L.pts}</b> points</span></span></div></div>
+      <div class="box sbox aichal"><h3 class="xo">Défis</h3>${aiChals(L.k).map((c,i)=>{const ok=chalDone(L.k,i);return `<div class="aich ${ok?'ok':''}"><span class="aichk">${ok?'✓':''}</span><span class="aicht">${esc(c.txt)}</span><span class="aichr"><span class="rwi">${COIN}</span>${CH.coins}<span class="rwi">${XPI}</span>${CH.pts}</span></div>`;}).join('')}</div>
       <div class="box sbox aideckbox"><h3 class="xo">Ton deck</h3>${deckChoice(0)}<p class="mcap">Match rapide · 1 manche gagnante</p></div>
-      ${done?`<div class="aidone">✓ Validé · revient dans ${untilMidnight()}</div>`:`<button class="primary xo aigo" data-a="aiplay:${L.k}">Lancer le match</button>`}</div>`;
+      ${done?`<div class="aidone">✓ Tous les défis validés · revient dans ${untilMidnight()}</div>`:`<button class="primary xo aigo" data-a="aiplay:${L.k}">Lancer le match</button>`}</div>`;
   }
   if(path==='solo/ecran'){
     return `<div class="page ctr">${navHead('combat','Écran partagé')}
@@ -3570,11 +3615,11 @@ const H = {
   start(){if(noDeck())return;saveNames();UI.confirmQuit=false;fixPicks();const o=ownedDecks(),rnd=()=>o[Math.floor(Math.random()*o.length)];
     newMatch({decks:UI.pick.map((k,i)=>UI.rand[i]?rnd():k),names:UI.names,mode:UI.mode,variant:'std',hideHands:UI.hideHands});render();},
   ready(){G.handoff=false;render();},
-  aiplay(k){const i=AI_LEVELS.findIndex(x=>x.k===k);if(!ACC.p||i<0||aiDone(k)||noDeck())return;fixPicks();if(NET.role)netLeave();
+  aiplay(k){const i=AI_LEVELS.findIndex(x=>x.k===k);if(!ACC.p||i<0||aiLocked(k)||noDeck())return;fixPicks();if(NET.role)netLeave();
     MY_SEAT=0;UI.confirmQuit=false;UI.flipSeen=null;
     newMatch({ai:{level:k,seat:1},decks:[resolveDeck(0),aiDeckOfDay(i)],names:[ACC.p.name,'IA '+AI_LEVELS[i].n],avatars:[ACC.p.avatar||'',''],mode:'blitz',variant:'std',hideHands:false,online:true});
     window.scrollTo(0,0);render();},
-  aiback(){const G0=G,won=!!(G0&&G0.ai&&G0.lastWinner===MY_SEAT);G=null;UNDO=[];MY_SEAT=null;UI.tab='combat';UI.nav.combat=['solo','journalier',G0&&G0.ai&&!won&&!aiDone(G0.ai.level)?G0.ai.level:''].filter(Boolean);window.scrollTo(0,0);render();},
+  aiback(){const G0=G,won=!!(G0&&G0.ai&&G0.lastWinner===MY_SEAT);G=null;UNDO=[];MY_SEAT=null;UI.tab='combat';UI.nav.combat=['solo','journalier',G0&&G0.ai&&!aiLocked(G0.ai.level)?G0.ai.level:''].filter(Boolean);window.scrollTo(0,0);render();},
   ssel(uid){setupToggle(+uid);render();},
   // préparation par glisser-déposer : choisit ce ✯ comme champion et valide
   setdrop(uid){uid=+uid;if(!G||G.phase!=='setup')return;const seat=seatOfHand(uid);if(seat<0||PL(seat).ready)return;
