@@ -885,22 +885,23 @@ body.gated #app{padding-top:0}
 #boot.ready{cursor:pointer}#boot.ready .boottap{display:block}#boot.ready .bootspin{display:none}
 @keyframes tappulse{0%,100%{opacity:.45}50%{opacity:1}}
 /* Écrans de fin de match */
-.efx{position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1b2233f2,#05070bf7 70%);cursor:pointer;animation:cffade .3s;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:hidden}
+.efx{position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1b2233f2,#05070bf7 70%);cursor:pointer;animation:cffade .3s;padding:calc(16px + env(safe-area-inset-top)) 16px calc(7vh + 64px + env(safe-area-inset-bottom));overflow:hidden}
 .efin{display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px;animation:efup .45s ease-out}
 @keyframes efup{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 .efres{font-size:clamp(44px,14vw,72px);line-height:1;margin:0 0 18px;letter-spacing:1px}
 .efres.win{color:#ffd45c;text-shadow:0 0 24px #ffb3006b,0 3px 0 #7a4a00}.efres.lose{color:#c9cfdb;text-shadow:0 3px 0 #2a2f3a}
 .st-res .efres{animation:efpop .55s cubic-bezier(.2,1.6,.4,1)}@keyframes efpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 .efstar{display:flex;flex-direction:column;align-items:center}
-.efstar .card{width:min(58vw,240px,calc((100vh - 300px)*.716))}
-.efstar.sm .card{width:min(38vw,150px)}
+.efstar .card{width:min(58vw,240px,calc((100vh - 7vh - 300px)*.716))}
+.efstar.sm .card{width:clamp(90px,min(38vw,calc((93vh - 500px)*.716)),150px)}
+.efrecap .efstar{margin-bottom:12px}.efrecap .efstats{width:min(100%,260px);flex:none;max-width:none}.efo .efstats{width:min(100%,220px)}
 .eflab{font-size:12px;color:#ffd45c;margin-bottom:8px;letter-spacing:.06em}
-.eftap{margin-top:22px;color:#fff;font-size:17px;letter-spacing:.08em;text-transform:uppercase;animation:tappulse 1.6s ease-in-out infinite}
-.efav{width:84px;height:84px;border-radius:50%;overflow:hidden;color:#8a90a0;background:#2a303c;box-shadow:0 0 0 3px var(--accent),0 6px 18px #0009}
+.eftap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(7vh + env(safe-area-inset-bottom));white-space:nowrap;color:#fff;font-size:20px;letter-spacing:.08em;text-transform:uppercase;padding:14px 22px;animation:tappulse 1.6s ease-in-out infinite}
+.efav{width:clamp(56px,10vh,84px);height:clamp(56px,10vh,84px);border-radius:50%;overflow:hidden;color:#8a90a0;background:#2a303c;box-shadow:0 0 0 3px var(--accent),0 6px 18px #0009}
 .efav .avc{font-size:44px}
 .efname{font-size:20px;margin-top:10px}
 .efvs{color:var(--muted);margin:4px 0 12px;font-size:15px}.efvs b{color:#fff}
-.efrecap .efres{font-size:clamp(30px,9vw,42px);margin-bottom:16px}
+.efrecap .efres{font-size:clamp(28px,8vw,38px);margin-bottom:12px}.efrecap .efvs{margin-bottom:8px}
 .efrow{display:flex;gap:14px;align-items:center;justify-content:center;width:100%}
 .efstats{flex:1 1 0;max-width:200px;display:flex;flex-direction:column;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .efstats div{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.efstats span{color:var(--muted)}.efstats b{white-space:nowrap}
@@ -911,7 +912,7 @@ body.gated #app{padding-top:0}
 .efrw .rwi{display:flex;justify-content:center;align-items:center}.efrw .coin{margin:0}.efrw .xpi{font-size:.8em;vertical-align:0}
 .efwait{text-align:center;font-size:22px;color:var(--muted);animation:tappulse 1.2s infinite}
 .eflv{display:flex;align-items:center;gap:10px;font-size:17px;margin:16px 0 8px}.eflv b{color:var(--accent);font-size:22px}
-.eflbar{width:min(80vw,300px);height:12px;margin-bottom:18px}.eflbar i{width:0;animation:efbar 1s .3s ease-out forwards;background:linear-gradient(90deg,var(--accent),#ffd45c)}
+.eflbar{width:min(55vw,200px);height:12px;margin-bottom:6px}.efxp{font-size:13.5px;color:var(--muted);margin-bottom:18px;font-weight:700}.eflbar i{width:0;animation:efbar 1s .3s ease-out forwards;background:linear-gradient(90deg,var(--accent),#ffd45c)}
 @keyframes efbar{to{width:100%}}
 .eflvl .eft{color:#ffd45c}
 
@@ -972,7 +973,7 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.53.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.54.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -2539,41 +2540,55 @@ function endFxCheck(){
   if(killLeft()>0){atkHold();return;}
   UI.endSeen=key;
   const me=MY_SEAT,st=G.st||{dmg:[0,0],stars:[0,0]},pt=st.pt||G.pturns||[0,0];
-  UI.endFx={key,stage:'res',win:G.lastWinner===me,star:starCard(me),opp:G.names[1-me],
+  UI.endFx={key,stage:'res',win:G.lastWinner===me,star:starCard(me),ostar:starCard(1-me),opp:G.names[1-me],oav:(G.avatars&&G.avatars[1-me])||'',odmg:st.dmg[1-me]||0,
     stats:{first:(st.first!=null?st.first:G.first)===me,turns:pt[me]||0,stars:st.stars[me]||0,ostars:st.stars[1-me]||0,dmg:st.dmg[me]||0}};
 }
+// Ordre des écrans : résultat → mon récap → récap adverse → récompenses (s'il y en a) → niveau supérieur (s'il y en a)
+function endNextStage(F){const R=ENDREW[F.key];
+  if(F.stage==='res') return 'recap';
+  if(F.stage==='recap') return 'orecap';
+  if(F.stage==='orecap') return R?'rew':'done';
+  if(F.stage==='rew') return R&&!R.wait&&R.to>R.from?'lvl':'done';
+  return 'done';}
 function endNext(){const F=UI.endFx;if(!F)return;const R=ENDREW[F.key];
-  if(F.stage==='res') F.stage='recap';
-  else if(F.stage==='recap') F.stage=R?'rew':'done';
-  else if(F.stage==='rew'){if(R&&R.wait)return;F.stage=R&&R.to>R.from?'lvl':'done';}
-  else F.stage='done';
-  if(F.stage==='done') UI.endFx=null;
+  if(F.stage==='rew'&&R&&R.wait) return;
+  F.stage=endNextStage(F);
+  if(F.stage==='done'){UI.endFx=null;
+    // dernier écran : on ferme tout et on revient au menu
+    if(G&&G.ai) H.aiback(); else if(G) H.newmatch();}
 }
 function renderEndFx(){
   const F=UI.endFx;
   if(!F||!G||G.phase!=='matchover'||F.key!==matchKey()) return '';
   const R=ENDREW[F.key], res=`<div class="efres xo ${F.win?'win':'lose'}">${F.win?'Victoire':'Défaite'}</div>`;
-  const star=(cls)=>F.star?`<div class="efstar ${cls||''}"><div class="eflab xo">Carte star</div>${cardArt(F.star,{cls:C(F.star).size==='G'?'holo':''})}</div>`:'';
-  const av=`<div class="efav">${avatarHTML(ACC.p.avatar)}</div><div class="efname xo">${esc(ACC.p.name)}</div>`;
-  const tap=t=>`<div class="eftap">${t}</div>`;
+  const star=(id,cls)=>id?`<div class="efstar ${cls||''}"><div class="eflab xo">Carte vedette</div>${cardArt(id,{cls:C(id).size==='G'?'holo':''})}</div>`:'';
+  const avk=k=>{const a=AVATARS.find(x=>x.k===k);return a?`<i class="avc" style="background:${a.bg}">${a.e}</i>`:'<i class="avimg nr"></i>';};
+  const av=(k,n)=>`<div class="efav">${avk(k)}</div><div class="efname xo">${esc(n)}</div>`;
+  const last=endNextStage(F)==='done'&&!(F.stage==='rew'&&R&&R.wait);
+  const tap=`<div class="eftap xo">${last?'Cliquez pour fermer':'Cliquez pour continuer'}</div>`;
   const rw=(ic,n,t)=>`<div class="efrw"><span class="rwi">${ic}</span><span><b>+${n}</b> ${t}</span></div>`;
   let h='';
-  if(F.stage==='res') h=`<div class="efin efr">${res}${star()}${tap('Cliquez pour continuer')}</div>`;
+  if(F.stage==='res') h=`<div class="efin efr">${res}${star(F.star)}</div>`;
   else if(F.stage==='recap'){const S=F.stats;
-    h=`<div class="efin efrecap">${av}<div class="efvs">contre <b>${esc(F.opp)}</b></div>${res}
-      <div class="efrow">${star('sm')}<div class="efstats">
+    h=`<div class="efin efrecap">${av(ACC.p.avatar,ACC.p.name)}<div class="efvs">contre <b>${esc(F.opp)}</b></div>${res}
+      ${star(F.star,'sm')}<div class="efstats">
         <div><span>Ordre</span><b>${S.first?'1er':'2e'}</b></div>
         <div><span>Tours joués</span><b>${S.turns}</b></div>
         <div><span>Étoiles gagnées</span><b>${S.stars} ${ASTAR}</b></div>
         <div><span>Étoiles adverses</span><b>${S.ostars} ${ASTAR}</b></div>
-        <div><span>Dégâts infligés</span><b>${S.dmg}</b></div></div></div>${tap('Cliquez pour continuer')}</div>`;}
-  else if(F.stage==='rew'){const up=R&&!R.wait&&R.to>R.from;
-    h=`<div class="efin"><h2 class="eft xo">Récompenses du match</h2><div class="efbox">${!R||R.wait?'<div class="efwait">…</div>':rw(COIN,R.coins,'pièce'+s_(R.coins))+rw(XPI,R.pts,'points d\'expérience')}</div>${R&&R.wait?'':tap(up?'Cliquez pour continuer':'Cliquez pour fermer')}</div>`;}
-  else if(F.stage==='lvl'){const d=R.to-R.from;
-    h=`<div class="efin eflvl"><h2 class="eft xo">Niveau supérieur !</h2>${av}
+        <div><span>Dégâts infligés</span><b>${S.dmg}</b></div></div></div>`;}
+  else if(F.stage==='orecap')
+    h=`<div class="efin efrecap efo">${av(F.oav,F.opp)}<div class="efvs">Adversaire</div>
+      ${star(F.ostar,'sm')}<div class="efstats"><div><span>Dégâts infligés</span><b>${F.odmg}</b></div></div></div>`;
+  else if(F.stage==='rew')
+    h=`<div class="efin"><h2 class="eft xo">Récompenses du match</h2><div class="efbox">${!R||R.wait?'<div class="efwait">…</div>':rw(COIN,R.coins,'pièce'+s_(R.coins))+rw(XPI,R.pts,'points d\'expérience')}</div></div>`;
+  else if(F.stage==='lvl'){const d=R.to-R.from,need=ECO.lvlBase+(R.to-2)*ECO.lvlStep;
+    h=`<div class="efin eflvl"><h2 class="eft xo">Niveau supérieur !</h2>${av(ACC.p.avatar,ACC.p.name)}
       <div class="eflv xo"><span>Niveau ${R.from}</span><b>›</b><span>Niveau ${R.to}</span></div><div class="lvbar eflbar"><i></i></div>
-      <div class="efbox"><div class="efbt xo">Récompenses</div>${rw(COIN,LVL_REW.coins*d,'pièce'+s_(LVL_REW.coins*d))+rw(JETON,LVL_REW.tokens*d,'jetons booster')}</div>${tap('Cliquez pour fermer')}</div>`;}
-  return `<div class="efx st-${F.stage}" data-a="endfx">${h}</div>`;
+      <div class="efxp">${need} / ${need} XP</div>
+      <div class="efbox"><div class="efbt xo">Récompenses</div>${rw(COIN,LVL_REW.coins*d,'pièce'+s_(LVL_REW.coins*d))+rw(JETON,LVL_REW.tokens*d,'jetons booster')}</div></div>`;}
+  const showTap=!(F.stage==='rew'&&(!R||R.wait));
+  return `<div class="efx st-${F.stage}" data-a="endfx">${h}${showTap?tap:''}</div>`;
 }
 // Photos de profil : base (invité = avec cercle, connecté = sans) + photos achetables au Shop
 const AVATARS=[{k:'flamme',n:'Flamme',e:'🔥',bg:'#5a2418'},{k:'goutte',n:'Goutte',e:'💧',bg:'#173a5c'},{k:'feuille',n:'Feuille',e:'🍃',bg:'#1e4a26'},{k:'eclair',n:'Éclair',e:'⚡',bg:'#4a4214'},{k:'roc',n:'Roc',e:'🪨',bg:'#3a3631'},{k:'lune',n:'Lune',e:'🌙',bg:'#1f2547'}];
