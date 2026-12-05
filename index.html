@@ -1029,7 +1029,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.61.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.61.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -1461,7 +1461,9 @@ function attackFx(){
     if(UI.fxAtkSeen!==key){UI.fxAtkSeen=key;UI.atkFx={t0:performance.now(),a:G.fxAtk.a,d:G.fxAtk.d,p:G.fxAtk.p,dc:G.fxAtk.dc};}}
   if(UI.atkFx) requestAnimationFrame(attackFxApply); // après la mise à jour de l'écran
 }
-function attackFxApply(){
+// l'animation lit la partie telle qu'elle est affichée (étape en cours éventuelle), pas l'état final
+function attackFxApply(){const g0=G,st=G&&UI.tab==='combat'?stagePending():null;if(st)G=Object.assign({},G,st.v);try{attackFxApply0();}finally{G=g0;}}
+function attackFxApply0(){
   const F=UI.atkFx; if(!F||!G) return;
   const el=performance.now()-F.t0; if(el>(F.kill?1000:620)){UI.atkFx=null;return;}
   // champion vaincu : une copie reste affichée à sa place pendant l'attaque, puis disparaît
