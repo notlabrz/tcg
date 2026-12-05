@@ -857,6 +857,27 @@ body.noscroll .imenu .mbtn{max-width:min(460px,calc((100dvh - 330px) / 4 * 3.555
 .dkmenu button{text-align:left;border:0;background:none;padding:10px 12px;border-radius:9px;font-size:14.5px}.dkmenu button:hover{background:var(--panel2)}
 .dkmenu button.red{color:#f85149}.dkmenu button:disabled{opacity:.4}
 .modal.dkq{padding-top:16px}.dkq h3{font-size:22px;margin:0 0 4px}.dkqb{flex-wrap:nowrap!important}.dkqb button{flex:1;white-space:nowrap}
+
+.efx.first{animation:cffade .3s}
+/* Écran d'attaque */
+.fxcast{background:#05070bd9;cursor:pointer}
+.fxc{display:flex;align-items:center;gap:16px;width:min(92vw,440px);animation:fxcin .4s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes fxcin{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.fxcc{flex:0 0 auto}.fxcc .card{width:min(40vw,170px)}
+.fxci{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.fxcn{font-size:clamp(20px,6vw,28px);line-height:1.1;color:#fff}
+.fxca{font-size:15px;color:var(--muted);line-height:1.3}.fxca b{display:block;color:#ffd45c;font-size:clamp(17px,5vw,22px);margin-top:2px}
+.fxcw{font-size:12px;color:var(--muted);letter-spacing:.06em}
+/* Écran de gain d'étoiles */
+.fxbs{cursor:pointer}
+.fxstar{display:flex;flex-direction:column;align-items:center;animation:fxpop .35s cubic-bezier(.2,1.4,.4,1) both}
+.fxsn{font-size:22px;color:#ffd45c;margin:6px 0 12px;text-shadow:0 0 18px #ffb30066}
+.fxsls{display:flex;gap:8px}
+.fxsl{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1a1f29;box-shadow:inset 0 0 0 2px #3a4254;color:#3a4254}
+.fxsl .ast{width:22px;height:22px;fill:currentColor}
+.fxsl.on{color:#ffd45c;box-shadow:inset 0 0 0 2px #ffd45c88}
+.fxsl.nw{animation:fxsadd .5s var(--d) cubic-bezier(.2,1.6,.4,1) both}
+@keyframes fxsadd{0%{color:#3a4254;transform:scale(1)}40%{transform:scale(1.6);color:#fff;box-shadow:inset 0 0 0 2px #ffd45c,0 0 26px 8px #ffd45c99}100%{color:#ffd45c;transform:none;box-shadow:inset 0 0 0 2px #ffd45c88,0 0 12px 2px #ffd45c55}}
 .fxb .fxt{font-size:clamp(30px,9vw,46px);color:#fff;text-align:center;padding:0 16px;text-shadow:0 4px 18px #000;animation:fxpop .35s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes fxpop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 .mcard.flipin{animation:cardflip .7s ease-out both;transform-style:preserve-3d}
@@ -885,7 +906,7 @@ body.gated #app{padding-top:0}
 #boot.ready{cursor:pointer}#boot.ready .boottap{display:block}#boot.ready .bootspin{display:none}
 @keyframes tappulse{0%,100%{opacity:.45}50%{opacity:1}}
 /* Écrans de fin de match */
-.efx{position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1b2233f2,#05070bf7 70%);cursor:pointer;animation:cffade .3s;padding:calc(16px + env(safe-area-inset-top)) 16px calc(7vh + 64px + env(safe-area-inset-bottom));overflow:hidden}
+.efx{position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1b2233f2,#05070bf7 70%);cursor:pointer;padding:calc(16px + env(safe-area-inset-top)) 16px calc(7vh + 64px + env(safe-area-inset-bottom));overflow:hidden}
 .efin{display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px;animation:efup .45s ease-out}
 @keyframes efup{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 .efres{font-size:clamp(44px,14vw,72px);line-height:1;margin:0 0 18px;letter-spacing:1px}
@@ -973,7 +994,7 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.54.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.55.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -1244,14 +1265,38 @@ const FXQ=[];let FXON=false,FXWAIT=0;
 const fxBusy=()=>FXON||FXQ.length>0||FXWAIT>0;
 // annonce différée (compte comme « en cours » pour que l'IA attende)
 function fxLater(fn,ms){FXWAIT++;setTimeout(()=>{FXWAIT--;fn();},ms);}
-function fxBanner(txt,ms){FXQ.push([txt,ms||1300]);if(!FXON)fxNext();}
+function fxBanner(txt,ms,raw){FXQ.push([txt,ms||1300,raw]);if(!FXON)fxNext();}
 function fxNext(){
   if(document.getElementById('coinflip')){FXON=true;return setTimeout(fxNext,250);} // après le lancer de pièce
   const it=FXQ.shift(); if(!it){FXON=false;return;} FXON=true;
-  const el=document.createElement('div');el.className='cflip fxb';el.innerHTML=`<div class="fxt xo">${it[0]}</div>`;
+  const el=document.createElement('div');el.className='cflip fxb'+(it[2]?' fxbs':'');el.innerHTML=it[2]?it[0]:`<div class="fxt xo">${it[0]}</div>`;
   document.body.appendChild(el);let gone=false;
   const close=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>{el.remove();fxNext();},300);};
   el.addEventListener('click',close);setTimeout(close,it[1]);
+}
+// Écran d'attaque / capacité : affiché avant que le coup ne soit dessiné (l'écran de jeu attend)
+function castFxSet(p,id,t,name){G.fxCast={n:((G.fxCast&&G.fxCast.n)||0)+1,p,id,t,name};}
+function castFx(){
+  if(!G||UI.tab!=='combat'||!G.fxCast) return false;
+  const key=G.start+':'+G.round+':'+G.fxCast.n;
+  if(UI.castSeen===key) return !!UI.castOn;
+  if(UI.castSeen==null&&G.phase!=='actions'){UI.castSeen=key;return false;}
+  UI.castSeen=key;UI.castOn=true;const F=G.fxCast;
+  const el=document.createElement('div');el.className='cflip fxcast';
+  el.innerHTML=`<div class="fxc"><div class="fxcc">${cardArt(F.id,{})}</div><div class="fxci"><div class="fxcn xo">${esc(C(F.id).name)}</div><div class="fxca"><span>${F.t} :</span> <b class="xo">${esc(F.name)}</b></div><div class="fxcw xo">${esc(G.names[F.p])}</div></div></div>`;
+  document.body.appendChild(el);fitArt();
+  let gone=false;const close=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>{el.remove();UI.castOn=false;render();},250);};
+  el.addEventListener('click',close);setTimeout(close,1500);
+  if(NET.role==='host'&&G.online) netBroadcast();
+  return true;
+}
+// Écran de gain d'étoiles : photo du joueur et ses 6 emplacements d'étoile
+function starFxHTML(F){
+  const k=G.avatars&&G.avatars[F.p],a=AVATARS.find(x=>x.k===k),me=G.online?MY_SEAT:null;
+  const av=a?`<i class="avc" style="background:${a.bg}">${a.e}</i>`:'<i class="avimg nr"></i>';
+  let st='';for(let i=0;i<G.win;i++){const nw=i>=F.from&&i<F.to;st+=`<span class="fxsl ${i<F.from?'on':''} ${nw?'nw':''}" ${nw?`style="--d:${.35+(i-F.from)*.32}s"`:''}>${ASTAR}</span>`;}
+  const n=F.to-F.from;
+  return `<div class="fxstar"><div class="efav">${av}</div><div class="efname xo">${esc(me!=null&&F.p===me?ACC.p?ACC.p.name:G.names[F.p]:G.names[F.p])}</div><div class="fxsn xo">+${n} étoile${s_(n)}</div><div class="fxsls">${st}</div></div>`;
 }
 function matchFx(){
   if(!G||UI.tab!=='combat') return;
@@ -1259,11 +1304,14 @@ function matchFx(){
   const atkNew=!!(G.fxAtk&&UI.fxAtkSeen!==rk+':'+G.fxAtk.n);
   if(G.revealed&&UI.fxRev!==rk){UI.fxRev=rk;
     if(G.turn<=1){UI.revealAt=Date.now();fxLater(()=>{if(G)fxBanner(G.round>1?`Manche ${G.round} !`:'Début du match !');},800);}}
+  let starWait=0;
+  if(G.fxStar){const sk=G.start+':'+rk+':'+G.fxStar.n;if(UI.fxStarSeen!==sk){const first=UI.fxStarSeen==null;UI.fxStarSeen=sk;
+    if(!first||G.phase!=='setup'){const F=JSON.parse(JSON.stringify(G.fxStar));starWait=1050;fxLater(()=>{if(G)fxBanner(starFxHTML(F),2300,true);},starWait);}}}
   if(G.phase==='actions'&&!isOver()){const tk=rk+':'+G.turn;
     if(UI.fxTurn!==tk){UI.fxTurn=tk;
-      if(me==null||G.cur===me){const t=me==null?`Au tour de ${esc(G.names[G.cur])}`:'À ton tour';
-        const wait=Date.now()-(UI.revealAt||0)<1500?850:atkNew?700:0;
-        wait?fxLater(()=>{if(G&&G.phase==='actions'&&G.cur===(me==null?G.cur:me))fxBanner(t);},wait):fxBanner(t);}}}
+      {const t=me==null?`Au tour de ${esc(G.names[G.cur])}`:G.cur===me?'À ton tour':'Tour de l\'adversaire';
+        const wait=Math.max(starWait?starWait+30:0,Date.now()-(UI.revealAt||0)<1500?850:atkNew?700:0);
+        const cur=G.cur;wait?fxLater(()=>{if(G&&G.phase==='actions'&&G.cur===cur)fxBanner(t);},wait):fxBanner(t);}}}
 }
 // Animation d'une attaque : le champion fonce sur le champion adverse, qui tremble
 // vrai pendant l'animation d'une attaque qui vient de finir la manche (le message attend la fin)
@@ -1549,6 +1597,7 @@ function vanquish(p,c,killer){
   P.discard.push(c.id); if(c.item) P.discard.push(c.item);
   const card=C(c.id), t=G.tro[card.size];
   PL(killer).trophies+=t;if(G.st&&typeof killer==='number')G.st.stars[killer]+=t;
+  if(typeof killer==='number') G.fxStar={n:((G.fxStar&&G.fxStar.n)||0)+1,p:killer,from:PL(killer).trophies-t,to:PL(killer).trophies};
   log(`☠ ${card.name} est vaincu : ${G.names[killer]} récupère ${t} étoile${s_(t)} (${PL(killer).trophies}/${G.win}).`,'good');
   if(abIs(card,'embrasement')){
     const kc=PL(killer).champion;
@@ -1586,6 +1635,7 @@ function swap(p,uid,how){
 }
 function onEnter(p,c){
   const card=C(c.id);
+  if(abIs(card,'eclaireur')||abIs(card,'eruption')) castFxSet(p,c.id,'Capacité',abLabel(card));
   if(abIs(card,'eclaireur')){ if(!drawCard(p)) return lose(p,'deck vide (Éclaireur)'); log(`✦ Éclaireur : ${G.names[p]} pioche 1 carte.`,'good'); }
   if(abIs(card,'eruption')){
     const t=mine(1-p).map(x=>x.uid);
@@ -1738,6 +1788,7 @@ function doAttack(kind){
   if(kind==='spe'){G.actions-=speCost(a.id); if(sp.kw==='pari'){coin=Math.random()<.5; log(`🪙 Pari : la pièce tombe sur ${coin?'FACE':'PILE'}.`,coin?'good':'bad');}}
   else G.actions-=atkCost();
   const k=attackCalc(kind,coin);
+  castFxSet(p,a.id,kind==='spe'?'Attaque spé':'Attaque',kind==='spe'?speLabel(card):'Attaque de base');
   G.fxAtk={n:((G.fxAtk&&G.fxAtk.n)||0)+1,a:a.uid,d:d.uid,p,dc:JSON.parse(JSON.stringify(d)),dl:D.discard.length}; // pour l'animation de l'attaque
   log(`⚔ ${nm(a)} attaque ${nm(d)} (${kind==='spe'?'attaque spéciale '+speLabel(card):'attaque de base'}) : ${k.txt}.`);
   if(!k.miss){G.maxHit=G.maxHit||[0,0];G.maxHit[p]=Math.max(G.maxHit[p]||0,k.dmg);if(G.st)G.st.cur={p,id:a.id};damage(1-p,d,k.dmg,p);if(G.st)G.st.cur=null;}
@@ -1977,7 +2028,7 @@ function aiNeeds(){if(!G||!G.ai)return false;const s=G.ai.seat;
 function aiSchedule(){
   if(AI_T||!aiNeeds()) return;
   AI_T=setTimeout(()=>{AI_T=null;if(!aiNeeds())return;
-    if(document.getElementById('coinflip')||fxBusy()||(typeof DRAG!=='undefined'&&DRAG.on)) return aiSchedule();
+    if(document.getElementById('coinflip')||fxBusy()||UI.castOn||killLeft()>0||(typeof DRAG!=='undefined'&&DRAG.on)) return aiSchedule();
     aiStep();render();},G.phase==='setup'?600:1000);
 }
 function aiStep(){
@@ -1993,6 +2044,7 @@ function aiStep(){
 function render(){
   if(typeof DRAG!=='undefined'&&DRAG.on){DRAG.later=true;return;} // pas de rendu pendant un glisser (il est fait au lâcher)
   if(G&&G.deckDefs) regDeckDefs(G.deckDefs); // decks perso des joueurs de la partie
+  if(castFx()) return; // écran d'attaque : le plateau est redessiné quand il se ferme
   matchFx();
   if(typeof hidePop==='function') hidePop();
   if(typeof endFxCheck==='function') endFxCheck();
@@ -2538,6 +2590,7 @@ function endFxCheck(){
   if(!G||!G.online||G.phase!=='matchover'||!ACC.p) return;
   const key=matchKey(); if(UI.endSeen===key) return;
   if(killLeft()>0){atkHold();return;}
+  if(fxBusy()||UI.castOn){if(!endFxCheck.t)endFxCheck.t=setTimeout(()=>{endFxCheck.t=null;render();},250);return;}
   UI.endSeen=key;
   const me=MY_SEAT,st=G.st||{dmg:[0,0],stars:[0,0]},pt=st.pt||G.pturns||[0,0];
   UI.endFx={key,stage:'res',win:G.lastWinner===me,star:starCard(me),ostar:starCard(1-me),opp:G.names[1-me],oav:(G.avatars&&G.avatars[1-me])||'',odmg:st.dmg[1-me]||0,
@@ -2588,7 +2641,7 @@ function renderEndFx(){
       <div class="efxp">${need} / ${need} XP</div>
       <div class="efbox"><div class="efbt xo">Récompenses</div>${rw(COIN,LVL_REW.coins*d,'pièce'+s_(LVL_REW.coins*d))+rw(JETON,LVL_REW.tokens*d,'jetons booster')}</div></div>`;}
   const showTap=!(F.stage==='rew'&&(!R||R.wait));
-  return `<div class="efx st-${F.stage}" data-a="endfx">${h}${showTap?tap:''}</div>`;
+  return `<div class="efx st-${F.stage}${F.stage==='res'?' first':''}" data-a="endfx">${h}${showTap?tap:''}</div>`;
 }
 // Photos de profil : base (invité = avec cercle, connecté = sans) + photos achetables au Shop
 const AVATARS=[{k:'flamme',n:'Flamme',e:'🔥',bg:'#5a2418'},{k:'goutte',n:'Goutte',e:'💧',bg:'#173a5c'},{k:'feuille',n:'Feuille',e:'🍃',bg:'#1e4a26'},{k:'eclair',n:'Éclair',e:'⚡',bg:'#4a4214'},{k:'roc',n:'Roc',e:'🪨',bg:'#3a3631'},{k:'lune',n:'Lune',e:'🌙',bg:'#1f2547'}];
@@ -2889,7 +2942,7 @@ function renderCombat(){
   const ho=G.handoff?`<div class="handoff"><div><p class="muted">Passez l'écran à</p><h2>${esc(G.names[G.cur])}</h2><button class="primary" data-a="ready">Je suis prêt</button></div></div>`:'';
   const hp=handOwner(), me=G.online?MY_SEAT:hp, op=1-me, m=midParts();
   const btnz=m.btns?`<div class="azone"><div class="abtns">${m.btns}</div></div>`:'', msg=m.main?`<div class="azone"><div class="amsg">${m.main}</div></div>`:'';
-  const over=m.over?`<div class="bover ${atkHold()?'hold':''}"><div class="boverin">${m.main}<div class="abtns">${m.btns}</div></div></div>`:'';
+  const over=m.over&&!(G.online&&G.phase==='matchover')?`<div class="bover ${atkHold()?'hold':''}"><div class="boverin">${m.main}<div class="abtns">${m.btns}</div></div></div>`:'';
   return `${netBanner()}<div class="match2"><div class="tinfo tr">${m.info}</div>${oppHand(op)}<div class="board">
     <div class="ring r1"></div><div class="ring r2"></div>
     <div class="brow bench"><div class="bside">${pileDisc(op)}</div>${benchPair(op)}<div class="bside"></div></div>
