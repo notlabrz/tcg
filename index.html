@@ -967,8 +967,16 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 .extsw .binder{width:30px;height:22px;display:block}
 .shoptabs{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 14px}
 .shoptabs button{flex:1;border:0;background:none;padding:10px 6px;border-radius:10px;font-size:16px;color:var(--muted)}.shoptabs button.on{background:var(--accent);color:#1a1400}
-.dkmat{width:52px;height:80px;border-radius:7px;box-shadow:0 0 0 1px #5a6480,0 4px 10px #0007}
+.dkmat{position:relative;overflow:hidden;width:52px;height:80px;border-radius:7px;box-shadow:0 0 0 1px #5a6480,0 4px 10px #0007}
 .cosgrid .dkmat{width:56px;height:86px}
+body.inmatch .ring{border-color:var(--mring,#262b36)}
+body.inmatch .board .mempty{border-color:var(--mline,var(--line));background:var(--mslot,var(--bg))}
+body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(--bg))}
+.dkmat .mr{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%);border:4px solid var(--mring)}
+.dkmat .mr.r1{width:34px;height:34px}.dkmat .mr.r2{width:80px;height:80px}
+.dkmat .msl{position:absolute;width:12px;height:17px;border:1.5px solid var(--mline);border-radius:2px;background:var(--mslot);left:50%;margin-left:-6px}
+.dkmat .msl.a{top:6px}.dkmat .msl.b{top:23px}.dkmat .msl.c{bottom:23px}.dkmat .msl.d{bottom:6px}
+
 .dkid .dkit{min-width:0}.dkid{gap:4px}
 </style>
 </head>
@@ -994,7 +1002,7 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.55.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.57.0';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -1237,16 +1245,30 @@ const COSMETICS=[
   {k:'sleeve_argent',cat:'sleeve',n:'Sleeves argent',price:150,g1:'#e3e8ed',g2:'#6c7682',lt:'#ffffff'},
   {k:'sleeve_or',cat:'sleeve',n:'Sleeves or',price:250,g1:'#f6d77f',g2:'#7f540c',lt:'#fff3c9'},
   {k:'sleeve_nebuleuse',cat:'sleeve',n:'Sleeves nébuleuse',price:400,g1:'#3d2b95',g2:'#0a0a22',lt:'#d4c8ff',neb:true}];
-const COS=k=>COSMETICS.find(x=>x.k===k);
+const COS=(k,cat)=>COSMETICS.find(x=>x.k===k&&(!cat||x.cat===cat));
 // Tapis de jeu : le fond de l'écran de match (chacun voit le sien)
 const MATS={
   tapis_base:'var(--bg)',
   tapis_argent:'radial-gradient(120% 80% at 50% 45%,#3a414d 0,#1b1f26 55%,#0e1015 100%),repeating-linear-gradient(135deg,#ffffff08 0 2px,transparent 2px 14px)',
   tapis_or:'radial-gradient(110% 75% at 50% 45%,#4a3a14 0,#221a09 55%,#0f0c05 100%),repeating-linear-gradient(45deg,#f6d77f0d 0 2px,transparent 2px 16px)',
   tapis_nebuleuse:'radial-gradient(60% 40% at 25% 70%,#e0559b40 0,transparent 70%),radial-gradient(55% 40% at 78% 28%,#3fb4ff38 0,transparent 70%),radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 40%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 85% 60%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 88%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60% 80%,#fff 50%,transparent 51%),linear-gradient(160deg,#2a1d6b 0,#0d0b26 60%,#07061a 100%)'};
-const matCSS=k=>`background:${MATS[k]||MATS.tapis_base}`;
+// Chaque tapis a aussi ses contours d'emplacements et ses deux cercles
+const MAT_SKIN={
+  tapis_base:{line:'#2a2f3b',slot:'#0f1115',ring:'#262b36',pile:'#3a4050'},
+  tapis_argent:{line:'#5d6573',slot:'#15181dcc',ring:'#3a404b',pile:'#6d7583'},
+  tapis_or:{line:'#8a6c24',slot:'#150f05cc',ring:'#4a3912',pile:'#a3802c'},
+  tapis_nebuleuse:{line:'#6a58c8',slot:'#0c0a24cc',ring:'#2c2466',pile:'#7d6ae0'}};
+// Decks préconstruits : tapis exclusif (couleur du deck + son logo en filigrane), et leurs pièce / sleeves / tapis
+// utilisables dans les decks perso quand on possède le deck (clés deck_<deck>)
+DECK_ORDER.forEach(k=>{const D=DECKS[k];if(!D)return;const c=deckColor(k),ic=COIN_IC[DECK_COIN[k]||'drop'];
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><g color="${hexMix(c,'#ffffff',.3)}" fill="currentColor" opacity=".07"><g transform="translate(12 12) scale(1.2)">${ic}</g><g transform="translate(60 60) scale(1.2)">${ic}</g></g></svg>`;
+  MATS['deck_'+k]=`url("data:image/svg+xml,${encodeURIComponent(svg)}") center/96px repeat,radial-gradient(110% 75% at 50% 45%,${hexMix(c,'#000000',.6)} 0,${hexMix(c,'#000000',.82)} 55%,${hexMix(c,'#000000',.9)} 100%)`;
+  MAT_SKIN['deck_'+k]={line:hexMix(c,'#000000',.35),slot:hexMix(c,'#000000',.86)+'cc',ring:hexMix(c,'#000000',.68),pile:hexMix(c,'#000000',.2)};
+  COSMETICS.push({k:'deck_'+k,cat:'coin',n:'Pièce '+D.name,deck:k},{k:'deck_'+k,cat:'sleeve',n:'Sleeves '+D.name,deck:k},{k:'deck_'+k,cat:'mat',n:'Tapis '+D.name,deck:k});});
+const matVars=k=>{const m=MAT_SKIN[k]||MAT_SKIN.tapis_base;return `--mline:${m.line};--mslot:${m.slot};--mring:${m.ring};--mpile:${m.pile}`;};
+const matCSS=k=>`background:${MATS[k]||MATS.tapis_base};${matVars(k)}`;
 // Tapis de la partie en cours pour ce joueur (celui de son deck perso, sinon celui de base)
-function myMat(){if(!G)return 'tapis_base';const me=G.online?MY_SEAT:(G.hide?G.cur:0),d=DECKS[G.decks[me]];return d&&d.custom&&d.mat?d.mat:'tapis_base';}
+function myMat(){if(!G)return 'tapis_base';const me=G.online?MY_SEAT:(G.hide?G.cur:0),k=G.decks[me],d=DECKS[k];if(!d)return 'tapis_base';if(!d.custom)return MATS['deck_'+k]?'deck_'+k:'tapis_base';return d.mat&&MATS[d.mat]?d.mat:'tapis_base';}
 function sleeveCSS(k){const sk=sleeveK(k);if(sk!==k)return sleeveCSS(sk);if(SLV[k])return SLV[k];
   let g1,g2,lt,ic,extra='';const cs=COS(k);
   if(cs){g1=cs.g1;g2=cs.g2;lt=cs.lt;ic=STAR_P;
@@ -1866,6 +1888,13 @@ function endRound(w,reason){
   log(`🏆 ${G.names[w]} remporte la manche ${G.round} (${reason}). Score ${G.wins[0]}–${G.wins[1]}.`,'good');
   if(G.wins[w]>=G.target){G.phase='matchover';stSeen();if(G.mode!=='blitz')log(`${G.names[w]} remporte le match !`,'good');}
 }
+// Abandon : le joueur p perd le match tout de suite
+function forfeit(p){
+  if(!G||G.phase==='matchover') return;
+  G.pending=[];G.after=null;G.handoff=false;G.wins[1-p]=G.target;G.lastWinner=1-p;G.forfeit=p;
+  log(`🏳 ${G.names[p]} abandonne : ${G.names[1-p]} remporte le match.`,'good');
+  G.phase='matchover';stSeen();
+}
 function nextRound(){stSeen();G.first=1-G.lastWinner;startRound();}
 
 /* =========================================================
@@ -2068,6 +2097,7 @@ function render(){
   render.hk=hk; if(hsl){const m2=$('.mhand');if(m2)m2.scrollLeft=hsl;} // garde la position de la main entre deux affichages du même tour
   const inMatch=UI.tab==='combat'&&!!G; document.body.classList.toggle('inmatch',inMatch);
   document.body.style.background=inMatch?(MATS[myMat()]||''):'';
+  {const v=inMatch?matVars(myMat()):'';if(document.body.dataset.mv!==v){document.body.dataset.mv=v;['--mline','--mslot','--mring','--mpile'].forEach(x=>document.body.style.removeProperty(x));v.split(';').forEach(d=>{const [a,b]=d.split(':');if(a)document.body.style.setProperty(a,b);});}}
   { const n=UI.nav.combat.join('/'); document.body.classList.toggle('noscroll',UI.tab==='combat'&&!G&&['','solo','versus','solo/journalier','versus/prive'].includes(n)); }
   if(!inMatch){UI.gmenu=false;UI.sheet=null;if(UI.mmodal)UI.mmodal=null;}
   const _ms=$('#modal .mscroll'),_mst=_ms?_ms.scrollTop:0;
@@ -2121,7 +2151,8 @@ function deckTile(k,action,on){
 function deckIdHTML(k){const t=TYPES[DECKS[k].type],c=deckColor(k);
   return `<div class="box dkid"><div class="dkit"><span class="dkl">Type</span><div class="dkv"><span class="dktype xo" style="color:${t.color};border-color:${t.color}">${t.name}</span></div></div>
     <div class="dkit"><span class="dkl">Sleeves</span><div class="dkv"><div class="dkslv" style='${sleeveCSS(k)}'></div></div></div>
-    <div class="dkit"><span class="dkl">Pièce</span><div class="dkv">${coinStill(k)}</div></div></div>`;}
+    <div class="dkit"><span class="dkl">Pièce</span><div class="dkv">${coinStill(k)}</div></div>${MATS['deck_'+k]?`
+    <div class="dkit"><span class="dkl">Tapis</span><div class="dkv">${cosVis('mat','deck_'+k)}</div></div>`:''}</div>`;}
 function deckCompoHTML(k){
   const list=DECKS[k].list;
   const groups=[['Combattants ✯',id=>C(id).size==='P'],['Combattants ✯✯',id=>C(id).size==='M'],['Combattants ✯✯✯',id=>C(id).size==='G'],
@@ -2171,8 +2202,8 @@ function playDecks(){return ownedDecks().concat(ACC.p?myCustomKeys().filter(deck
 // Exemplaires possédés d'une carte (decks préconstruits possédés + cartes des boosters)
 function ownedQty(id){if(!ACC.p)return CUSTOM_COPIES;let n=+((ACC.p.cards||{})[id])||0;ownedDecks().forEach(k=>DECKS[k].list.forEach(([c,q])=>{if(c===id)n+=q;}));return n;}
 // Pièce / sleeves d'un deck perso (rien de choisi = modèle de base)
-const coinK=k=>DECKS[k]&&DECKS[k].custom?(DECKS[k].coin||'piece_base'):k;
-const sleeveK=k=>DECKS[k]&&DECKS[k].custom?(DECKS[k].sleeve||'sleeve_base'):k;
+const coinK=k=>{const r=DECKS[k]&&DECKS[k].custom?(DECKS[k].coin||'piece_base'):k;return /^deck_/.test(r)?r.slice(5):r;};
+const sleeveK=k=>{const r=DECKS[k]&&DECKS[k].custom?(DECKS[k].sleeve||'sleeve_base'):k;return /^deck_/.test(r)?r.slice(5):r;};
 // Échange en ligne : on transmet la composition de son deck perso
 function exportDef(k){const d=DECKS[k];return d&&d.custom?{name:d.name,list:d.list,coin:d.coin,sleeve:d.sleeve}:null;}
 function importDef(x){
@@ -2260,13 +2291,13 @@ function deckIcon(k){const d=DECKS[k];if(!d)return '';
   if(d.custom){const s=d.mine?(((ACC.p&&ACC.p.custom_decks)||[]).find(x=>'u_'+x.id===k)||{}).box:null;return deckBoxSVG(s);}
   return deckBoxSVG(null,{c:deckColor(k),ic:COIN_IC[DECK_COIN[k]||'drop']});}
 // Visuel d'un accessoire (pièce, sleeves ou tapis)
-function cosVis(cat,k){return cat==='coin'?coinStill(k):cat==='mat'?`<div class="dkmat" style='${matCSS(k)}'></div>`:`<div class="dkslv" style='${sleeveCSS(k)}'></div>`;}
+function cosVis(cat,k){return cat==='coin'?coinStill(k):cat==='mat'?`<div class="dkmat" style='${matCSS(k)}'><i class="mr r1"></i><i class="mr r2"></i><i class="msl a"></i><i class="msl b"></i><i class="msl c"></i><i class="msl d"></i></div>`:`<div class="dkslv" style='${sleeveCSS(k)}'></div>`;}
 function cosPickModal(){
   if(!UI.cosPick||!UI.ded) return '';
   if(UI.cosPick==='box'){const cur=UI.ded.box||'gris';
     return `<div class="modal-bg" data-a="cosclose"><div class="modal avpick"><h3 class="xo">Deck box</h3><div class="cospickgrid">${DECKBOX.map(x=>`<button class="cospk ${x.k===cur?'on':''}" data-a="boxset:${x.k}" aria-label="${x.n}">${deckBoxSVG(x.k)}<small>${x.n}</small></button>`).join('')}</div></div></div>`;}
   const cat=UI.cosPick,cur=UI.ded[cat]||'';
-  const opts=COSMETICS.filter(x=>x.cat===cat&&(x.base||(ACC.p.cosmetics||[]).includes(x.k)));
+  const opts=COSMETICS.filter(x=>x.cat===cat&&(x.base||(ACC.p.cosmetics||[]).includes(x.k)||(x.deck&&(ACC.p.decks||[]).includes(x.deck))));
   return `<div class="modal-bg" data-a="cosclose"><div class="modal avpick"><h3 class="xo">${({coin:'Pièce',sleeve:'Sleeves',mat:'Tapis de jeu'})[cat]} du deck</h3><div class="cospickgrid">${opts.map(x=>{const on=(x.base?'':x.k)===cur;
     return `<button class="cospk ${on?'on':''}" data-a="cosset:${x.k}" aria-label="${x.n}">${cosVis(cat,x.k)}<small>${x.base?'Base':x.n.replace(/^(Pièce|Sleeves|Tapis) /,'').replace(/^./,m=>m.toUpperCase())}</small></button>`;}).join('')}</div>
     ${opts.length<2?`<p class="mcap">Achète des ${({coin:'pièces',sleeve:'sleeves',mat:'tapis de jeu'})[cat]} au Shop pour personnaliser ton deck.</p>`:''}</div></div>`;
@@ -2764,7 +2795,7 @@ function renderShop(){
     ${sale.map(a=>{const ask=UI.buyAsk==='av'+a.k,ok=c>=AVATAR_PRICE;
       return `<div class="avit"><span class="shopav">${avatarHTML(a.k)}</span><button class="${ask?'primary':ok?'buy':'off'} xo" data-a="buyav:${a.k}" data-buy="av${a.k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${AVATAR_PRICE} ${COIN}`}</button></div>`;}).join('')}</div>`:'<p class="muted cap" style="margin:0 0 6px">Tu as toutes les photos !</p>'}</div>`;
   const owned=ACC.p.cosmetics||[];
-  const cosSec=(cat,title,none)=>{const l=COSMETICS.filter(x=>x.cat===cat&&!x.base&&!owned.includes(x.k));
+  const cosSec=(cat,title,none)=>{const l=COSMETICS.filter(x=>x.cat===cat&&!x.base&&!x.deck&&!owned.includes(x.k));
     return `<div class="dgroup"><h3 class="xo grp">${title}</h3>${l.length?`<div class="avgrid cosgrid">${l.map(x=>{const ask=UI.buyAsk==='cos'+x.k,ok=c>=x.price;
       return `<div class="avit cosit"><div class="cosv" title="${x.n}">${cosVis(cat,x.k)}</div><button class="${ask?'primary':ok?'buy':'off'} xo" data-a="buycos:${x.k}" data-buy="cos${x.k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${x.price} ${COIN}`}</button></div>`;}).join('')}</div>`:`<p class="muted cap" style="margin:0 0 6px">${none}</p>`}</div>`;};
   return `<div class="page ctr"><div class="ptop"><h2>Shop</h2><div class="right wallet">${COIN} <b>${c}</b></div></div><button class="backbtn" data-a="back:params"><span class="bchev">‹</span> Retour</button>
@@ -3534,7 +3565,7 @@ const H = {
   cospick(cat){if(!UI.ded)return;UI.cosPick=cat;render();},
   cosclose(_,e,el){if(e.target!==el)return;UI.cosPick=null;render();},
   boxset(k){if(!UI.ded||!DECKBOX.some(x=>x.k===k))return;UI.ded.box=k==='gris'?null:k;UI.cosPick=null;render();},
-  cosset(k){const x=COS(k);if(!UI.ded||!x)return;UI.ded[x.cat]=x.base?null:k;UI.cosPick=null;render();},
+  cosset(k){const x=COS(k,UI.cosPick);if(!UI.ded||!x)return;UI.ded[x.cat]=x.base?null:k;UI.cosPick=null;render();},
   dksave(){const D=UI.ded;if(!ACC.p||!D)return;const name=D.name.replace(/[<>&"'`]/g,'').trim().slice(0,24);if(!name){toast('Donne un nom à ton deck');return;}
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);
     accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
@@ -3566,7 +3597,11 @@ const H = {
   endturn(){act(endTurnNoAttack);},
   nextround(){act(nextRound);},
   rematch(){const g=G;newMatch({ai:g.ai,decks:g.decks,names:g.names,avatars:g.avatars,mode:g.mode,variant:'std',hideHands:g.hide,online:g.online});render();},
-  newmatch(){if(G&&G.phase!=='matchover'&&!UI.confirmQuit){UI.confirmQuit=true;UI.gmenu=false;render();return;}UI.confirmQuit=false;UI.gmenu=false;UI.sheet=null;UI.mmodal=null;if(G&&G.online)netLeave();G=null;UNDO=[];window.scrollTo(0,0);render();},
+  newmatch(){if(G&&G.phase!=='matchover'&&!UI.confirmQuit){UI.confirmQuit=true;UI.gmenu=false;render();return;}UI.confirmQuit=false;UI.gmenu=false;UI.sheet=null;UI.mmodal=null;
+    // match en ligne ou contre l'IA : l'abandon donne une défaite avec les écrans de fin
+    if(G&&G.online&&G.phase!=='matchover'&&ACC.p){
+      if(NET.role==='guest'){if(NET.conn&&NET.conn.open){NET.conn.send({t:'forfeit'});render();return;}}
+      else {forfeit(MY_SEAT);render();return;}}if(G&&G.online)netLeave();G=null;UNDO=[];window.scrollTo(0,0);render();},
   stayin(_,e,el){if(el&&el.classList.contains('modal-bg')&&e.target!==el)return;UI.confirmQuit=false;render();},
   sheet(uid){UI.sheet=+uid;render();},
   closesheet(_,e,el){if(el.classList.contains('cview-bg')&&e.target!==el&&!e.target.classList.contains('cview'))return;UI.sheet=null;render();},
@@ -3799,6 +3834,7 @@ function hostOnData(conn,msg){
   NET.lastSeen=Date.now();
   if(msg.t==='ping') return;
   if(msg.t==='act'&&GAME_ACTIONS.has(msg.a)&&Array.isArray(msg.args)) hostExec(1,msg.a,msg.args.map(String));
+  if(msg.t==='forfeit'&&G&&G.phase!=='matchover'){forfeit(1);render();return;}
   if(msg.t==='bye'){NET.conn=null;if(G)log(`${G.names[1]} a quitté la partie.`,'sys');render();}
 }
 function hostAllowed(seat,a,args){
@@ -3864,10 +3900,10 @@ function netJoin(code){
       NET.lastSeen=Date.now(); if(NET.lost){NET.lost=false;render();}
       const msg=raw.t==='part'?netReceivePart(raw):raw; if(!msg) return;
       if(msg.t==='full'){netLeave();NET.err='Cette partie a déjà deux joueurs.';render();return;}
-      if(msg.t==='bye'){netLeave();NET.err='L\'hôte a quitté la partie.';render();return;}
+      if(msg.t==='bye'){if(G&&G.phase==='matchover'){NET.conn=null;render();return;}netLeave();NET.err='L\'hôte a quitté la partie.';render();return;}
       if(msg.t==='state'){G=msg.G;HIST.splice(0,HIST.length,...(msg.HIST||[]));MY_SEAT=1;UNDO=[];NET.err='';if(UI.tab==='combat'||!G)UI.tab='combat';render();}
     });
-    conn.on('close',()=>{if(NET.role==='guest'){NET.lost=true;render();}});
+    conn.on('close',()=>{if(NET.role==='guest'&&!(G&&G.phase==='matchover')){NET.lost=true;render();}});
   });
   render();
 }
