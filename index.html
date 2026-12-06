@@ -775,6 +775,23 @@ body.dragmode{user-select:none;-webkit-user-select:none}
 .aipage .aideckbox{margin-bottom:16px}
 .aipage .aigo{display:block;width:auto;min-width:200px;margin:0 auto;padding:11px 30px}
 .aipage .aidone{text-align:center}
+.aipage .aihead .aiscroll{flex:0 0 184px;width:184px;min-width:0;height:104px;max-height:none;overflow-y:auto;white-space:normal;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:block}
+.aiscroll .aisec{display:flex;flex-direction:column;gap:3px}.aiscroll .aisec+.aisec{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+
+.aich2{display:flex;flex-direction:column;gap:2px;padding:6px 0}.aich2+.aich2{border-top:1px dashed var(--line)}
+.aicht2{font-size:10.5px;line-height:1.25;color:var(--text)}
+.aipage .aiscroll{font-size:11px;padding:7px 10px!important}.aiscroll .airt{font-size:8.5px;white-space:nowrap;letter-spacing:.03em}.aiscroll .rwl{font-size:11px}.aiscroll .rwi .coin{width:12px;height:12px}.aiscroll .rwl .rwi{width:20px}.aiscroll .xpi{font-size:.75em}.aich2{padding:5px 0}
+.aich2.ok{opacity:.55}
+.aitab{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:3px}
+.aitr{display:grid;grid-template-columns:1fr 44px;align-items:center}
+.aitr+.aitr{border-top:1px solid var(--line)}
+.aitr .aicht2{padding:5px 6px;border-right:1px solid var(--line);font-size:8.8px}
+.aitrw{display:grid;grid-template-columns:16px auto;column-gap:4px;row-gap:3px;align-items:center;justify-items:start;padding:4px 6px;font-size:10px;white-space:nowrap}.aitrw .rwi{justify-self:center}
+.aitrw>span{display:flex;align-items:center;gap:3px}.aitrw .rwi{display:inline-flex;width:auto}.aitrw .coin{width:11px;height:11px;margin:0}.aitrw .xpi{font-size:.72em}
+.aitr.ok{opacity:1}.aitr.ok .aicht2{color:var(--muted);opacity:.7}.aiscroll .aisec.got{opacity:1}.aiscroll .aisec.got .rwl{color:var(--muted)}
+.aick{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:50%;border:1.2px solid currentColor;font-size:8px;font-weight:900;line-height:1;color:var(--muted)}
+.aiok{color:var(--good,#3fb950)}
+
 .aipage .aichal{margin-bottom:12px;padding-top:10px;padding-bottom:6px}.aipage .aihead{margin-bottom:10px!important}.aipage .aideckbox{margin-bottom:10px!important;padding-top:10px;padding-bottom:10px}.aipage .aideckbox .mcap{margin-bottom:0}.aipage .aichal h3,.aipage .aideckbox h3{margin-top:0}.aipage .aich{padding:5px 0}.aichal h3{margin-bottom:4px}
 .aich{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.25}
 .aich:first-of-type{border-top:0}
@@ -1063,7 +1080,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.64.1';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.65.4';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -3105,8 +3122,10 @@ function renderSetup(){
     fixPicks();
     const L=AI_LEVELS.find(x=>x.k===nav[2]),done=aiLocked(L.k),dd=aiDone(L.k),CH=AI_CHAL[L.k];
     return `<div class="page ctr aipage">${navHead('combat','Journalier')}
-      <div class="box aihead"><span class="ailv xo">${L.n}</span><div class="airew ${dd?'got':''}"><span class="airt">Récompenses${dd?' · reçues ✓':''}</span><span class="rwl"><span class="rwi">${COIN}</span><span><b>${L.coins}</b> pièce${s_(L.coins)}</span></span><span class="rwl"><span class="rwi">${XPI}</span><span><b>${L.pts}</b> points</span></span></div></div>
-      <div class="box sbox aichal"><h3 class="xo">Défis</h3>${aiChals(L.k).map((c,i)=>{const ok=chalDone(L.k,i);return `<div class="aich ${ok?'ok':''}"><span class="aichk">${ok?'✓':''}</span><span class="aicht">${esc(c.txt)}</span><span class="aichr"><span class="rwi">${COIN}</span>${CH.coins}<span class="rwi">${XPI}</span>${CH.pts}</span></div>`;}).join('')}</div>
+      <div class="box aihead"><span class="ailv xo">${L.n}</span><div class="airew aiscroll">
+        <div class="aisec ${dd?'got':''}"><span class="airt">Récompenses quotidiennes</span><span class="rwl"><span class="rwi">${COIN}</span>${dd?'<span class="aick">✓</span>':`<span><b>${L.coins}</b> pièce${s_(L.coins)}</span>`}</span><span class="rwl"><span class="rwi">${XPI}</span>${dd?'<span class="aick">✓</span>':`<span><b>${L.pts}</b> points</span>`}</span></div>
+        <div class="aisec"><span class="airt">Défis</span><div class="aitab">${aiChals(L.k).map((c,i)=>{const ok=chalDone(L.k,i);return `<div class="aitr ${ok?'ok':''}"><div class="aicht2">${esc(c.txt)}</div><div class="aitrw"><span class="rwi">${COIN}</span>${ok?'<span class="aick">✓</span>':`<b>${CH.coins}</b>`}<span class="rwi">${XPI}</span>${ok?'<span class="aick">✓</span>':`<b>${CH.pts}</b>`}</div></div>`;}).join('')}</div></div>
+      </div></div>
       <div class="box sbox aideckbox"><h3 class="xo">Ton deck</h3>${deckChoice(0)}<p class="mcap">Match rapide · 1 manche gagnante</p></div>
       ${done?`<div class="aidone">✓ Tous les défis validés · revient dans ${untilMidnight()}</div>`:`<button class="primary xo aigo" data-a="aiplay:${L.k}">Lancer le match</button>`}</div>`;
   }
