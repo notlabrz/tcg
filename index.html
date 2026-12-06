@@ -1052,6 +1052,54 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 /* Mes decks : même hauteur que « Créer un deck » */
 .dtile.mydk{min-height:70px}
 .extsw .binder{width:30px;height:22px;display:block}
+.shopsub{display:flex;gap:4px;justify-content:center;margin:-6px 0 14px}
+.shopsub button{position:relative;border:1px solid var(--line);background:none;padding:6px 14px;border-radius:999px;font-size:13px;color:var(--muted)}
+.shopsub button.on{border-color:#fff;color:#fff;background:#ffffff12}
+.evpip{position:absolute;top:3px;right:5px;width:7px;height:7px;border-radius:50%;background:#3fb4ff;box-shadow:0 0 6px #3fb4ff}
+.evban{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0 0 14px;border-radius:16px;border:1px solid #3fb4ff55;
+  background:radial-gradient(120% 140% at 0% 0%,#1f6fb8 0,#0b2f5e 55%,#061a36 100%);box-shadow:inset 0 0 0 1px #ffffff10}
+.evbw{width:44px;height:44px;flex:none;border-radius:12px;background:#ffffff1a;display:grid;place-items:center;color:#bfeaff}.evbw svg{width:28px;height:28px}
+.evt{font-size:20px;color:#fff}.evtm{font-size:12.5px;color:#bfeaff}.evtm b{color:#fff}
+.evgift{padding:14px 12px}
+.evbar{position:relative;display:flex;justify-content:space-between;margin:0 0 12px}
+.evline{position:absolute;left:18px;right:18px;top:15px;height:4px;border-radius:2px;background:var(--line)}.evline i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#3fb4ff,#7ff3ee)}
+.evst{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;min-width:0;cursor:pointer;color:var(--muted)}
+.evdot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;background:var(--panel2,#1a1f29);border:2px solid var(--line);color:var(--muted)}
+.evdot svg{width:18px;height:18px}
+.evst small{font-size:10px}
+.evst.got .evdot{background:#3fb4ff;border-color:#3fb4ff;color:#06203d}
+.evst.can .evdot{border-color:#7ff3ee;color:#fff;box-shadow:0 0 0 3px #7ff3ee33,0 0 12px #7ff3ee88;animation:evpulse 1.6s ease-in-out infinite}
+@keyframes evpulse{50%{box-shadow:0 0 0 5px #7ff3ee22,0 0 18px #7ff3eebb}}
+.evst.sel small{color:#fff;font-weight:800}.evst.sel .evdot{transform:scale(1.08)}
+.evdet{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.evdt{font-size:14px;text-align:center;margin-bottom:2px}
+.evrw{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:8px;font-size:14px}.evrw .rwi{display:flex;justify-content:center}.evrw .coin{margin:0}
+.evav .avc{width:28px;height:28px;font-size:16px}.evcos .dkslv,.evcos .dkmat{width:22px;height:32px}
+.evwarn{font-size:11.5px;color:#ffb35c;text-align:center;margin:-4px 0 8px}.evgo{align-self:center;margin-top:6px}.evok,.evlock{text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+.evrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+.evrow.off{opacity:.55}
+.evrl{display:flex;align-items:center;gap:10px;min-width:0}.evrl>div{display:flex;flex-direction:column;gap:2px;align-items:flex-start}.evrl small{color:var(--muted);font-size:12px}
+.evrl .rwi .jeton,.evrl .rwi svg{width:26px;height:26px}
+.evdk .dbox,.evdk .dbw{width:52px;height:52px}
+.evpr{color:#7ff3ee}
+.evpack{padding:12px}
+.evpg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end;margin-bottom:12px}
+.evpi{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.evpi small{font-size:9.5px;color:var(--muted);line-height:1.15}
+.evpi.own{opacity:.45}
+.evpi .avc{width:44px;height:44px;font-size:24px}.evpi .dkslv,.evpi .dkmat{width:36px;height:54px}.evpi .dkcoin{transform:scale(.8)}
+.evcard .card.art{width:40px}.evunit .evcard .card.art{width:54px}
+.evpb{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px}
+.evun{font-size:10.5px;color:var(--muted);margin:2px 0 4px;text-align:center}
+/* carte exclusive : holographisme « vague » et tampon */
+.card.art.evv{box-shadow:0 0 0 1px #7fd3ff66}
+.card.art .aevh{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--bgm) center/100% 100% no-repeat;mask:var(--bgm) center/100% 100% no-repeat;mix-blend-mode:screen;opacity:.55;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24' viewBox='0 0 60 24'%3E%3Cpath d='M0 12 Q15 2 30 12 T60 12' fill='none' stroke='%23bff4ff' stroke-opacity='.55' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/20% auto repeat,
+    linear-gradient(125deg,transparent 20%,#3fb4ff66 38%,#7ff3ee77 50%,#c6a8ff55 62%,transparent 80%) 0 0/250% 250%;
+  animation:evholo 6s linear infinite}
+@keyframes evholo{0%{background-position:0 0,0% 0%}100%{background-position:20% 100%,100% 100%}}
+.card.art .aevs{position:absolute;right:11%;bottom:50.2%;display:flex;align-items:center;gap:.8cqw;padding:.7cqw 1.8cqw;border-radius:1.4cqw;
+  background:linear-gradient(135deg,#0b3a6e,#06213f);border:.5cqw solid #9fe3ff;color:#e6f9ff;font:900 italic 4.2cqw/1 'Exo 2',sans-serif;letter-spacing:.04em;box-shadow:0 .6cqw 1.6cqw #000a}
+.card.art .aevs svg{width:4.6cqw;height:4.6cqw}
 .shoptabs{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 14px}
 .shoptabs button{flex:1;border:0;background:none;padding:10px 6px;border-radius:10px;font-size:16px;color:var(--muted)}.shoptabs button.on{background:var(--accent);color:#1a1400}
 .dkmat{position:relative;overflow:hidden;width:52px;height:80px;border-radius:7px;box-shadow:0 0 0 1px #5a6480,0 4px 10px #0007}
@@ -1089,7 +1137,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.68.3';
+const APP_VERSION = 'v1.69.1';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -1292,6 +1340,8 @@ nc('plastron','Plastron','objet',`+${CONFIG.plastron} DEF tant que le combattant
 nc('epee','Épée','objet',`+${CONFIG.epee} ATK tant que le combattant est en jeu.`);
 // liens d'évolution : chaque carte indique depuis quelle carte elle évolue (from) ; nexts = les évolutions possibles
 Object.values(CARDS).forEach(c=>{ if(c.cat==='creature') c.nexts=Object.values(CARDS).filter(x=>x.cat==='creature'&&x.from===c.id).map(x=>x.id); });
+// Cartes exclusives : même carte que l'originale, avec un holographisme et un tampon d'événement
+CARDS.leviathan_vague=Object.assign({},CARDS.leviathan,{id:'leviathan_vague',base:'leviathan',variant:'vague',ser:'p1',nexts:[]});
 
 /* =========================================================
    DECKS (livrets du 23/10/2026)
@@ -1346,17 +1396,27 @@ const COSMETICS=[
   {k:'piece_amethyste',cat:'coin',n:'Pièce améthyste',price:400,c:'#8b5cf6'},
   {k:'sleeve_argent',cat:'sleeve',n:'Sleeves argent',price:150,g1:'#e3e8ed',g2:'#6c7682',lt:'#ffffff'},
   {k:'sleeve_or',cat:'sleeve',n:'Sleeves or',price:250,g1:'#f6d77f',g2:'#7f540c',lt:'#fff3c9'},
-  {k:'sleeve_nebuleuse',cat:'sleeve',n:'Sleeves nébuleuse',price:400,g1:'#3d2b95',g2:'#0a0a22',lt:'#d4c8ff',neb:true}];
+  {k:'sleeve_nebuleuse',cat:'sleeve',n:'Sleeves nébuleuse',price:400,g1:'#3d2b95',g2:'#0a0a22',lt:'#d4c8ff',neb:true},
+  // exclusifs de l'événement « Semaine aquatique » (pas vendus dans le Shop permanent)
+  {k:'sleeve_ecume',cat:'sleeve',n:'Sleeves Écume',g1:'#6fd6ea',g2:'#0a4a6a',lt:'#eafcff',icp:'wave',ev:true},
+  {k:'tapis_lagon',cat:'mat',n:'Tapis Lagon',ev:true},
+  {k:'piece_vague',cat:'coin',n:'Pièce Vague',c:'#2a8bd6',icp:'wave',ev:true},
+  {k:'sleeve_abysses',cat:'sleeve',n:'Sleeves Abysses',g1:'#1d4f9a',g2:'#030a1c',lt:'#8fd8ff',icp:'drop',ev:true},
+  {k:'tapis_abysses',cat:'mat',n:'Tapis Abysses',ev:true}];
 const COS=(k,cat)=>COSMETICS.find(x=>x.k===k&&(!cat||x.cat===cat));
 // Tapis de jeu : le fond de l'écran de match (chacun voit le sien)
 const MATS={
   tapis_base:'var(--bg)',
+  tapis_lagon:'radial-gradient(70% 45% at 30% 30%,#7ff3ee38 0,transparent 70%),radial-gradient(60% 40% at 75% 75%,#38d6c826 0,transparent 70%),repeating-radial-gradient(circle at 50% 40%,#ffffff0a 0 2px,transparent 2px 22px),radial-gradient(120% 80% at 50% 45%,#0f6b73 0,#08393f 55%,#041c20 100%)',
+  tapis_abysses:'linear-gradient(170deg,#7fd3ff1f 0,transparent 30%),repeating-linear-gradient(100deg,#9fe3ff0b 0 10px,transparent 10px 34px),radial-gradient(120% 80% at 50% 10%,#123a74 0,#071a3c 50%,#020814 100%)',
   tapis_argent:'radial-gradient(120% 80% at 50% 45%,#3a414d 0,#1b1f26 55%,#0e1015 100%),repeating-linear-gradient(135deg,#ffffff08 0 2px,transparent 2px 14px)',
   tapis_or:'radial-gradient(110% 75% at 50% 45%,#4a3a14 0,#221a09 55%,#0f0c05 100%),repeating-linear-gradient(45deg,#f6d77f0d 0 2px,transparent 2px 16px)',
   tapis_nebuleuse:'radial-gradient(60% 40% at 25% 70%,#e0559b40 0,transparent 70%),radial-gradient(55% 40% at 78% 28%,#3fb4ff38 0,transparent 70%),radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 40%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 85% 60%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 88%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60% 80%,#fff 50%,transparent 51%),linear-gradient(160deg,#2a1d6b 0,#0d0b26 60%,#07061a 100%)'};
 // Chaque tapis a aussi ses contours d'emplacements et ses deux cercles
 const MAT_SKIN={
   tapis_base:{line:'#2a2f3b',slot:'#0f1115',ring:'#262b36',pile:'#3a4050'},
+  tapis_lagon:{line:'#3fb9b4',slot:'#04262acc',ring:'#16585d',pile:'#5fd3cc'},
+  tapis_abysses:{line:'#3b78c8',slot:'#020a1acc',ring:'#14356a',pile:'#5fa2ea'},
   tapis_argent:{line:'#5d6573',slot:'#15181dcc',ring:'#3a404b',pile:'#6d7583'},
   tapis_or:{line:'#8a6c24',slot:'#150f05cc',ring:'#4a3912',pile:'#a3802c'},
   tapis_nebuleuse:{line:'#6a58c8',slot:'#0c0a24cc',ring:'#2c2466',pile:'#7d6ae0'}};
@@ -1373,13 +1433,13 @@ const matCSS=k=>`background:${MATS[k]||MATS.tapis_base};${matVars(k)}`;
 function myMat(){if(!G)return 'tapis_base';const me=G.online?MY_SEAT:(G.hide?G.cur:0),k=G.decks[me],d=DECKS[k];if(!d)return 'tapis_base';if(!d.custom)return MATS['deck_'+k]?'deck_'+k:'tapis_base';return d.mat&&MATS[d.mat]?d.mat:'tapis_base';}
 function sleeveCSS(k){const sk=sleeveK(k);if(sk!==k)return sleeveCSS(sk);if(SLV[k])return SLV[k];
   let g1,g2,lt,ic,extra='';const cs=COS(k);
-  if(cs){g1=cs.g1;g2=cs.g2;lt=cs.lt;ic=STAR_P;
+  if(cs){g1=cs.g1;g2=cs.g2;lt=cs.lt;ic=cs.icp?COIN_IC[cs.icp]:STAR_P;
     if(cs.neb) extra='<circle cx="18" cy="70" r="26" fill="#e0559b" opacity=".22"/><circle cx="56" cy="24" r="22" fill="#3fb4ff" opacity=".18"/>'+[[9,14],[58,10],[20,33],[61,44],[12,86],[48,80],[30,92],[64,70],[40,8],[6,55]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?.6:1}" fill="#fff" opacity=".85"/>`).join('');}
   else{const c=deckColor(k);g1=hexMix(c,'#000000',.35);g2=hexMix(c,'#000000',.78);lt=hexMix(c,'#ffffff',.55);ic=COIN_IC[DECK_COIN[k]||'drop'];}
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 98" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g1}"/><stop offset="1" stop-color="${g2}"/></linearGradient><pattern id="p" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="7" fill="#fff" opacity="${cs&&!cs.neb?'.12':'.06'}"/></pattern></defs><rect width="70" height="98" fill="url(#g)"/>${extra}<rect width="70" height="98" fill="url(#p)"/><rect x="4.5" y="4.5" width="61" height="89" rx="5" fill="none" stroke="${lt}" stroke-opacity=".6" stroke-width="1.2"/><circle cx="35" cy="49" r="15.5" fill="#00000055" stroke="${lt}" stroke-opacity=".85" stroke-width="1.4"/><g transform="translate(25 39) scale(.8333)" fill="${lt}" color="${lt}">${ic}</g></svg>`;
   return SLV[k]=`background:url("data:image/svg+xml,${encodeURIComponent(svg)}") center/cover no-repeat`;}
 function backHTML(p,cls,attrs){return `<div class="${cls} back slv" style='${sleeveCSS(G.decks[p])}' ${attrs||''}></div>`;}
-function coinFaces(k){k=coinK(k);const ic=COS(k)?'<text x="12" y="16.3" text-anchor="middle" font-family="\'Exo 2\',sans-serif" font-weight="900" font-style="italic" font-size="10.5">DC</text>':COIN_IC[DECK_COIN[k]||'drop'];
+function coinFaces(k){k=coinK(k);const ic=COS(k)&&COS(k).icp?COIN_IC[COS(k).icp]:COS(k)?'<text x="12" y="16.3" text-anchor="middle" font-family="\'Exo 2\',sans-serif" font-weight="900" font-style="italic" font-size="10.5">DC</text>':COIN_IC[DECK_COIN[k]||'drop'];
   return `<div class="cface front"><svg viewBox="0 0 24 24" fill="currentColor">${ic}</svg></div><div class="cface back"><span>✯</span></div>`;}
 function coinColor(k){k=coinK(k);const cs=COS(k);return cs?cs.c:deckColor(k);}
 function coinStill(k,cls){k=coinK(k);return `<div class="dkcoin ${cls||''}"><div class="coin3d still ${COS(k)?(COS(k).base?'flat':'metal'):''}" style="--cc:${coinColor(k)}">${coinFaces(k)}</div></div>`;}
@@ -1617,8 +1677,9 @@ function cardArt(id,o={}){
   } else {
     h+=`<div class="atx" data-fit="31" data-max="3.7">${esc(c.text)}</div><div class="awk">${c.cat==='sort'?'Atout':'Objet'}</div>`;
   }
-  h+=`<div class="aser">Série 1</div>`;
-  return `<div class="card art ${o.cls||''}" style="background-image:url(${bgi});--bgm:url(${bgi})" data-card="${id}">${h}</div>`;
+  h+=`<div class="aser">${c.ser==='p1'?'Promo Série 1':'Série 1'}</div>`;
+  if(c.variant) h+=`<div class="aevh"></div><div class="aevs"><svg viewBox="0 0 24 24" fill="currentColor">${COIN_IC[DECK_COIN[c.variant]||'wave']}</svg>${esc(c.variant.toUpperCase())}</div>`;
+  return `<div class="card art ${c.variant?'evv ':''}${o.cls||''}" style="background-image:url(${bgi});--bgm:url(${bgi})" data-card="${id}">${h}</div>`;
 }
 function cardHTML(id,o={}){
   const c=C(id); let top,body='';
@@ -2386,6 +2447,8 @@ const listOk=list=>list.reduce((t,[,n])=>t+n,0)===CUSTOM_SIZE&&hasStarter(list);
 const deckPlayable=k=>!!DECKS[k]&&(!DECKS[k].custom||listOk(DECKS[k].list));
 function playDecks(){return ownedDecks().concat(ACC.p?myCustomKeys().filter(deckPlayable):[]);}
 // Exemplaires possédés d'une carte (decks préconstruits possédés + cartes des boosters)
+// copies max d'une carte dans un deck perso (l'originale et sa version exclusive comptent ensemble)
+function capOf(id){const D=UI.ded,b=C(id).base||id;let other=0;if(D)Object.entries(D.cards).forEach(([k,n])=>{if(k!==id&&CARDS[k]&&(CARDS[k].base||k)===b)other+=n;});return Math.max(0,Math.min(CUSTOM_COPIES-other,ownedQty(id)));}
 function ownedQty(id){if(!ACC.p)return CUSTOM_COPIES;let n=+((ACC.p.cards||{})[id])||0;ownedDecks().forEach(k=>DECKS[k].list.forEach(([c,q])=>{if(c===id)n+=q;}));return n;}
 // Pièce / sleeves d'un deck perso (rien de choisi = modèle de base)
 const coinK=k=>{const r=DECKS[k]&&DECKS[k].custom?(DECKS[k].coin||'piece_base'):k;return /^deck_/.test(r)?r.slice(5):r;};
@@ -2444,7 +2507,7 @@ function renderDeckEditor(id){
 // Cartes de la collection qu'on peut ajouter au deck
 function dkCollHTML(){const D=UI.ded,full=dedTotal()>=CUSTOM_SIZE,pool=Object.keys(CARDS).filter(id=>ownedQty(id)>0);
   return DK_GROUPS.map(([title,f])=>{const it=pool.filter(f).sort((a,b)=>C(a).name.localeCompare(C(b).name));if(!it.length)return'';
-    return `<h3>${title}</h3><div class="grid compact c4">${it.map(id=>{const n=D.cards[id]||0,mx=Math.min(CUSTOM_COPIES,ownedQty(id)),can=n<mx&&!full;
+    return `<h3>${title}</h3><div class="grid compact c4">${it.map(id=>{const n=D.cards[id]||0,mx=capOf(id),can=n<mx&&!full;
       return `<div class="dkadd ${can?'':'max'}" data-id="${id}">${cardHTML(id,{cls:'click',attrs:can?`data-a="dkadd:${id}" title="Ajouter un exemplaire"`:''})}<span class="dkn">${n}/${mx}</span></div>`;}).join('')}</div>`;}).join('');}
 // Aperçu du deck : 30 emplacements (cartes triées, puis emplacements vides avec un +)
 function slotCards(){const o=[];DK_GROUPS.forEach(([,f])=>dedList().filter(([id])=>f(id)).sort((a,b)=>C(a[0]).name.localeCompare(C(b[0]).name)).forEach(([id,n])=>{for(let i=0;i<n;i++)o.push(id);}));return o;}
@@ -2554,7 +2617,7 @@ function cardGotAt(id){const p=ACC.p;if(!p)return 0;let t=Infinity;const ca=p.ca
 function colGridHTML(){
   const n=UI.colcols||3,st=`style="grid-template-columns:repeat(${n},minmax(0,1fr))"`,cls=`grid compact dbgrid c${n}`;
   // vue extension : toutes les cartes, rangées par extension, celles qu'on n'a pas en grisé
-  if(UI.colext){const cs=colCards();const h=SERIES.map(se=>{const l=cs.filter(c=>(c.ser||'s1')===se.k);if(!l.length)return'';
+  if(UI.colext){const cs=colCards();const h=COL_SERIES.map(se=>{const l=cs.filter(c=>(c.ser||'s1')===se.k);if(!l.length)return'';
       return `<h3 class="xo grp colser">${esc(se.name)}</h3><div class="${cls}" ${st}>${l.map(c=>cardHTML(c.id,{cls:'click'+(ownsCard(c.id)?'':' nown'),attrs:`data-a="detail:${c.id}"`})).join('')}</div>`;}).join('');
     return h||'<p class="muted">Aucune carte ne correspond.</p>';}
   // vue normale : uniquement les cartes possédées (par ordre d'obtention par défaut)
@@ -2889,7 +2952,8 @@ function renderEndFx(){
   return `<div class="efx st-${F.stage}${F.stage==='res'?' first':''}" data-a="endfx">${h}${showTap?tap:''}</div>`;
 }
 // Photos de profil : base (invité = avec cercle, connecté = sans) + photos achetables au Shop
-const AVATARS=[{k:'flamme',n:'Flamme',e:'🔥',bg:'#5a2418'},{k:'goutte',n:'Goutte',e:'💧',bg:'#173a5c'},{k:'feuille',n:'Feuille',e:'🍃',bg:'#1e4a26'},{k:'eclair',n:'Éclair',e:'⚡',bg:'#4a4214'},{k:'roc',n:'Roc',e:'🪨',bg:'#3a3631'},{k:'lune',n:'Lune',e:'🌙',bg:'#1f2547'}];
+const AVATARS=[{k:'flamme',n:'Flamme',e:'🔥',bg:'#5a2418'},{k:'goutte',n:'Goutte',e:'💧',bg:'#173a5c'},{k:'feuille',n:'Feuille',e:'🍃',bg:'#1e4a26'},{k:'eclair',n:'Éclair',e:'⚡',bg:'#4a4214'},{k:'roc',n:'Roc',e:'🪨',bg:'#3a3631'},{k:'lune',n:'Lune',e:'🌙',bg:'#1f2547'},
+  {k:'ev_plongeur',n:'Plongeur',e:'🤿',bg:'#0f4c5c',ex:true},{k:'ev_vague',n:'Vague',e:'🌊',bg:'#0b2f5e',ex:true}];
 const AVATAR_PRICE=100;
 function avatarHTML(k){const a=AVATARS.find(x=>x.k===k);if(a)return `<i class="avc" style="background:${a.bg}">${a.e}</i>`;return `<i class="avimg ${ACC.p?'nr':''}"></i>`;}
 const AVATAR_SVG='<i class="avimg"></i>';
@@ -2985,6 +3049,60 @@ function giftHTML(){const nx=giftNext();
 // minuteur des niveaux validés : à minuit (heure de Paris) ils se débloquent
 setInterval(()=>{const a=document.querySelectorAll('.aitm');if(!a.length)return;if([...a].some(x=>!aiLocked(x.dataset.k)))return render();a.forEach(x=>x.textContent=fmtLeft(msToMidnight()));},1000);
 setInterval(()=>{const t=$('#gifttimer');if(!t)return;const nx=giftNext();if(!nx)render();else t.textContent=fmtLeft(nx-Date.now());},1000);
+/* ---- Événements du Shop ---- */
+const EV_AQUA={k:'aqua',name:'Semaine aquatique',start:Date.UTC(2026,11,5,23,0,0),days:7, // 6 déc. 2026 00:00 (Paris) → 13 déc.
+  gifts:[{c:2,p:5},{c:5,p:10},{t:10,p:15},{c:10,p:20},{av:'ev_plongeur',p:30},{t:20,p:40},{cos:['sleeve_ecume','tapis_lagon'],p:50}],
+  tokLots:10,tokPrice:20,tokQty:5,deck:'vague',deckPrice:200,packPrice:300,unitPrice:100,
+  pack:[{k:'av_vague',av:'ev_vague'},{k:'tapis_abysses',cos:'mat'},{k:'piece_vague',cos:'coin'},{k:'sleeve_abysses',cos:'sleeve'},{k:'carte_vague',card:'leviathan_vague'}]};
+function evDay(){const t=Date.now()-EV_AQUA.start;return t<0||t>=EV_AQUA.days*864e5?0:Math.floor(t/864e5)+1;}
+function evEnd(){return EV_AQUA.start+EV_AQUA.days*864e5;}
+function evSt(){return (ACC.p&&ACC.p.ev&&ACC.p.ev.aqua)||{};}
+function fmtDays(ms){ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d} j ${h} h`:h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`;}
+function evOwns(it){const p=ACC.p;if(!p)return false;if(it.av)return (p.avatars||[]).includes(it.av);if(it.card)return ownsCard(it.card);return (p.cosmetics||[]).includes(it.k);}
+function evItemVis(it){return it.av?`<span class="shopav">${avatarHTML(it.av)}</span>`:it.card?`<div class="evcard">${cardArt(it.card,{})}</div>`:`<div class="cosv">${cosVis(it.cos,it.k)}</div>`;}
+function evItemName(it){return it.av?'Photo de profil':it.card?'Carte exclusive':(COS(it.k)||{}).n||'';}
+function evGiftRows(g){const r=[];if(g.c)r.push([COIN,`<b>${g.c}</b> pièce${s_(g.c)}`]);if(g.t)r.push([JETON,`<b>${g.t}</b> jetons booster`]);
+  if(g.av)r.push([`<span class="evav">${avatarHTML(g.av)}</span>`,'Photo de profil exclusive']);
+  if(g.cos)g.cos.forEach(k=>{const x=COS(k);r.push([`<span class="evcos">${cosVis(x.cat,k)}</span>`,`${x.n} (exclusif)`]);});
+  if(g.p)r.push([XPI,`<b>${g.p}</b> points d'expérience`]);return r;}
+function evBanner(){return `<div class="evban"><div class="evbw"><svg viewBox="0 0 24 24" fill="currentColor">${COIN_IC.wave}</svg></div><div><div class="evt xo">${EV_AQUA.name}</div><div class="evtm">Se termine dans <b id="evtimer">${fmtDays(evEnd()-Date.now())}</b></div></div></div>`;}
+function evGenHTML(){
+  if(!evDay()) return '<div class="box sbox"><p class="muted cap">Aucun événement en cours. Reviens bientôt !</p></div>';
+  const S=evSt(),got=S.d||[],today=evDay(),c=ACC.p.coins;
+  // une étape par jour de connexion, dans l'ordre : un jour manqué n'est pas rattrapable
+  const doneToday=S.l===parisDay(),next=got.length+1,can=d=>d===next&&!doneToday&&d<=7;
+  let sel=+UI.evSel||0;if(!sel||sel>7){sel=Math.min(next,7);}
+  const last=Math.max(0,...got.filter(d=>got.includes(d)));
+  const steps=[1,2,3,4,5,6,7].map(d=>{const st=got.includes(d)?'got':can(d)?'can':'lock';
+    return `<button class="evst ${st} ${d===sel?'sel':''}" data-a="evsel:${d}" aria-label="Jour ${d}"><span class="evdot">${st==='got'?'<svg viewBox="0 0 16 16"><path d="M4.4 8.4 7 10.9 11.6 5.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':d}</span><small>J${d}</small></button>`;}).join('');
+  const nGot=got.length,g=EV_AQUA.gifts[sel-1],left=7-nGot,daysLeft=Math.ceil((evEnd()-Date.now())/864e5);
+  const btn=got.includes(sel)?'<div class="evok">Récupéré ✓</div>':can(sel)?`<button class="primary xo evgo" data-a="evclaim:${sel}">Récupérer</button>`
+    :sel===next?`<div class="evlock">Prochaine étape demain · ${fmtLeft(msToMidnight())}</div>`:`<div class="evlock">Récupère d'abord le jour ${next}</div>`;
+  const gifts=`<div class="dgroup"><h3 class="xo grp">Cadeaux quotidiens</h3><div class="box sbox evgift">
+    <div class="evbar"><div class="evline"><i style="width:${Math.min(100,(nGot/7)*100)}%"></i></div>${steps}</div>
+    ${left>daysLeft?`<p class="evwarn">Il reste ${daysLeft} jour${s_(daysLeft)} : tu ne pourras pas récupérer les ${left} étapes restantes.</p>`:''}
+    <div class="evdet"><div class="evdt xo">Jour ${sel}</div>${evGiftRows(g).map(([ic,t])=>`<div class="evrw"><span class="rwi">${ic}</span><span>${t}</span></div>`).join('')}${btn}</div></div></div>`;
+  const tn=S.t||0,tleft=EV_AQUA.tokLots-tn,tok=UI.buyAsk==='evtok',tok_ok=c>=EV_AQUA.tokPrice;
+  const toks=`<div class="dgroup"><h3 class="xo grp">Jetons booster en promo</h3><div class="box sbox evrow ${tleft?'':'off'}">
+    <div class="evrl"><span class="rwi">${JETON}</span><div><b>${EV_AQUA.tokQty} jetons booster</b><small>${tleft?`Encore ${tleft} / ${EV_AQUA.tokLots} lots`:'Offre épuisée'}</small></div></div>
+    ${tleft?`<button class="${tok?'primary':tok_ok?'buy':'off'} xo" data-a="evbuy:tok" data-buy="evtok" ${tok_ok?'':'disabled'}>${tok?'Confirmer':`${EV_AQUA.tokPrice} ${COIN}`}</button>`:'<button class="off xo" disabled>Épuisé</button>'}</div></div>`;
+  const dk=EV_AQUA.deck,own=ownsDeck(dk),dask=UI.buyAsk==='evdeck',dok=c>=EV_AQUA.deckPrice;
+  const deck=`<div class="dgroup"><h3 class="xo grp">Deck en promo</h3><div class="box sbox evrow ${own?'off':''}">
+    <div class="evrl"><span class="evdk">${deckIcon(dk)}</span><div><b>${DECKS[dk].name}</b><small><s>${ECO.deckPrice}</s> → <b class="evpr">${EV_AQUA.deckPrice}</b> pièces</small><button class="ghost sbtn" data-a="go:params:shop:${dk}">Voir les cartes</button></div></div>
+    ${own?'<button class="off xo" disabled>Possédé</button>':`<button class="${dask?'primary':dok?'buy':'off'} xo" data-a="evbuy:deck_vague" data-buy="evdeck" ${dok?'':'disabled'}>${dask?'Confirmer':`${EV_AQUA.deckPrice} ${COIN}`}</button>`}</div></div>`;
+  return evBanner()+gifts+toks+deck;
+}
+function evAccHTML(){
+  if(!evDay()) return '<div class="box sbox"><p class="muted cap">Aucun événement en cours. Reviens bientôt !</p></div>';
+  const c=ACC.p.coins,P=EV_AQUA.pack,all=P.every(evOwns),pask=UI.buyAsk==='evpack',pok=c>=EV_AQUA.packPrice;
+  const pack=`<div class="dgroup"><h3 class="xo grp">Super pack</h3><div class="box sbox evpack">
+    <div class="evpg">${P.map(it=>`<div class="evpi ${evOwns(it)?'own':''}">${evItemVis(it)}<small>${evItemName(it)}</small></div>`).join('')}</div>
+    <div class="evpb"><span class="muted">${all?'Tu as déjà tout le pack !':'5 objets exclusifs à l\'événement'}</span>${all?'<button class="off xo" disabled>Possédé</button>':`<button class="${pask?'primary':pok?'buy':'off'} xo" data-a="evbuy:superpack" data-buy="evpack" ${pok?'':'disabled'}>${pask?'Confirmer':`${EV_AQUA.packPrice} ${COIN}`}</button>`}</div></div></div>`;
+  const unit=`<div class="dgroup"><h3 class="xo grp">À l'unité</h3><div class="avgrid cosgrid evunit">${P.map(it=>{const o=evOwns(it),ask=UI.buyAsk==='ev'+it.k,ok=c>=EV_AQUA.unitPrice;
+    return `<div class="avit cosit">${evItemVis(it)}<small class="evun">${evItemName(it)}</small>${o?'<button class="off xo" disabled>Possédé</button>':`<button class="${ask?'primary':ok?'buy':'off'} xo" data-a="evbuy:${it.k}" data-buy="ev${it.k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${EV_AQUA.unitPrice} ${COIN}`}</button>`}</div>`;}).join('')}</div></div>`;
+  return evBanner()+pack+unit;
+}
+setInterval(()=>{const t=$('#evtimer');if(!t)return;if(!evDay())return render();t.textContent=fmtDays(evEnd()-Date.now());},20000);
 function renderShop(){
   const head=navHead('params','Shop');
   const vk=UI.nav.params[1];
@@ -3004,22 +3122,25 @@ function renderShop(){
     <div class="tokstep"><button class="tsb" data-a="tokq:-1" aria-label="Moins">−</button><div class="tokq">${JETON}<b>${tq}</b></div><button class="tsb" data-a="tokq:1" aria-label="Plus">+</button></div>
     <button class="${tok?'primary':tq?'buy':'off'} xo tokgo" data-a="buytok" data-buy="tok" ${tq?'':'disabled'}>${tok?'Confirmer':`${tq*PACK.tokenPrice} ${COIN}`}</button></div></div>`;
   const own=ACC.p.avatars||[], cur=ACC.p.avatar||'';
-  const sale=AVATARS.filter(a=>!own.includes(a.k));
+  const sale=AVATARS.filter(a=>!a.ex&&!own.includes(a.k));
   const avs=`<div class="dgroup"><h3 class="xo grp">Photos de profil</h3>${sale.length?`<div class="avgrid">
     ${sale.map(a=>{const ask=UI.buyAsk==='av'+a.k,ok=c>=AVATAR_PRICE;
       return `<div class="avit"><span class="shopav">${avatarHTML(a.k)}</span><button class="${ask?'primary':ok?'buy':'off'} xo" data-a="buyav:${a.k}" data-buy="av${a.k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${AVATAR_PRICE} ${COIN}`}</button></div>`;}).join('')}</div>`:'<p class="muted cap" style="margin:0 0 6px">Tu as toutes les photos !</p>'}</div>`;
   const owned=ACC.p.cosmetics||[];
-  const cosSec=(cat,title,none)=>{const l=COSMETICS.filter(x=>x.cat===cat&&!x.base&&!x.deck&&!owned.includes(x.k));
+  const cosSec=(cat,title,none)=>{const l=COSMETICS.filter(x=>x.cat===cat&&!x.base&&!x.deck&&!x.ev&&!owned.includes(x.k));
     return `<div class="dgroup"><h3 class="xo grp">${title}</h3>${l.length?`<div class="avgrid cosgrid">${l.map(x=>{const ask=UI.buyAsk==='cos'+x.k,ok=c>=x.price;
       return `<div class="avit cosit"><div class="cosv" title="${x.n}">${cosVis(cat,x.k)}</div><button class="${ask?'primary':ok?'buy':'off'} xo" data-a="buycos:${x.k}" data-buy="cos${x.k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${x.price} ${COIN}`}</button></div>`;}).join('')}</div>`:`<p class="muted cap" style="margin:0 0 6px">${none}</p>`}</div>`;};
   return `<div class="page ctr"><div class="ptop"><h2>Shop</h2><div class="right wallet">${COIN} <b>${c}</b></div></div><button class="backbtn" data-a="back:params"><span class="bchev">‹</span> Retour</button>
     <div class="shoptabs" role="tablist">${[['gen','Général'],['acc','Accessoires']].map(([k,n])=>`<button role="tab" class="xo ${(UI.shopTab||'gen')===k?'on':''}" data-a="shoptab:${k}">${n}</button>`).join('')}</div>
-    ${(UI.shopTab||'gen')==='acc'?`${cosSec('coin','Pièces','Tu as toutes les pièces !')}${cosSec('sleeve','Sleeves','Tu as toutes les sleeves !')}${cosSec('mat','Tapis de jeu','Tu as tous les tapis de jeu !')}${avs}`:`${giftHTML()}${tokens}${left.length?`<div class="dgroup" id="shopdecks"><h3 class="xo grp">Decks</h3>${left.map(item).join('')}</div>`:'<div class="box sbox"><p class="muted cap">Tu as déjà tous les decks !</p></div>'}`}${accMsg()}</div>`;
+    <div class="shopsub" role="tablist">${[['perm','Permanent'],['ev','Événement']].map(([k,n])=>`<button role="tab" class="xo ${(UI.shopSub||'perm')===k?'on':''}" data-a="shopsub:${k}">${n}${k==='ev'&&evDay()?'<i class="evpip"></i>':''}</button>`).join('')}</div>
+    ${(UI.shopSub||'perm')==='ev'?((UI.shopTab||'gen')==='acc'?evAccHTML():evGenHTML()):(UI.shopTab||'gen')==='acc'?`${cosSec('coin','Pièces','Tu as toutes les pièces !')}${cosSec('sleeve','Sleeves','Tu as toutes les sleeves !')}${cosSec('mat','Tapis de jeu','Tu as tous les tapis de jeu !')}${avs}`:`${giftHTML()}${tokens}${left.length?`<div class="dgroup" id="shopdecks"><h3 class="xo grp">Decks</h3>${left.map(item).join('')}</div>`:'<div class="box sbox"><p class="muted cap">Tu as déjà tous les decks !</p></div>'}`}${accMsg()}</div>`;
 }
 /* =========================================================
    HOME · packs (série 1)
    ========================================================= */
 const SERIES=[{k:'s1',name:'Série 1'}];
+// extensions de la collection (les promos ne s'achètent pas en booster)
+const COL_SERIES=[...SERIES,{k:'p1',name:'Promo Série 1'}];
 const JETON='<i class="jeton" aria-hidden="true"></i>';
 const PACK={max:5,every:3600e3,tokens:20,tokenPrice:5};
 const canOpen=()=>{const st=packState();return !!st&&(st.avail>0||(ACC.p.tokens||0)>=PACK.tokens);};
@@ -3636,7 +3757,7 @@ function act(fn){UNDO.push(JSON.stringify(G));if(UNDO.length>300)UNDO.shift();fn
 function saveNames(){[0,1].forEach(i=>{const el=$('#nm'+i);if(el)UI.names[i]=cleanName(el.value)||(i?'JOUEUR2':'JOUEUR1');});}
 const H = {
   tab(t){if(UI.ded&&UI.tab==='cartes'){if(dedDirty()){UI.dkquit=true;UI.dkquitTo=['tab',t];return render();}UI.ded=null;}UI.ret=null;UI.colf=false;UI.sortOpen=false;if(UI.tab!==t)UI.nav[UI.tab]=[];else if(!(t==='combat'&&G))UI.nav[t]=[];UI.tab=t;window.scrollTo(0,0);render();},
-  go(tab,...path){path=path.filter(x=>x&&typeof x==='string');if(UI.ded&&UI.tab==='cartes'&&tab!=='cartes'){if(dedDirty()){UI.dkquit=true;UI.dkquitTo=['go',tab,...path];return render();}UI.ded=null;}saveNames();if(UI.nav[tab]&&UI.tab!==tab){UI.ret={from:UI.tab,nav:UI.nav[UI.tab].slice(),tab,len:path.length};UI.nav[UI.tab]=[];UI.tab=tab;UI.colf=false;UI.sortOpen=false;} /* comme avec les onglets : la page quittée revient à son début */NET.err='';ACC.err='';UI.buyAsk=null;UI.nav[tab]=path;window.scrollTo(0,0);render();},
+  go(tab,...path){path=path.filter(x=>x&&typeof x==='string');if(tab==='params'&&path[0]==='shop'&&path.length===1&&!(UI.tab==='params'&&UI.nav.params[0]==='shop')){UI.shopTab='gen';UI.shopSub='perm';UI.buyAsk=null;}if(UI.ded&&UI.tab==='cartes'&&tab!=='cartes'){if(dedDirty()){UI.dkquit=true;UI.dkquitTo=['go',tab,...path];return render();}UI.ded=null;}saveNames();if(UI.nav[tab]&&UI.tab!==tab){UI.ret={from:UI.tab,nav:UI.nav[UI.tab].slice(),tab,len:path.length};UI.nav[UI.tab]=[];UI.tab=tab;UI.colf=false;UI.sortOpen=false;} /* comme avec les onglets : la page quittée revient à son début */NET.err='';ACC.err='';UI.buyAsk=null;UI.nav[tab]=path;window.scrollTo(0,0);render();},
   back(tab){if(tab==='params'&&UI.nav.params[0]==='compte'&&UI.nav.params.length>1){UI.af={deck:'vague',step:1};ACC.err='';UI.nav.params=['compte'];window.scrollTo(0,0);return render();}
     saveNames();NET.err='';
     // page ouverte depuis un autre onglet (ex. Shop depuis l'accueil) : Retour ramène à cette page
@@ -3771,10 +3892,15 @@ const H = {
   shopdecks(){UI.shopTab='gen';H.go('params','shop');requestAnimationFrame(()=>{const e=document.getElementById('shopdecks'),hd=document.querySelector('header');if(e)window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-12);});},
   newdeck(){if(!ACC.p||(ACC.p.custom_decks||[]).length>=CUSTOM_MAX)return;const n=(ACC.p.custom_decks||[]).length;
     UI.ded={id:rid(),name:'MON DECK '+(n+1),cards:{},coin:null,sleeve:null,fresh:true};UI.ded.name0=UI.ded.name;UI.nav.cartes=['decks','mes',UI.ded.id];window.scrollTo(0,0);render();},
-  dkadd(id){const D=UI.ded;if(!D||!CARDS[id])return;const n=D.cards[id]||0;if(n>=Math.min(CUSTOM_COPIES,ownedQty(id))||dedTotal()>=CUSTOM_SIZE)return;D.cards[id]=n+1;render();},
+  dkadd(id){const D=UI.ded;if(!D||!CARDS[id])return;const n=D.cards[id]||0;if(n>=capOf(id)||dedTotal()>=CUSTOM_SIZE)return;D.cards[id]=n+1;render();},
   dkrem(id){const D=UI.ded;if(!D||!D.cards[id])return;D.cards[id]--;if(!D.cards[id])delete D.cards[id];render();},
   dbopen(){if(!UI.ded)return;UI.sortOpen=false;UI.nav.cartes=['decks','mes',UI.ded.id,'cartes'];window.scrollTo(0,0);render();},
   shoptab(k){UI.shopTab=k==='acc'?'acc':'gen';UI.buyAsk=null;render();},
+  shopsub(k){UI.shopSub=k==='ev'?'ev':'perm';UI.buyAsk=null;render();},
+  evsel(d){UI.evSel=+d;render();},
+  evclaim(d){d=+d;if(!ACC.p||!evDay())return;accRun(async()=>{const r=await SB.rpc('ev_claim',{p_day:d});if(r.error)throw r.error;setProfile(r.data);UI.evSel=0;toast(`Cadeau du jour ${d} récupéré !`);});},
+  evbuy(k){if(!ACC.p||!evDay())return;const ask={tok:'evtok',deck_vague:'evdeck',superpack:'evpack'}[k]||('ev'+k);if(UI.buyAsk!==ask){UI.buyAsk=ask;return render();}UI.buyAsk=null;
+    accRun(async()=>{const r=await SB.rpc('ev_buy',{p_item:k});if(r.error)throw r.error;setProfile(r.data);toast(k==='tok'?`+${EV_AQUA.tokQty} jetons booster`:k==='deck_vague'?'Deck Vague débloqué !':k==='superpack'?'Super pack débloqué !':'Objet exclusif débloqué !');});},
   colcols(n){n=+n;if([3,4,5].includes(n)){UI.colcols=n;try{localStorage.setItem('colcols',n);}catch(_){}render();}},
   colext(){UI.colext=!UI.colext;render();},
   dbcols(n){n=+n;if([3,4,5].includes(n)){UI.dbcols=n;render();}},
