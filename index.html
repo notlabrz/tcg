@@ -1080,7 +1080,22 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.65.4';   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
+const APP_VERSION = 'v1.66.0';
+// Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
+// Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
+let VER_OK=false;
+(function verCheck(){
+  const done=()=>{if(VER_OK)return;VER_OK=true;if(typeof render==='function')try{render();}catch(_){}};
+  if(!/^https?:/.test(location.protocol)) return setTimeout(done,0);
+  const t=setTimeout(done,4000); // pas de réseau : on n'attend pas plus de 4 s
+  fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(txt=>{
+    const m=/const APP_VERSION = '([^']+)'/.exec(txt||''),v=m&&m[1];
+    let tried='';try{tried=sessionStorage.getItem('verTry')||'';}catch(_){}
+    if(v&&v!==APP_VERSION&&tried!==v){try{sessionStorage.setItem('verTry',v);}catch(_){}
+      clearTimeout(t);location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash);return;}
+    clearTimeout(t);done();
+  }).catch(()=>{clearTimeout(t);done();});
+})();   // numéro de version : à augmenter à chaque mise en ligne (affiché en haut de l'écran de chargement)
 {const v=document.getElementById('bootver');if(v)v.textContent='Version '+APP_VERSION;}
 const CONFIG = {
   actionsPerTurn: 3,
@@ -2248,7 +2263,7 @@ function renderMain(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===UI.tab));
   const mh=$('.mhand'), hk=UI.tab==='combat'&&G&&typeof handOwner==='function'?handOwner()+':'+G.turn:null, hsl=mh&&hk===render.hk?mh.scrollLeft:0;
   // ouverture : chargement, puis « Cliquez pour jouer » si un compte est trouvé ; sinon écran de connexion
-  let gate=!ACC.ready?'boot':(ACC.off||!ACC.user||!ACC.p)?'gate':UI.booted?'':'tap';
+  let gate=!ACC.ready||!VER_OK?'boot':(ACC.off||!ACC.user||!ACC.p)?'gate':UI.booted?'':'tap';
   if(gate==='gate') UI.booted=true;
   document.body.classList.toggle('booting',gate==='boot'||gate==='tap');document.body.classList.toggle('gated',gate==='gate');
   $('#boot').classList.toggle('ready',gate==='tap');
