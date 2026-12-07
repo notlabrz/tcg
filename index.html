@@ -653,6 +653,24 @@ body.dragmode{user-select:none;-webkit-user-select:none}
 /* l'image d'une carte a une petite marge transparente : les cartes de dos prennent la taille de la carte visible */
 .pkback{opacity:1!important;position:absolute;width:calc(var(--pkw,290px) * .959);height:calc(var(--pkw,290px) * 1072 / 777 * .971);box-sizing:border-box;border-radius:14px;background:linear-gradient(160deg,#5c616c,#2c2f36);border:3px solid #c9ced8;transform:translateX(calc(var(--o)*12px));opacity:.9}
 .pkcur{position:relative;animation:pkin .25s ease-out}
+/* ouverture : dernière carte ✯✯✯ = effet wow */
+.pkbg.pkwow{overflow:hidden}
+.wowbg{position:absolute;inset:-20%;background:radial-gradient(circle at 50% 45%,#ffd45c 0,#ff5ab4 22%,#5a3cff 45%,#0d0f13 72%);animation:wowhue 3s linear infinite,wowin .6s ease-out;opacity:.85;pointer-events:none}
+@keyframes wowhue{to{filter:hue-rotate(360deg)}}
+@keyframes wowin{from{opacity:0;transform:scale(.6)}to{opacity:.85;transform:none}}
+.wowrays{position:absolute;left:50%;top:46%;width:240vmax;height:240vmax;transform:translate(-50%,-50%);pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,#ffffff2e 0deg 5deg,transparent 5deg 18deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 48%);mask:radial-gradient(circle,#000 8%,transparent 48%);animation:wowspin 14s linear infinite}
+@keyframes wowspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.wowsp{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(circle at 18% 24%,#fff 0 2px,transparent 3px),radial-gradient(circle at 82% 30%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 26% 78%,#fff 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 74% 72%,#fff 0 2px,transparent 3px),radial-gradient(circle at 50% 12%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 88% 58%,#fff 0 1.5px,transparent 2.5px);animation:wowtw 1.2s ease-in-out infinite alternate}
+@keyframes wowtw{from{opacity:.25}to{opacity:1}}
+.pkwow .pkstack{position:relative;z-index:1}
+.pkwow .pkcur .card{animation:wowglow 1.6s ease-in-out infinite;filter:drop-shadow(0 0 18px #fff8)}
+@keyframes wowglow{50%{filter:drop-shadow(0 0 34px #ffd45c) drop-shadow(0 0 60px #ff5ab4aa)}}
+.pkwow .pkcur{animation:wowpop .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes wowpop{0%{transform:scale(.5) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+
 @keyframes pkin{from{transform:scale(.9) translateY(10px);opacity:.3}to{transform:none;opacity:1}}
 .pkcur .card.art{width:var(--pkw,min(290px,66vw));height:calc(var(--pkw,290px) * 1072 / 777);aspect-ratio:auto;flex:none;max-width:none;max-height:none}
 .pkcur .pnewtag{position:absolute;left:0;bottom:calc(100% + 8px)}
@@ -1130,7 +1148,10 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .mist{display:flex;flex-direction:column;font-size:13.5px;min-width:0}.mist small{font-size:11px;color:var(--muted)}
 .mispt{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .misit.np .evcr .jeton{width:13px;height:13px}
-.shopsub2{margin-top:-6px}
+.shopnav{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 14px;display:flex;flex-direction:column;gap:4px}
+.shopnav .shoptabs{background:none;border:0;padding:0;margin:0}
+.shopnav .shopsub2{margin:0;padding-top:4px;border-top:1px solid var(--line)}
+.shopnav .shopsub2 button{padding:5px 6px;font-size:13px;border-radius:8px}
 .shopdk{display:flex;align-items:center;gap:10px}
 .evstrike{display:inline-flex;align-items:center;gap:3px}.evstrike .coin{width:11px;height:11px;margin:0}
 .evcardrow .evcv{height:auto;width:auto}.evcardrow .evcard .card.art{width:62px}
@@ -1212,7 +1233,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.72.0';
+const APP_VERSION = 'v1.73.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -3252,8 +3273,8 @@ function renderShop(){
     return `<div class="dgroup"><h3 class="xo grp">${title}</h3>${l.length?`<div class="avgrid cosgrid">${l.map(x=>{const ask=UI.buyAsk==='cos'+x.k,ok=c>=x.price;
       return `<div class="avit cosit"><div class="cosv" title="${x.n}">${cosVis(cat,x.k)}</div><button class="${ask?'primary':ok?'buy':'off'} xo" data-a="buycos:${x.k}" data-buy="cos${x.k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${x.price} ${COIN}`}</button></div>`;}).join('')}</div>`:`<p class="muted cap" style="margin:0 0 6px">${none}</p>`}</div>`;};
   return `<div class="page ctr"><div class="ptop"><h2>Shop</h2><div class="right wallet">${COIN} <b>${c}</b></div></div><button class="backbtn" data-a="back:params"><span class="bchev">‹</span> Retour</button>
-    <div class="shoptabs" role="tablist">${[['perm','Permanent'],['ev','Événement']].map(([k,n])=>`<button role="tab" class="xo ${shopTab()===k?'on':''}" data-a="shoptab:${k}">${n}${k==='ev'&&evDay()?'<i class="evpip"></i>':''}</button>`).join('')}</div>
-    <div class="shoptabs shopsub2" role="tablist">${(shopTab()==='ev'?[['promo','Promotion'],['acc','Accessoires']]:[['gen','Général'],['acc','Accessoires']]).map(([k,n])=>`<button role="tab" class="xo ${shopSub()===k?'on':''}" data-a="shopsub:${k}">${n}</button>`).join('')}</div>
+    <div class="shopnav"><div class="shoptabs" role="tablist">${[['perm','Permanent'],['ev','Événement']].map(([k,n])=>`<button role="tab" class="xo ${shopTab()===k?'on':''}" data-a="shoptab:${k}">${n}${k==='ev'&&evDay()?'<i class="evpip"></i>':''}</button>`).join('')}</div>
+    <div class="shoptabs shopsub2" role="tablist">${(shopTab()==='ev'?[['promo','Promotion'],['acc','Accessoires']]:[['gen','Général'],['acc','Accessoires']]).map(([k,n])=>`<button role="tab" class="xo ${shopSub()===k?'on':''}" data-a="shopsub:${k}">${n}</button>`).join('')}</div></div>
     ${shopTab()==='ev'?(shopSub()==='acc'?evAccHTML():evPromoHTML()):shopSub()==='acc'?`${cosSec('coin','Pièces','Tu as toutes les pièces !')}${cosSec('sleeve','Sleeves','Tu as toutes les sleeves !')}${cosSec('mat','Tapis de jeu','Tu as tous les tapis de jeu !')}${avs}`:`${giftHTML()}${tokens}${left.length?`<div class="dgroup" id="shopdecks"><h3 class="xo grp">Decks préconstruits</h3>${left.map(item).join('')}</div>`:'<div class="box sbox"><p class="muted cap">Tu as déjà tous les decks !</p></div>'}`}${accMsg()}</div>`;
 }
 /* =========================================================
@@ -3351,8 +3372,8 @@ function renderPackOpen(){
   if(P.i>=P.cards.length) return `<div class="modal-bg pkbg"><div class="pkend"><h3 class="xo">Résumé d'ouverture</h3>
     <div class="pkgrid">${P.cards.map((id,j)=>`<div class="pkmini">${cardHTML(id,{cls:'mini'})}${P.isNew[j]?'<span class="pnew">Nouveau</span>':''}</div>`).join('')}</div>
     <button class="primary xo" data-a="packdone">Terminer</button></div></div>`;
-  const left=P.cards.length-P.i, id=P.cards[P.i];
-  return `<div class="modal-bg pkbg" data-a="packnext"><div class="pkstack">
+  const left=P.cards.length-P.i, id=P.cards[P.i], wow=left===1&&C(id).cat==='creature'&&C(id).size==='G';
+  return `<div class="modal-bg pkbg ${wow?'pkwow':''}" data-a="packnext">${wow?'<div class="wowbg"></div><div class="wowrays"></div><div class="wowsp"></div>':''}<div class="pkstack">
     ${Array.from({length:Math.min(left-1,4)},(_,j)=>`<div class="pkback" style="--o:${j+1}"></div>`).reverse().join('')}
     <div class="pkcur" data-a="packnext"><span class="pnewtag ${P.isNew[P.i]?'':'off'}">Nouveau</span>${cardArt(id,{})}</div></div></div>`;
 }
