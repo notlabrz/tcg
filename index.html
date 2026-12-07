@@ -613,8 +613,8 @@ body.dragmode{user-select:none;-webkit-user-select:none}
 @keyframes pbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .pdots{display:flex;gap:7px}.pdots i{width:12px;height:12px;border-radius:50%;background:var(--panel2);border:1px solid var(--line)}.pdots i.on{background:var(--accent);border-color:var(--accent)}
 .ptime{margin:0;font-size:14px;text-align:center}.ptime b{color:var(--accent)}.mono{font-variant-numeric:tabular-nums;font-weight:700}
-.serbtn{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));padding:8px 14px;border-radius:20px;font-size:14px;z-index:20}
-.sermenu{position:fixed;right:16px;bottom:calc(116px + env(safe-area-inset-bottom));z-index:35;background:var(--panel);border:1px solid #5a6480;border-radius:12px;padding:6px;display:flex;flex-direction:column;min-width:130px}
+.serbtn{position:fixed;top:calc(64px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));padding:7px 14px;border-radius:20px;font-size:14px;z-index:20;background:var(--panel);border:1px solid var(--line)}
+.sermenu{position:fixed;right:16px;top:calc(104px + env(safe-area-inset-top));z-index:35;background:var(--panel);border:1px solid #5a6480;border-radius:12px;padding:6px;display:flex;flex-direction:column;min-width:130px}
 .sermenu button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px}.sermenu button.on{background:var(--panel2);color:var(--accent);font-weight:700}
 .pkbg{flex-direction:column;gap:16px;cursor:pointer;background:#0d0f13;touch-action:none;z-index:70}
 .pkcur{display:flex;flex-direction:column;align-items:flex-start;gap:8px;touch-action:none;user-select:none}
@@ -1104,6 +1104,37 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .evzin small{color:var(--muted)}.evzn{font-size:20px}
 .evzav .avc{width:160px;height:160px;font-size:90px}
 .evzc{transform:scale(3);transform-origin:center;margin:90px 0}
+.tzsel{width:100%;background:transparent;border:0;color:inherit;font:inherit;padding:10px 0;appearance:none;-webkit-appearance:none}
+.tzsel option{background:#151922;color:#fff}
+.tzcap{font-size:11.5px;color:var(--muted);margin:-2px 0 4px;text-align:left}
+.hbtns{display:flex;gap:10px;justify-content:center;margin-top:2px}
+.hbtns button{position:relative;padding:9px 22px;border-radius:20px;background:var(--panel);border:1px solid var(--line);font-size:15px;min-width:118px}
+.mistabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px;scroll-snap-type:x proximity}
+.mistabs::-webkit-scrollbar{display:none}
+.mistabs button{position:relative;flex:none;white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;color:var(--muted);scroll-snap-align:start}
+.mistabs button.on{background:var(--accent);border-color:var(--accent);color:#111}
+.misq{padding:14px 14px 10px}
+.misbar{position:relative;display:flex;justify-content:space-between;margin:2px 8px 14px}
+.misline{position:absolute;left:16px;right:16px;top:15px;height:4px;border-radius:2px;background:var(--line)}.misline i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),#ffd45c)}
+.mst{position:relative;z-index:1}.mst span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--panel2,#1a1f29);border:2px solid var(--line);color:var(--muted)}
+.mst.on span{background:var(--accent);border-color:var(--accent);color:#111}
+.misrew{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.mistm{font-size:12px;color:var(--muted);margin:10px 0 0;text-align:center}.mistm b{color:#fff}
+.mislist{padding:6px 14px}
+.misit{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);text-align:left}
+.misit:first-child,.mislist .evcap+.misit{border-top:0}
+.misit.np{grid-template-columns:1fr auto 38px}
+.misck{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:900;color:#111}
+.misit.ok .misck{background:#8b93a3;border-color:#8b93a3}
+.misit.ok .mist span,.misit.got .mist span{color:var(--muted)}
+.mist{display:flex;flex-direction:column;font-size:13.5px;min-width:0}.mist small{font-size:11px;color:var(--muted)}
+.mispt{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.misit.np .evcr .jeton{width:13px;height:13px}
+.shopsub2{margin-top:-6px}
+.shopdk{display:flex;align-items:center;gap:10px}
+.evstrike{display:inline-flex;align-items:center;gap:3px}.evstrike .coin{width:11px;height:11px;margin:0}
+.evcardrow .evcv{height:auto;width:auto}.evcardrow .evcard .card.art{width:62px}
+.evcardrow .evrl small{display:block}
 .evchal{padding:10px 12px}
 .evcap{font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 6px}
 .evch{display:grid;grid-template-columns:1fr auto 42px;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
@@ -1135,12 +1166,12 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .evpb{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px}
 .evun{font-size:10.5px;color:var(--muted);margin:2px 0 4px;text-align:center}
 /* carte exclusive : holographisme « vague » et tampon */
-.card.art.evv{box-shadow:0 0 0 1px #7fd3ff66}
-.card.art .aevh{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--bgm) center/100% 100% no-repeat;mask:var(--bgm) center/100% 100% no-repeat;mix-blend-mode:screen;opacity:.55;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24' viewBox='0 0 60 24'%3E%3Cpath d='M0 12 Q15 2 30 12 T60 12' fill='none' stroke='%23bff4ff' stroke-opacity='.55' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/20% auto repeat,
-    linear-gradient(125deg,transparent 20%,#3fb4ff66 38%,#7ff3ee77 50%,#c6a8ff55 62%,transparent 80%) 0 0/250% 250%;
-  animation:evholo 6s linear infinite}
-@keyframes evholo{0%{background-position:0 0,0% 0%}100%{background-position:20% 100%,100% 100%}}
+
+.card.art .aevh{position:absolute;inset:0;pointer-events:none;border-radius:inherit;-webkit-mask:var(--bgm) center/100% 100% no-repeat;mask:var(--bgm) center/100% 100% no-repeat;mix-blend-mode:screen;opacity:.75;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14' viewBox='0 0 40 14'%3E%3Cpath d='M0 7 Q10 1 20 7 T40 7' fill='none' stroke='%23d6f7ff' stroke-opacity='.45' stroke-width='1.2'/%3E%3C/svg%3E") 0 0/9% auto repeat,
+    radial-gradient(circle at 22% 18%,#ffffff55 0 1.2%,transparent 1.6%),radial-gradient(circle at 78% 34%,#ffffff44 0 1%,transparent 1.4%),radial-gradient(circle at 36% 72%,#ffffff40 0 1%,transparent 1.4%),radial-gradient(circle at 84% 82%,#ffffff4d 0 1.1%,transparent 1.5%),
+    linear-gradient(125deg,#3fb4ff22 0%,#7ff3ee66 30%,#ffffff55 45%,#c6a8ff55 60%,#3fb4ff33 80%,#7ff3ee44 100%)}
+.card.art.evv{filter:saturate(1.15) brightness(1.06)}
 .card.art .aevs{position:absolute;right:11%;bottom:50.2%;display:flex;align-items:center;gap:.8cqw;padding:.7cqw 1.8cqw;border-radius:1.4cqw;
   background:linear-gradient(135deg,#0b3a6e,#06213f);border:.5cqw solid #9fe3ff;color:#e6f9ff;font:900 italic 4.2cqw/1 'Exo 2',sans-serif;letter-spacing:.04em;box-shadow:0 .6cqw 1.6cqw #000a}
 .card.art .aevs svg{width:4.6cqw;height:4.6cqw}
@@ -1181,7 +1212,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.71.0';
+const APP_VERSION = 'v1.72.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -2899,6 +2930,9 @@ async function accRun(fn){if(ACC.busy)return;ACC.busy=true;ACC.err='';render();t
 function checkReward(){
   if(!SB||!ACC.p||!G||!G.online||G.phase!=='matchover') return;
   const key=matchKey(); if(ACC.rewarded.has(key)) return; ACC.rewarded.add(key);
+  // missions : victoires du jour, nouveau joueur
+  if(G.lastWinner===MY_SEAT){setTimeout(()=>{misBump('win');npMark('win');},1500);}
+  if(G.ai&&!G.ai.ev&&G.forfeit!==MY_SEAT) setTimeout(()=>npMark('quotidien'),1600);
   const hit=(G.maxHit&&G.maxHit[MY_SEAT])||0; if(hit>(ACC.p.best_hit||0)) SB.rpc('record_hit',{p_n:hit}).then(({data,error})=>{if(!error&&data){setProfile(data);render();}});
   const from=levelOf(ACC.p.points).lv, got=(data,coins,pts)=>{setProfile(data);ENDREW[key]={match:{coins,pts},chal:[],from,to:levelOf(data.points).lv};render();};
   // Match journalier contre l'IA : récompense du niveau (1 fois par jour), ne compte pas dans les victoires
@@ -3056,7 +3090,7 @@ function renderGate(){
     <div class="setact"><button class="primary xo" data-a="accfinish" ${ACC.busy?'disabled':''}>Terminer</button></div><p class="cap"><button class="ghost sbtn" data-a="logoutask">Se déconnecter</button></p></div>`;
   if(g==='connexion') return `<div class="gatepg">${logo}<div class="box sbox"><h3 class="xo">Connexion</h3>${accField('name','Nom')}${accField('pass','Mot de passe','password')}</div>${accMsg()}
     <div class="setact"><button class="primary xo" data-a="acclogin" ${ACC.busy?'disabled':''}>Se connecter</button></div>${back}</div>`;
-  if(g==='creer') return `<div class="gatepg">${logo}<div class="box sbox"><h3 class="xo">Créer un compte</h3>${accField('name','Nom')}${accField('pass','Mot de passe','password')}${accField('pass2','Confirmer','password')}</div>${accMsg()}
+  if(g==='creer') return `<div class="gatepg">${logo}<div class="box sbox"><h3 class="xo">Créer un compte</h3>${accField('name','Nom')}${accField('pass','Mot de passe','password')}${accField('pass2','Confirmer','password')}${tzField()}</div>${accMsg()}
     <div class="setact"><button class="primary xo" data-a="accnext" ${ACC.busy?'disabled':''}>Créer le compte</button></div>${back}</div>`;
   return `<div class="gatepg">${logo} <div class="gatebtns"><button class="primary xo" data-a="gate:connexion">Se connecter</button><button class="xo" data-a="gate:creer">Créer un compte</button></div></div>`;
 }
@@ -3064,7 +3098,7 @@ function renderCompte(sub){
   const head=navHead('params',sub==='creer'?'Créer un compte':sub==='connexion'?'Connexion':'Compte');
   if(ACC.off) return `<div class="page ctr">${head}<div class="box sbox"><h3 class="xo">Bientôt disponible</h3><p class="muted cap">Le serveur des comptes n'est pas encore configuré. Tu joues en invité : toutes les cartes et tous les decks sont disponibles.</p></div></div>`;
   if(!ACC.ready) return `<div class="page ctr">${head}<p class="muted cap">Chargement…</p></div>`;
-  if(sub==='creer'&&!ACC.user&&UI.af.step!==2) return `<div class="page ctr">${head}<div class="box sbox">${accField('name','Nom')}${accField('pass','Mot de passe','password')}${accField('pass2','Confirmer','password')}</div>${accMsg()}
+  if(sub==='creer'&&!ACC.user&&UI.af.step!==2) return `<div class="page ctr">${head}<div class="box sbox">${accField('name','Nom')}${accField('pass','Mot de passe','password')}${accField('pass2','Confirmer','password')}${tzField()}</div>${accMsg()}
     <div class="setact"><button class="primary xo" data-a="accnext" ${ACC.busy?'disabled':''}>Créer le compte</button></div></div>`;
   if(sub==='creer'&&!ACC.user) return `<div class="page ctr">${head}<div class="box sbox"><h3 class="xo">Deck de départ</h3><p class="muted cap" style="margin:0 0 12px">${esc(cleanName(UI.af.name))}, choisis ton premier deck.</p>${startDeckPick(true)}</div></div>`;
   if(sub==='connexion'&&!ACC.user) return `<div class="page ctr">${head}<div class="box sbox">${accField('name','Nom')}${accField('pass','Mot de passe','password')}</div>${accMsg()}
@@ -3090,7 +3124,18 @@ function renderCompte(sub){
 // Cadeau quotidien : 1 pièce + 1 jeton par jour, remis à zéro à minuit (ne se cumule pas)
 const GIFT={every:864e5,coins:1,tokens:1};
 // remise à zéro à minuit (heure de Paris), comme le serveur
-function parisParts(d){const o={};new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(x=>o[x.type]=x.value);return o;}
+// Fuseau horaire du joueur (choisi à la création du compte) : les jours et les minuits du jeu le suivent
+function userTz(){const t=ACC&&ACC.p&&ACC.p.tz;try{if(t){new Intl.DateTimeFormat('fr-FR',{timeZone:t});return t;}}catch(_){}return 'Europe/Paris';}
+function detectTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Paris';}catch(_){return 'Europe/Paris';}}
+const TZ_LIST=['Europe/Paris','Europe/London','Europe/Lisbon','Europe/Madrid','Europe/Brussels','Europe/Zurich','Europe/Berlin','Europe/Rome','Europe/Athens','Europe/Moscow',
+  'Africa/Casablanca','Africa/Algiers','Africa/Tunis','Africa/Dakar','Africa/Abidjan','Africa/Kinshasa','Indian/Reunion','Indian/Mayotte','Indian/Mauritius',
+  'America/Guadeloupe','America/Martinique','America/Cayenne','America/Montreal','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','America/Sao_Paulo','America/Mexico_City',
+  'Asia/Dubai','Asia/Kolkata','Asia/Bangkok','Asia/Shanghai','Asia/Tokyo','Australia/Sydney','Pacific/Noumea','Pacific/Tahiti','UTC'];
+function tzLabel(z){let off='';try{off=new Intl.DateTimeFormat('fr-FR',{timeZone:z,timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName').value.replace('GMT','UTC');}catch(_){}
+  return `${(z.split('/').pop()||z).replace(/_/g,' ')} (${off||z})`;}
+function tzField(){const cur=UI.af.tz||detectTz(),l=TZ_LIST.includes(cur)?TZ_LIST:[cur,...TZ_LIST];UI.af.tz=cur;
+  return `<label class="nfield accf"><span class="xo">Fuseau horaire</span><span class="accin"><select data-af="tz" class="tzsel">${l.map(z=>`<option value="${z}" ${z===cur?'selected':''}>${esc(tzLabel(z))}</option>`).join('')}</select></span></label><p class="tzcap">Sert à régler les minuits du jeu (quotidien, cadeaux, missions).</p>`;}
+function parisParts(d){const o={};new Intl.DateTimeFormat('fr-FR',{timeZone:userTz(),year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(x=>o[x.type]=x.value);return o;}
 function giftNext(){if(!ACC.p||!ACC.p.gift_at)return 0;const n=parisParts(new Date()),g=parisParts(new Date(ACC.p.gift_at));
   if(n.year+n.month+n.day!==g.year+g.month+g.day)return 0;
   return Date.now()+(86400-(+n.hour*3600+ +n.minute*60+ +n.second))*1000;}
@@ -3148,25 +3193,29 @@ function evGenHTML(){
 function evPromoHTML(){
   if(!evDay()) return '<div class="box sbox"><p class="muted cap">Aucun événement en cours. Reviens bientôt !</p></div>';
   const S=evSt(),c=ACC.p.coins;
-  const tn=S.t||0,tleft=EV_AQUA.tokLots-tn,tok=UI.buyAsk==='evtok',tok_ok=c>=EV_AQUA.tokPrice;
-  const toks=`<div class="dgroup"><h3 class="xo grp">Pack jetons booster</h3><div class="box sbox evrow ${tleft?'':'off'}">
-    <div class="evrl"><span class="rwi">${JETON}</span><div><b>${EV_AQUA.tokQty} jetons booster</b></div></div>
-    <div class="evbtc">${tleft?`<button class="${tok?'primary':tok_ok?'buy':'off'} xo" data-a="evbuy:tok" data-buy="evtok" ${tok_ok?'':'disabled'}>${tok?'Confirmer':`${EV_AQUA.tokPrice} ${COIN}`}</button>`:'<button class="off xo" disabled>Épuisé</button>'}<small>${tleft} / ${EV_AQUA.tokLots}</small></div></div></div>`;
+  const tokRow=(k,qty,price,lots,usedN)=>{const left=lots-usedN,ask=UI.buyAsk==='ev'+k,ok=c>=price;return `<div class="box sbox evrow ${left?'':'off'}">
+    <div class="evrl"><span class="rwi">${JETON}</span><div><b>${qty} jetons booster</b></div></div>
+    <div class="evbtc">${left?`<button class="${ask?'primary':ok?'buy':'off'} xo" data-a="evbuy:${k}" data-buy="ev${k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${price} ${COIN}`}</button>`:'<button class="off xo" disabled>Épuisé</button>'}<small>${left} / ${lots}</small></div></div>`;};
+  const toks=`<div class="dgroup"><h3 class="xo grp">Pack jetons booster</h3>${tokRow('tok',EV_AQUA.tokQty,EV_AQUA.tokPrice,EV_AQUA.tokLots,S.t||0)}${tokRow('tok20',20,50,5,S.t2||0)}</div>`;
   const dk=EV_AQUA.deck,own=ownsDeck(dk),dask=UI.buyAsk==='evdeck',dok=c>=EV_AQUA.deckPrice;
   const deck=`<div class="dgroup"><h3 class="xo grp">Deck en promo</h3><div class="box sbox evrow ${own?'off':''}">
     <div class="evrl"><span class="evdk">${deckIcon(dk)}</span><div><b>${DECKS[dk].name}</b><button class="ghost sbtn" data-a="go:params:shop:${dk}">Voir les cartes</button></div></div>
-    <div class="evbtc">${own?'<button class="off xo" disabled>Possédé</button>':`<button class="${dask?'primary':dok?'buy':'off'} xo" data-a="evbuy:deck_vague" data-buy="evdeck" ${dok?'':'disabled'}>${dask?'Confirmer':`${EV_AQUA.deckPrice} ${COIN}`}</button>`}<small><s>${ECO.deckPrice} pièces</s></small></div></div></div>`;
+    <div class="evbtc">${own?'<button class="off xo" disabled>Possédé</button>':`<button class="${dask?'primary':dok?'buy':'off'} xo" data-a="evbuy:deck_vague" data-buy="evdeck" ${dok?'':'disabled'}>${dask?'Confirmer':`${EV_AQUA.deckPrice} ${COIN}`}</button>`}<small class="evstrike"><s>${ECO.deckPrice} ${COIN}</s></small></div></div></div>`;
   return evBanner()+toks+deck;
 }
 function evAccHTML(){
   if(!evDay()) return '<div class="box sbox"><p class="muted cap">Aucun événement en cours. Reviens bientôt !</p></div>';
-  const c=ACC.p.coins,P=EV_AQUA.pack,all=P.every(evOwns),pask=UI.buyAsk==='evpack',pok=c>=EV_AQUA.packPrice;
-  const pack=`<div class="dgroup"><h3 class="xo grp">Super pack</h3><div class="box sbox evpack">
-    <div class="evpk"><div class="evpkl"><svg class="evbox" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="evbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fe0"/><stop offset="1" stop-color="#0b2f5e"/></linearGradient><linearGradient id="evbl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb8ff"/><stop offset="1" stop-color="#1f6fb8"/></linearGradient></defs><path d="M18 50h84v52a8 8 0 0 1-8 8H26a8 8 0 0 1-8-8z" fill="url(#evbg)" stroke="#9fe3ff" stroke-width="2"/><path d="M12 36a6 6 0 0 1 6-6h84a6 6 0 0 1 6 6v14H12z" fill="url(#evbl)" stroke="#9fe3ff" stroke-width="2"/><rect x="52" y="30" width="16" height="80" fill="#ffd45c"/><path d="M60 30c-6-14-26-18-26-6 0 8 14 8 26 6zM60 30c6-14 26-18 26-6 0 8-14 8-26 6z" fill="#ffd45c" stroke="#b07a08" stroke-width="2"/><g transform="translate(24 66) scale(1.3)" fill="#bfeaff" opacity=".85">${COIN_IC.wave}</g></svg></div><div class="evpg">${P.map(it=>`<button class="evpi ${evOwns(it)?'own':''}" data-a="evzoom:${it.k}">${evItemVis(it)}<small>${evItemName(it)}</small></button>`).join('')}</div></div>
-    <div class="evpb"><span class="muted">${all?'Tu as déjà tout le pack !':''}</span>${all?'<button class="off xo" disabled>Possédé</button>':`<button class="${pask?'primary':pok?'buy':'off'} xo" data-a="evbuy:superpack" data-buy="evpack" ${pok?'':'disabled'}>${pask?'Confirmer':`${EV_AQUA.packPrice} ${COIN}`}</button>`}</div></div></div>`;
-  const unit=`<div class="dgroup"><h3 class="xo grp">À l'unité</h3><div class="avgrid cosgrid evunit">${P.map(it=>{const o=evOwns(it),ask=UI.buyAsk==='ev'+it.k,ok=c>=EV_AQUA.unitPrice;
+  const c=ACC.p.coins,P=EV_AQUA.pack,ACCS=P.filter(x=>!x.card),all=ACCS.every(evOwns),pask=UI.buyAsk==='evpack',pok=c>=EV_AQUA.packPrice;
+  const pack=`<div class="dgroup"><h3 class="xo grp">Pack ${EV_AQUA.name}</h3><div class="box sbox evpack">
+    <div class="evpk"><div class="evpkl"><svg class="evbox" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="evbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fe0"/><stop offset="1" stop-color="#0b2f5e"/></linearGradient><linearGradient id="evbl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb8ff"/><stop offset="1" stop-color="#1f6fb8"/></linearGradient></defs><path d="M18 50h84v52a8 8 0 0 1-8 8H26a8 8 0 0 1-8-8z" fill="url(#evbg)" stroke="#9fe3ff" stroke-width="2"/><path d="M12 36a6 6 0 0 1 6-6h84a6 6 0 0 1 6 6v14H12z" fill="url(#evbl)" stroke="#9fe3ff" stroke-width="2"/><rect x="52" y="30" width="16" height="80" fill="#ffd45c"/><path d="M60 30c-6-14-26-18-26-6 0 8 14 8 26 6zM60 30c6-14 26-18 26-6 0 8-14 8-26 6z" fill="#ffd45c" stroke="#b07a08" stroke-width="2"/><g transform="translate(24 66) scale(1.3)" fill="#bfeaff" opacity=".85">${COIN_IC.wave}</g></svg></div><div class="evpg">${P.map(it=>`<button class="evpi ${!it.card&&evOwns(it)?'own':''}" data-a="evzoom:${it.k}">${evItemVis(it)}<small>${evItemName(it)}</small></button>`).join('')}</div></div>
+    <div class="evpb"><span></span>${all?'<button class="off xo" disabled>Possédé</button>':`<button class="${pask?'primary':pok?'buy':'off'} xo" data-a="evbuy:superpack" data-buy="evpack" ${pok?'':'disabled'}>${pask?'Confirmer':`${EV_AQUA.packPrice} ${COIN}`}</button>`}</div></div></div>`;
+  const cd=P.find(x=>x.card),nC=(ACC.p.cards||{})[cd.card]||0,cask=UI.buyAsk==='ev'+cd.k,cok=c>=EV_AQUA.unitPrice;
+  const card=`<div class="dgroup"><h3 class="xo grp">Carte événement</h3><div class="box sbox evrow evcardrow">
+    <div class="evrl"><button class="evuv evcv" data-a="evzoom:${cd.k}" aria-label="Voir en grand">${evItemVis(cd)}</button><div><b>${esc(C(cd.card).name)}</b><small>Version exclusive · Promo Série 1</small><small>${nC?`${nC} exemplaire${s_(nC)} possédé${s_(nC)}`:'Pas encore possédée'}</small></div></div>
+    <div class="evbtc"><button class="${cask?'primary':cok?'buy':'off'} xo" data-a="evbuy:${cd.k}" data-buy="ev${cd.k}" ${cok?'':'disabled'}>${cask?'Confirmer':`${EV_AQUA.unitPrice} ${COIN}`}</button></div></div></div>`;
+  const unit=`<div class="dgroup"><h3 class="xo grp">Accessoires événement</h3><div class="avgrid cosgrid evunit">${ACCS.map(it=>{const o=evOwns(it),ask=UI.buyAsk==='ev'+it.k,ok=c>=EV_AQUA.unitPrice;
     return `<div class="avit cosit evut"><button class="evuv" data-a="evzoom:${it.k}" aria-label="Voir en grand">${evItemVis(it)}</button><small class="evun">${evItemName(it)}</small>${o?'<button class="off xo" disabled>Possédé</button>':`<button class="${ask?'primary':ok?'buy':'off'} xo" data-a="evbuy:${it.k}" data-buy="ev${it.k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${EV_AQUA.unitPrice} ${COIN}`}</button>`}</div>`;}).join('')}</div></div>`;
-  return evBanner()+pack+unit;
+  return evBanner()+pack+card+unit;
 }
 function evZoomHTML(){const it=EV_AQUA.pack.find(x=>x.k===UI.evZoom);if(!it)return '';
   if(it.card) return cardView(it.card,'','evzoom');
@@ -3174,7 +3223,7 @@ function evZoomHTML(){const it=EV_AQUA.pack.find(x=>x.k===UI.evZoom);if(!it)retu
   return `<div class="modal-bg evz" data-a="evzoom"><div class="evzin">${big}<div class="evzn xo">${esc(it.av?((AVATARS.find(a=>a.k===it.av)||{}).n||'Photo de profil'):(COS(it.k)||{}).n||'')}</div><small>${evItemName(it)} · exclusif Semaine aquatique</small></div></div>`;}
 setInterval(()=>{const t=document.querySelectorAll('#evtimer,.evtmr');if(!t.length)return;if(!evDay())return render();t.forEach(x=>x.textContent=fmtDays(evEnd()-Date.now()));},20000);
 function shopTab(){return UI.shopTab==='ev'?'ev':'perm';}
-function shopSub(){const l=shopTab()==='ev'?['ev','promo','acc']:['gen','acc'];return l.includes(UI.shopSub)?UI.shopSub:l[0];}
+function shopSub(){const l=shopTab()==='ev'?['promo','acc']:['gen','acc'];return l.includes(UI.shopSub)?UI.shopSub:l[0];}
 function renderShop(){
   const head=navHead('params','Shop');
   const vk=UI.nav.params[1];
@@ -3185,8 +3234,8 @@ function renderShop(){
   if(!ACC.p) return `<div class="page ctr">${head}<div class="box sbox"><h3 class="xo">Réservé aux comptes</h3><p class="muted cap">En invité, tout est déjà disponible. Crée un compte pour gagner des pièces et acheter des decks.</p></div>
     <div class="accbtns"><button class="primary xo" data-a="go:params:compte">${ACC.off?'Voir le compte':'Créer un compte'}</button></div></div>`;
   const left=DECK_ORDER.filter(k=>!ownsDeck(k)), c=ACC.p.coins;
-  const item=k=>{const ok=c>=ECO.deckPrice, ask=UI.buyAsk===k;return `<div class="shopit" style="--tc:${deckColor(k)}"><div><div class="dt-name xo">${DECKS[k].name}</div>
-      <div><button class="ghost sbtn" data-a="go:params:shop:${k}">Voir les cartes</button></div></div>
+  const item=k=>{const ok=c>=ECO.deckPrice, ask=UI.buyAsk===k;return `<div class="shopit" style="--tc:${deckColor(k)}"><div class="shopdk"><span class="evdk">${deckIcon(k)}</span><div><div class="dt-name xo">${DECKS[k].name}</div>
+      <div><button class="ghost sbtn" data-a="go:params:shop:${k}">Voir les cartes</button></div></div></div>
       <button class="${ask?'primary':ok?'buy':'off'} xo" data-a="buydeck:${k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${ECO.deckPrice} ${COIN}`}</button></div>`;};
   const tmax=Math.floor(c/PACK.tokenPrice); UI.tokQ=Math.max(tmax?1:0,Math.min(UI.tokQ??Math.min(20,tmax),tmax));
   const tq=UI.tokQ, tok=UI.buyAsk==='tok';
@@ -3204,8 +3253,8 @@ function renderShop(){
       return `<div class="avit cosit"><div class="cosv" title="${x.n}">${cosVis(cat,x.k)}</div><button class="${ask?'primary':ok?'buy':'off'} xo" data-a="buycos:${x.k}" data-buy="cos${x.k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${x.price} ${COIN}`}</button></div>`;}).join('')}</div>`:`<p class="muted cap" style="margin:0 0 6px">${none}</p>`}</div>`;};
   return `<div class="page ctr"><div class="ptop"><h2>Shop</h2><div class="right wallet">${COIN} <b>${c}</b></div></div><button class="backbtn" data-a="back:params"><span class="bchev">‹</span> Retour</button>
     <div class="shoptabs" role="tablist">${[['perm','Permanent'],['ev','Événement']].map(([k,n])=>`<button role="tab" class="xo ${shopTab()===k?'on':''}" data-a="shoptab:${k}">${n}${k==='ev'&&evDay()?'<i class="evpip"></i>':''}</button>`).join('')}</div>
-    <div class="shopsub" role="tablist">${(shopTab()==='ev'?[['ev','Événement'],['promo','Promotion'],['acc','Accessoires']]:[['gen','Général'],['acc','Accessoires']]).map(([k,n])=>`<button role="tab" class="xo ${shopSub()===k?'on':''}" data-a="shopsub:${k}">${n}</button>`).join('')}</div>
-    ${shopTab()==='ev'?(shopSub()==='acc'?evAccHTML():shopSub()==='promo'?evPromoHTML():evGenHTML()):shopSub()==='acc'?`${cosSec('coin','Pièces','Tu as toutes les pièces !')}${cosSec('sleeve','Sleeves','Tu as toutes les sleeves !')}${cosSec('mat','Tapis de jeu','Tu as tous les tapis de jeu !')}${avs}`:`${giftHTML()}${tokens}${left.length?`<div class="dgroup" id="shopdecks"><h3 class="xo grp">Decks</h3>${left.map(item).join('')}</div>`:'<div class="box sbox"><p class="muted cap">Tu as déjà tous les decks !</p></div>'}`}${accMsg()}</div>`;
+    <div class="shoptabs shopsub2" role="tablist">${(shopTab()==='ev'?[['promo','Promotion'],['acc','Accessoires']]:[['gen','Général'],['acc','Accessoires']]).map(([k,n])=>`<button role="tab" class="xo ${shopSub()===k?'on':''}" data-a="shopsub:${k}">${n}</button>`).join('')}</div>
+    ${shopTab()==='ev'?(shopSub()==='acc'?evAccHTML():evPromoHTML()):shopSub()==='acc'?`${cosSec('coin','Pièces','Tu as toutes les pièces !')}${cosSec('sleeve','Sleeves','Tu as toutes les sleeves !')}${cosSec('mat','Tapis de jeu','Tu as tous les tapis de jeu !')}${avs}`:`${giftHTML()}${tokens}${left.length?`<div class="dgroup" id="shopdecks"><h3 class="xo grp">Decks préconstruits</h3>${left.map(item).join('')}</div>`:'<div class="box sbox"><p class="muted cap">Tu as déjà tous les decks !</p></div>'}`}${accMsg()}</div>`;
 }
 /* =========================================================
    HOME · packs (série 1)
@@ -3232,14 +3281,63 @@ function packTimerHTML(){
     ${t?`<div class="ptok" aria-label="${t} jeton${s_(t)} booster">${JETON}<b>${t}</b></div>`:''}</div>`;
 }
 function packVisual(ser,cls){return `<div class="pack ${cls||''}" ${cls?'':`style="animation-delay:-${(Date.now()%2400)/1000}s"`} role="img" aria-label="Booster ${esc(ser.name)}"><i class="pimg"></i><i class="pshine" ${cls?'':`style="animation-delay:-${(Date.now()%3500)/1000}s"`}></i></div>`;}
+/* ---- Missions ---- */
+const DM_LIST=[{t:'Se connecter au jeu',k:'login'},{t:'Ouvrir un booster',k:'p',n:1},{t:'Ouvrir 2 boosters',k:'p',n:2},{t:'Ouvrir 3 boosters',k:'p',n:3},
+  {t:'Gagner un combat',k:'w',n:1},{t:'Gagner 2 combats',k:'w',n:2},{t:'Gagner 3 combats',k:'w',n:3}];
+const DM_REW={coins:5,pts:20,need:4};
+// Mission « Nouveau joueur » (identique au serveur : np_claim) — 100 pièces + 100 jetons au total
+const NP_LIST=[{k:'booster',t:'Ouvrir ton premier booster',c:10,j:10},{k:'collection',t:'Regarder ta collection',c:10,j:10},{k:'shop',t:'Visiter le Shop',c:10,j:10},
+  {k:'avatar',t:'Changer ta photo de profil',c:10,j:10},{k:'deck',t:'Créer ton premier deck personnalisé',c:15,j:15},{k:'quotidien',t:'Jouer un match Solo › Quotidien',c:15,j:15},
+  {k:'win',t:'Gagner un match',c:15,j:15},{k:'daily',t:'Terminer les missions quotidiennes',c:15,j:15}];
+function dmSt(){const m=(ACC.p&&ACC.p.dm)||{};return m.d===parisDay()?m:{p:0,w:0,c:false};}
+function dmPoints(){const m=dmSt();return 1+Math.min(m.p||0,3)+Math.min(m.w||0,3);}
+function dmCan(){return !!ACC.p&&!dmSt().c&&dmPoints()>=DM_REW.need;}
+function npSt(){return ACC.p&&ACC.p.np;}
+function npShow(){const n=npSt();return !!n&&NP_LIST.some(x=>!(n.got||[]).includes(x.k));}
+function npCan(){const n=npSt();return !!n&&NP_LIST.some(x=>(n.done||[]).includes(x.k)&&!(n.got||[]).includes(x.k));}
+function evCan(){if(!ACC.p||!evDay())return false;const S=evSt(),got=S.d||[];if(S.l!==parisDay()&&got.length<7)return true;
+  const cg=S.c||[];return EV_AQUA.chal.some((x,i)=>!cg.includes(i)&&(x.m?(S.m||0)>=x.m:(S.w||0)>=x.w));}
+function misCan(){return dmCan()||npCan()||evCan();}
+// appels de suivi, l'un après l'autre (le dernier profil reçu reste le bon)
+let MQ=Promise.resolve();
+function misRpc(fn,args){if(!SB||!ACC.p)return;MQ=MQ.then(()=>SB.rpc(fn,args).then(({data,error})=>{if(!error&&data){setProfile(data);if(!UI.pack&&!UI.packOpening)render();}})).catch(()=>{});}
+function misBump(k){misRpc('mission_bump',{p_kind:k});}
+function npMark(k){const n=npSt();if(!n||(n.done||[]).includes(k))return;n.done=[...(n.done||[]),k];misRpc('np_mark',{p_task:k});}
+function claimIcon(st,a){return st==='got'?`<span class="evclm got" aria-label="Récupéré"><svg class="aick" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.6 8.3 7 10.6 11.4 5.6" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
+  :st==='can'?`<button class="evclm can" data-a="${a}" aria-label="Récupérer"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M4.6 8.3 7 10.6 11.4 5.6"/></svg></button>`:'<span class="evclm lock"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span>';}
+function renderMissions(){
+  if(!ACC.p) return `<div class="page ctr">${navHead('home','Missions')}<div class="box sbox"><p class="muted cap">Connecte-toi pour voir tes missions.</p></div></div>`;
+  const tabs=[['quot','Quotidienne',dmCan()]];if(npShow())tabs.push(['np','Nouveau joueur',npCan()]);if(evDay())tabs.push(['ev',EV_AQUA.name,evCan()]);
+  const t=tabs.some(x=>x[0]===UI.misTab)?UI.misTab:'quot';
+  const bar=`<div class="mistabs" role="tablist">${tabs.map(([k,n,dot])=>`<button role="tab" class="xo ${t===k?'on':''}" data-a="mistab:${k}">${esc(n)}${dot?'<i class="evpip"></i>':''}</button>`).join('')}</div>`;
+  let body='';
+  if(t==='quot'){const m=dmSt(),pts=Math.min(dmPoints(),DM_REW.need),done=m.c;
+    const steps=[1,2,3,4].map(i=>`<div class="mst ${i<=pts?'on':''}"><span>${i}</span></div>`).join('');
+    const st=done?'got':dmCan()?'can':'lock';
+    const ok=x=>x.k==='login'||(m[x.k]||0)>=x.n;
+    body=`<div class="dgroup"><h3 class="xo grp">Missions quotidiennes</h3><div class="box sbox misq">
+      <div class="misbar"><div class="misline"><i style="width:${(pts-1)/3*100}%"></i></div>${steps}</div>
+      <div class="misrew"><div class="evdl"><div class="evrw"><span class="rwi">${COIN}</span><span><b>${DM_REW.coins}</b> pièces</span></div><div class="evrw"><span class="rwi">${XPI}</span><span><b>${DM_REW.pts}</b> points d'expérience</span></div></div>${claimIcon(st,'dmclaim')}</div>
+      <p class="mistm">Nouvelles missions dans <b>${untilMidnight()}</b></p></div></div>
+      <div class="dgroup"><h3 class="xo grp">Missions</h3><div class="box sbox mislist">${DM_LIST.map(x=>{const o=ok(x),have=x.k==='login'?1:Math.min(m[x.k]||0,x.n);
+        return `<div class="misit ${o?'ok':''}"><span class="misck">${o?'✓':''}</span><div class="mist"><span>${x.t}</span>${x.n>1&&!o?`<small>${have} / ${x.n}</small>`:''}</div><span class="mispt">+1 point</span></div>`;}).join('')}</div></div>`;}
+  else if(t==='np'){const n=npSt(),done=n.done||[],got=n.got||[];
+    body=`<div class="dgroup"><h3 class="xo grp">Nouveau joueur</h3><div class="box sbox mislist">
+      <p class="evcap">Découvre le jeu et gagne jusqu'à 100 pièces et 100 jetons booster.</p>${NP_LIST.map(x=>{const st=got.includes(x.k)?'got':done.includes(x.k)?'can':'lock';
+        return `<div class="misit np ${st}"><div class="mist"><span>${x.t}</span></div><div class="evcr"><span><span class="rwi">${COIN}</span><b>${x.c}</b></span><span><span class="rwi">${JETON}</span><b>${x.j}</b></span></div>${claimIcon(st,'npclaim:'+x.k)}</div>`;}).join('')}
+      <p class="mistm">${got.length} / ${NP_LIST.length} récupérées</p></div></div>`;}
+  else body=evGenHTML();
+  return `<div class="page ctr mispage">${navHead('home','Missions')}${bar}${body}${accMsg()}</div>`;
+}
 function renderHome(){
+  if(UI.nav.home[0]==='missions') return renderMissions();
   const ser=SERIES.find(x=>x.k===UI.series)||SERIES[0], can=!!ACC.p&&canOpen();
   const menu=UI.serOpen?`<div class="sortbg" data-a="sermenu"></div><div class="sermenu">${SERIES.map(x=>`<button class="${x.k===ser.k?'on':''}" data-a="setser:${x.k}">${esc(x.name)}</button>`).join('')}</div>`:'';
   return `<div class="page ctr home">
-    <button class="hshop xo" data-a="go:params:shop">Shop</button>
+    ${menu}<button class="serbtn xo" data-a="sermenu">Extension <span class="chev">▾</span></button>
     <div class="hpack"><button class="packbtn ${can?'can':''}" data-a="packask" aria-label="Pack ${esc(ser.name)}">${packVisual(ser)}</button>
-      <div id="ptimer">${packTimerHTML()}</div>${accMsg()}</div>
-    ${menu}<button class="serbtn xo" data-a="sermenu">Extension <span class="chev">▴</span></button></div>`;
+      <div id="ptimer">${packTimerHTML()}</div>
+      <div class="hbtns"><button class="xo" data-a="go:params:shop">Shop</button><button class="xo" data-a="go:home:missions">Missions${misCan()?'<i class="evpip"></i>':''}</button></div>${accMsg()}</div></div>`;
 }
 function renderPackAsk(){const ser=SERIES.find(x=>x.k===UI.series)||SERIES[0],op=UI.packOpening;
   return `<div class="modal-bg pkbg pkask ${op?'opening':''}" ${op?'':'data-a="packcancel"'}><div class="pkaskin"><div class="pkanim">${op?'<i class="pkfly bk" style="--o:4"></i><i class="pkfly bk" style="--o:3"></i><i class="pkfly bk" style="--o:2"></i><i class="pkfly bk" style="--o:1"></i><i class="pkfly f1"></i>':''}${packVisual(ser,'ask')}</div>
@@ -3840,8 +3938,8 @@ document.addEventListener('scroll',hidePop,true);
 function act(fn){UNDO.push(JSON.stringify(G));if(UNDO.length>300)UNDO.shift();fn();if(!isOver()&&G.phase==='actions')flow();render();}
 function saveNames(){[0,1].forEach(i=>{const el=$('#nm'+i);if(el)UI.names[i]=cleanName(el.value)||(i?'JOUEUR2':'JOUEUR1');});}
 const H = {
-  tab(t){if(UI.ded&&UI.tab==='cartes'){if(dedDirty()){UI.dkquit=true;UI.dkquitTo=['tab',t];return render();}UI.ded=null;}UI.ret=null;UI.colf=false;UI.sortOpen=false;if(UI.tab!==t)UI.nav[UI.tab]=[];else if(!(t==='combat'&&G))UI.nav[t]=[];UI.tab=t;window.scrollTo(0,0);render();},
-  go(tab,...path){path=path.filter(x=>x&&typeof x==='string');if(tab==='params'&&path[0]==='shop'&&path.length===1&&!(UI.tab==='params'&&UI.nav.params[0]==='shop')){UI.shopTab='perm';UI.shopSub='gen';UI.buyAsk=null;}if(UI.ded&&UI.tab==='cartes'&&tab!=='cartes'){if(dedDirty()){UI.dkquit=true;UI.dkquitTo=['go',tab,...path];return render();}UI.ded=null;}saveNames();if(UI.nav[tab]&&UI.tab!==tab){UI.ret={from:UI.tab,nav:UI.nav[UI.tab].slice(),tab,len:path.length};UI.nav[UI.tab]=[];UI.tab=tab;UI.colf=false;UI.sortOpen=false;} /* comme avec les onglets : la page quittée revient à son début */NET.err='';ACC.err='';UI.buyAsk=null;UI.nav[tab]=path;window.scrollTo(0,0);render();},
+  tab(t){if(t==='cartes')npMark('collection');if(UI.ded&&UI.tab==='cartes'){if(dedDirty()){UI.dkquit=true;UI.dkquitTo=['tab',t];return render();}UI.ded=null;}UI.ret=null;UI.colf=false;UI.sortOpen=false;if(UI.tab!==t)UI.nav[UI.tab]=[];else if(!(t==='combat'&&G))UI.nav[t]=[];UI.tab=t;window.scrollTo(0,0);render();},
+  go(tab,...path){path=path.filter(x=>x&&typeof x==='string');if(tab==='params'&&path[0]==='shop'&&path.length===1&&!(UI.tab==='params'&&UI.nav.params[0]==='shop')){UI.shopTab='perm';UI.shopSub='gen';UI.buyAsk=null;npMark('shop');}if(tab==='cartes')npMark('collection');if(UI.ded&&UI.tab==='cartes'&&tab!=='cartes'){if(dedDirty()){UI.dkquit=true;UI.dkquitTo=['go',tab,...path];return render();}UI.ded=null;}saveNames();if(UI.nav[tab]&&UI.tab!==tab){UI.ret={from:UI.tab,nav:UI.nav[UI.tab].slice(),tab,len:path.length};UI.nav[UI.tab]=[];UI.tab=tab;UI.colf=false;UI.sortOpen=false;} /* comme avec les onglets : la page quittée revient à son début */NET.err='';ACC.err='';UI.buyAsk=null;UI.nav[tab]=path;window.scrollTo(0,0);render();},
   back(tab){if(tab==='params'&&UI.nav.params[0]==='compte'&&UI.nav.params.length>1){UI.af={deck:'vague',step:1};ACC.err='';UI.nav.params=['compte'];window.scrollTo(0,0);return render();}
     saveNames();NET.err='';
     // page ouverte depuis un autre onglet (ex. Shop depuis l'accueil) : Retour ramène à cette page
@@ -3939,7 +4037,7 @@ const H = {
     accRun(async()=>{const {data:free,error:e0}=await SB.rpc('name_available',{p_name:name});if(e0)throw e0;if(!free){UI.af.step=1;throw new Error('duplicate');}
       const {data,error}=await SB.auth.signUp({email:accEmail(name),password:pw});if(error)throw error;
       if(!data.session)throw new Error("Compte créé mais pas connecté : désactive « Confirm email » dans Supabase (Authentication › Providers › Email).");
-      ACC.user=data.session.user;const r=await SB.rpc('create_profile',{p_name:name,p_deck:null});if(r.error)throw r.error;setProfile(r.data);
+      ACC.user=data.session.user;const r=await SB.rpc('create_profile',{p_name:name,p_deck:null,p_tz:UI.af.tz||detectTz()});if(r.error)throw r.error;setProfile(r.data);
       UI.af={deck:'vague',step:1};UI.nav.params=['compte'];UI.tab='home';UI.gate='menu';toast('Compte créé, bienvenue '+name+' !');});},
   acclogin(){const name=cleanName(UI.af.name),pw=UI.af.pass||'';if(!name||!pw){ACC.err='Entre ton nom et ton mot de passe.';return render();}
     accRun(async()=>{const {data,error}=await SB.auth.signInWithPassword({email:accEmail(name),password:pw});if(error)throw error;
@@ -3947,7 +4045,7 @@ const H = {
   accfinish(){const name=cleanName(UI.af.name||'')||'';accRun(async()=>{
       // nom repris de l'identifiant si besoin
       let n=name; if(!n){const e=(ACC.user&&ACC.user.email)||'';const hex=e.slice(1,e.indexOf('@'));n=new TextDecoder().decode(new Uint8Array((hex.match(/../g)||[]).map(h=>parseInt(h,16)))).toUpperCase();}
-      const r=await SB.rpc('create_profile',{p_name:n,p_deck:null});if(r.error)throw r.error;setProfile(r.data);});},
+      const r=await SB.rpc('create_profile',{p_name:n,p_deck:null,p_tz:UI.af.tz||detectTz()});if(r.error)throw r.error;setProfile(r.data);});},
   gate(g){UI.gate=['menu','connexion','creer'].includes(g)?g:'menu';ACC.err='';UI.af={deck:'vague',step:1};render();},
   reload(){location.reload();},
   enter(){if(!ACC.ready||!ACC.p)return;UI.booted=true;render();},
@@ -3970,7 +4068,7 @@ const H = {
     try{const r=await SB.rpc('open_pack',{p_series:UI.series});if(r.error)throw r.error;
       const cards=r.data.cards, seen=new Set(), isNew=cards.map(id=>{const n=!ownsCard(id)&&!seen.has(id);seen.add(id);return n;});
       await new Promise(res=>setTimeout(res,Math.max(0,2450-(Date.now()-t0)))); // laisse l'animation se jouer
-      setProfile(r.data.profile);UI.pack={cards,isNew,i:0};
+      setProfile(r.data.profile);UI.pack={cards,isNew,i:0};misBump('pack');npMark('booster');
     }catch(e){toast(accErr(e));}
     UI.packOpening=false;UI.packAsk=false;render();},
   packnext(_,e){if(!UI.pack)return;UI.pack.i++;render();},
@@ -3988,10 +4086,13 @@ const H = {
   shopsub(k){UI.shopSub=k;UI.buyAsk=null;render();},
   evchal(i){i=+i;if(!ACC.p||!evDay())return;accRun(async()=>{const r=await SB.rpc('ev_chal',{p_idx:i});if(r.error)throw r.error;setProfile(r.data);toast('Récompense de défi récupérée !');});},
   evsel(d){UI.evSel=+d;render();},
+  mistab(k){UI.misTab=k;render();},
+  dmclaim(){if(!dmCan())return;accRun(async()=>{const r=await SB.rpc('dm_claim');if(r.error)throw r.error;setProfile(r.data);toast(`Missions quotidiennes : +${DM_REW.coins} pièces · +${DM_REW.pts} XP`);npMark('daily');});},
+  npclaim(k){const x=NP_LIST.find(y=>y.k===k);if(!x||!npCan())return;accRun(async()=>{const r=await SB.rpc('np_claim',{p_task:k});if(r.error)throw r.error;setProfile(r.data);toast(`+${x.c} pièces · +${x.j} jetons booster`);});},
   evzoom(k){UI.evZoom=k&&EV_AQUA.pack.some(x=>x.k===k)?k:null;render();},
   evclaim(d){d=+d;if(!ACC.p||!evDay())return;accRun(async()=>{const r=await SB.rpc('ev_claim',{p_day:d});if(r.error)throw r.error;setProfile(r.data);UI.evSel=0;toast(`Cadeau du jour ${d} récupéré !`);});},
-  evbuy(k){if(!ACC.p||!evDay())return;const ask={tok:'evtok',deck_vague:'evdeck',superpack:'evpack'}[k]||('ev'+k);if(UI.buyAsk!==ask){UI.buyAsk=ask;return render();}UI.buyAsk=null;
-    accRun(async()=>{const r=await SB.rpc('ev_buy',{p_item:k});if(r.error)throw r.error;setProfile(r.data);toast(k==='tok'?`+${EV_AQUA.tokQty} jetons booster`:k==='deck_vague'?'Deck Vague débloqué !':k==='superpack'?'Super pack débloqué !':'Objet exclusif débloqué !');});},
+  evbuy(k){if(!ACC.p||!evDay())return;const ask={deck_vague:'evdeck',superpack:'evpack'}[k]||('ev'+k);if(UI.buyAsk!==ask){UI.buyAsk=ask;return render();}UI.buyAsk=null;
+    accRun(async()=>{const r=await SB.rpc('ev_buy',{p_item:k});if(r.error)throw r.error;setProfile(r.data);toast(k==='tok'?`+${EV_AQUA.tokQty} jetons booster`:k==='tok20'?'+20 jetons booster':k==='carte_vague'?'Carte exclusive ajoutée à ta collection !':k==='deck_vague'?'Deck Vague débloqué !':k==='superpack'?'Super pack débloqué !':'Objet exclusif débloqué !');});},
   colcols(n){n=+n;if([3,4,5].includes(n)){UI.colcols=n;try{localStorage.setItem('colcols',n);}catch(_){}render();}},
   colext(){UI.colext=!UI.colext;render();},
   dbcols(n){n=+n;if([3,4,5].includes(n)){UI.dbcols=n;render();}},
@@ -4007,7 +4108,7 @@ const H = {
   cosset(k){const x=COS(k,UI.cosPick);if(!UI.ded||!x)return;UI.ded[x.cat]=x.base?null:k;UI.cosPick=null;render();},
   dksave(){const D=UI.ded;if(!ACC.p||!D)return;const name=D.name.replace(/[<>&"'`]/g,'').trim().slice(0,24);if(!name){toast('Donne un nom à ton deck');return;}
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);
-    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
+    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);npMark('deck');UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
   dkmenu(){UI.dkmenu=!UI.dkmenu;UI.buyAsk=null;render();},
   dkdup(){const D=UI.ded;if(!ACC.p||!D||(ACC.p.custom_decks||[]).length>=CUSTOM_MAX)return;UI.dkmenu=false;
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);const name=('COPIE '+D.name).slice(0,24);
@@ -4029,7 +4130,7 @@ const H = {
     accRun(async()=>{const r=await SB.rpc('buy_avatar',{p_av:k});if(r.error)throw r.error;setProfile(r.data);toast('Photo de profil débloquée !');});},
   buycos(k){const x=COS(k);if(!ACC.p||!x)return;if(UI.buyAsk!=='cos'+k){UI.buyAsk='cos'+k;return render();}UI.buyAsk=null;
     accRun(async()=>{const r=await SB.rpc('buy_cosmetic',{p_k:k});if(r.error)throw r.error;setProfile(r.data);toast(`${x.n} débloquée${x.cat==='sleeve'?'s':''} !`);});},
-  setav(k){if(!ACC.p)return;UI.avPick=false;UI.avSel=null;if((ACC.p.avatar||'base')===k){return render();}accRun(async()=>{const r=await SB.rpc('set_avatar',{p_av:k==='base'?null:k});if(r.error)throw r.error;setProfile(r.data);});},
+  setav(k){if(!ACC.p)return;UI.avPick=false;UI.avSel=null;if((ACC.p.avatar||'base')===k){return render();}accRun(async()=>{const r=await SB.rpc('set_avatar',{p_av:k==='base'?null:k});if(r.error)throw r.error;setProfile(r.data);npMark('avatar');});},
   swapsel(){if(G.phase!=='actions'||G.pending.length)return;const t=swapTargets();if(!t.length)return;G.pending.push({kind:'target',what:'swap',p:G.cur,options:t});render();},
   swap(uid){if(G.phase!=='actions'||G.pending.length||!swapOk(+uid))return;act(()=>doSwap(+uid));},
   attack(kind){kind=kind==='spe'?'spe':'base';if(canAttack(kind)){UI.sheet=null;act(()=>doAttack(kind));}},
