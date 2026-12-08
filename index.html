@@ -734,6 +734,7 @@ body.dragmode{user-select:none;-webkit-user-select:none}
 /* Lancer de pièce de début de match */
 .cflip{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#05070bcc;animation:cffade .25s;transition:opacity .35s}
 .cflip.out{opacity:0}
+.cfsub{display:block;font-size:15px;font-style:normal;font-weight:600;color:#c9ced8;margin-top:4px;text-transform:none;letter-spacing:0}
 @keyframes cffade{from{opacity:0}}
 .cftoss{perspective:900px;animation:cftoss 2s both}
 @keyframes cftoss{0%{transform:translateY(40px) scale(.85);animation-timing-function:cubic-bezier(.2,.7,.4,1)}45%{transform:translateY(-150px) scale(1.12);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:translateY(0) scale(1);animation-timing-function:ease-out}93%{transform:translateY(-14px)}100%{transform:translateY(0)}}
@@ -1075,7 +1076,7 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 .shopsub{display:flex;gap:4px;justify-content:center;margin:-6px 0 14px}
 .shopsub button{position:relative;border:1px solid var(--line);background:none;padding:6px 14px;border-radius:999px;font-size:13px;color:var(--muted)}
 .shopsub button.on{border-color:#fff;color:#fff;background:#ffffff12}
-.evpip{position:absolute;top:1px;right:3px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8f 0,#ff4646 45%,#d81f2a 100%);box-shadow:0 0 0 2px #10141c,0 2px 6px #ff2b3a80;animation:pipb 2.4s ease-in-out infinite}
+.evpip{position:absolute;top:-9px;right:-9px;z-index:3;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#e5484d;color:#fff;font:800 13px/22px Inter,system-ui,sans-serif;font-style:normal;text-align:center;letter-spacing:0;box-shadow:0 0 0 2px var(--bg,#0d1117);pointer-events:none;text-transform:none}
 @keyframes pipb{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 .evban{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0 0 14px;border-radius:16px;border:1px solid #3fb4ff55;
   background:radial-gradient(120% 140% at 0% 0%,#1f6fb8 0,#0b2f5e 55%,#061a36 100%);box-shadow:inset 0 0 0 1px #ffffff10}
@@ -1129,9 +1130,12 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .hbtns{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center;z-index:5}
 .home{padding-bottom:112px!important;justify-content:flex-end!important}
 .home .hpack{margin-bottom:6px}
-.hbtns button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 22px 12px;border-radius:18px;background:var(--panel);border:1px solid var(--line);font-size:16px;min-width:140px}.hbtns svg{width:28px;height:28px}.hbtns .evpip{top:8px;right:10px}
+.hbtns button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 22px 12px;border-radius:18px;background:var(--panel);border:1px solid var(--line);font-size:16px;min-width:140px}.hbtns svg{width:28px;height:28px}.hbtns .evpip{top:-11px;right:-11px;min-width:27px;height:27px;border-radius:14px;font-size:15px;line-height:27px;padding:0 7px}
+.mistabs .evpip,.shoptabs .evpip{top:-6px;right:-6px;min-width:17px;height:17px;border-radius:9px;font-size:10.5px;line-height:17px;padding:0 4px}
+.shopnav>.shoptabs:not(.shopsub2) button{font-size:13.5px}
 .mistabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px;scroll-snap-type:x proximity}
 .mistabs::-webkit-scrollbar{display:none}
+.mistabs{padding-top:11px;margin-top:-11px;padding-right:20px}
 .mistabs button{position:relative;flex:none;white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;color:var(--muted);scroll-snap-align:start}
 .mistabs button.on{background:var(--accent);border-color:var(--accent);color:#111}
 .misq{padding:14px 14px 10px}
@@ -1221,7 +1225,7 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .dslot.rev::after,.dkadd.rev .card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 9 L6 3 L12 9 L18 3 L24 9' fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/14px auto repeat}
 .evexr{display:flex;justify-content:space-between;margin:0 0 4px;min-height:0}
 .evex{width:34px;display:flex;justify-content:center;align-items:flex-end}
-.evexb{display:flex;gap:2px;padding:0}
+.evexb{display:flex;gap:2px;padding:0}.evxz{background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit}
 .evexb .avc{width:26px;height:26px;font-size:14px}.evexb .dkslv,.evexb .dkmat{width:18px;height:27px}
 .dkvm{max-width:360px;text-align:center}.dkvm h3{margin:0 0 12px}.dkvc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .dkvo{background:none;border:0;padding:0;color:var(--text);display:flex;flex-direction:column;gap:6px;align-items:center;cursor:pointer}.dkvo .dcard{width:100%;margin:0;pointer-events:none}.dkvo .card.art{width:100%}.dkvo b{font-size:14px}
@@ -1303,7 +1307,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.80.0';
+const APP_VERSION = 'v1.81.2';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -1631,7 +1635,7 @@ function stageSnap(hold){
   if(SIM||!G) return;
   const mk=G.start+':'+G.round;G.stageN=(G.stageN||0)+1;
   const v={players:JSON.parse(JSON.stringify(G.players)),phase:G.phase,pending:JSON.parse(JSON.stringify(G.pending||[])),wins:G.wins.slice(),lastWinner:G.lastWinner,
-    fxStar:G.fxStar?Object.assign({},G.fxStar):G.fxStar,fxCast:G.fxCast?Object.assign({},G.fxCast):G.fxCast,turn:G.turn,cur:G.cur,actions:G.actions,after:G.after};
+    fxStar:G.fxStar?Object.assign({},G.fxStar):G.fxStar,fxAtk:G.fxAtk?JSON.parse(JSON.stringify(G.fxAtk)):G.fxAtk,fxCast:G.fxCast?Object.assign({},G.fxCast):G.fxCast,turn:G.turn,cur:G.cur,actions:G.actions,after:G.after};
   G.stages=(G.stages||[]).filter(x=>x.mk===mk).concat([{mk,n:G.stageN,hold,v}]).slice(-6);
 }
 function stagePending(){if(!G||!G.stages)return null;const mk=G.start+':'+G.round;if(UI.stageMk!==mk){UI.stageMk=mk;UI.stageDoneN=0;}
@@ -1696,6 +1700,7 @@ function starFxHTML(F){
 }
 function matchFx(){
   if(!G||UI.tab!=='combat') return;
+  checkCoin();
   const rk=G.flip+':'+G.round, me=G.online?MY_SEAT:null;
   const atkNew=!!(G.fxAtk&&UI.fxAtkSeen!==rk+':'+G.fxAtk.n);
   if(G.revealed&&UI.fxRev!==rk){UI.fxRev=rk;
@@ -1796,6 +1801,20 @@ function attackFxApply0(){
     a1.currentTime=t;
     if(D&&D.dataset.fx!=='1'){D.dataset.fx='1';const a2=D.animate([{transform:'none'},{transform:'translateX(-8px) rotate(-3deg)'},{transform:'translateX(8px) rotate(3deg)'},{transform:'translateX(-4px)'},{transform:'none'}],{duration:360,delay:280,easing:'ease-out'});a2.currentTime=t;}
   }
+}
+// Pari : la pièce est lancée (écran comme au début du match), puis le coup part
+function checkCoin(){
+  if(!G||!G.fxCoin||UI.tab!=='combat'||UI.castOn||document.getElementById('coinflip')) return;
+  const key=G.start+':'+G.round+':'+G.fxCoin.n;if(UI.coinSeen===key)return;
+  if(UI.coinSeen==null&&!stageBusy()){UI.coinSeen=key;return;} // partie reprise : pas d'ancien lancer
+  UI.coinSeen=key;const F=G.fxCoin,k=G.decks[F.p];
+  const el=document.createElement('div');el.id='coinflip';el.className='cflip';
+  el.innerHTML=`<style>@keyframes cfspinp{from{transform:rotateX(0)}to{transform:rotateX(${360*6+(F.face?0:180)}deg)}}</style>
+    <div class="cftoss"><div class="coin3d ${COS(coinK(k))?(COS(coinK(k)).base?'flat':'metal'):''}" style="--cc:${coinColor(k)};animation-name:cfspinp">${Array.from({length:13},(_,i)=>`<i class="cedge" style="transform:translateZ(${i-6}px)"></i>`).join('')}${coinFaces(k)}</div></div><div class="cfshadow"></div>
+    <div class="cfmsg xo">${F.face?`Face ! <small class="cfsub">+${F.x} dégâts</small>`:`Pile… <small class="cfsub">pas de bonus</small>`}</div>`;
+  document.body.appendChild(el);
+  let gone=false;const close=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>{el.remove();render();},350);};
+  setTimeout(close,3100);
 }
 function checkFlip(){
   if(!G||!G.flip||UI.flipSeen===G.flip||UI.tab!=='combat'||document.getElementById('coinflip')) return;
@@ -2203,7 +2222,8 @@ function doAttack(kind){
   kind=kind==='spe'?'spe':'base';
   const p=G.cur,A=cp(),D=op(),a=A.champion,d=D.champion,card=C(a.id),sp=card.spe;
   let coin;
-  if(kind==='spe'){G.actions-=speCost(a.id); if(sp.kw==='pari'){coin=Math.random()<.5; log(`🪙 Pari : la pièce tombe sur ${coin?'FACE':'PILE'}.`,coin?'good':'bad');}}
+  if(kind==='spe'){G.actions-=speCost(a.id); if(sp.kw==='pari'){coin=Math.random()<.5; log(`🪙 Pari : la pièce tombe sur ${coin?'FACE':'PILE'}.`,coin?'good':'bad');
+    if(!SIM){castFxSet(p,a.id,'Attaque spé',speLabel(card));G.fxCoin={n:((G.fxCoin&&G.fxCoin.n)||0)+1,p,face:coin,x:sp.x};stageSnap(3500);}}}
   else G.actions-=atkCost();
   const k=attackCalc(kind,coin);
   castFxSet(p,a.id,kind==='spe'?'Attaque spé':'Attaque',kind==='spe'?speLabel(card):'Attaque de base');
@@ -2523,7 +2543,7 @@ function renderMain(){
   { const n=UI.nav.combat.join('/'); document.body.classList.toggle('noscroll',UI.tab==='combat'&&!G&&['','solo','versus','solo/journalier','solo/event','versus/prive'].includes(n)); }
   if(!inMatch){UI.gmenu=false;UI.sheet=null;if(UI.mmodal)UI.mmodal=null;}
   const _ms=$('#modal .mscroll'),_mst=_ms?_ms.scrollTop:0;
-  $('#modal').innerHTML = UI.evZoom&&UI.tab==='params'?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkver&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkver]?dkVerHTML(UI.dkver):UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose',null,-1,!!UI.dkviewR):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
+  $('#modal').innerHTML = UI.evZoom&&(UI.tab==='params'||UI.tab==='home')?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkver&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkver]?dkVerHTML(UI.dkver):UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose',null,-1,!!UI.dkviewR):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
     return `<button class="avcir ${sel?'sel':''} ${cur?'cur':''}" data-a="avsel:${a.k||'base'}" aria-label="${a.n}"><span class="shopav">${a.k?avatarHTML(a.k):AVATAR_SVG}</span></button>`;}).join('')}</div>
     ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?logoutModalHTML():UI.detail?renderDetail(UI.detail):UI.colf&&UI.tab==='cartes'?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
@@ -3306,7 +3326,7 @@ function evGenHTML(){
   const btn=got.includes(sel)?`<span class="evclm got" aria-label="Récupéré"><svg class="aick" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.6 8.3 7 10.6 11.4 5.6" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:can(sel)?`<button class="evclm can" data-a="evclaim:${sel}" aria-label="Récupérer"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M4.6 8.3 7 10.6 11.4 5.6"/></svg></button>`:'<span class="evclm lock"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span>';
   const note=got.includes(sel)||can(sel)?'':sel===next?`<div class="evlock">Disponible dans ${fmtLeft(msToMidnight())}</div>`:`<div class="evlock">Récupère d'abord le jour ${next}</div>`;
   const gifts=`<div class="dgroup"><h3 class="xo grp">Cadeaux quotidiens</h3><div class="box sbox evgift">
-    <div class="evexr">${[1,2,3,4,5,6,7].map(d=>{const g=EV_AQUA.gifts[d-1],v=g.av?`<span class="evav">${avatarHTML(g.av)}</span>`:g.cos?g.cos.map(k=>`<span class="evcos">${cosVis(COS(k).cat,k)}</span>`).join(''):'';return `<div class="evex ${v?'on':''}">${v?`<div class="evexb">${v}</div>`:''}</div>`;}).join('')}</div>
+    <div class="evexr">${[1,2,3,4,5,6,7].map(d=>{const g=EV_AQUA.gifts[d-1],v=g.av?`<button class="evav evxz" data-a="evzoom:av~${g.av}" aria-label="Voir">${avatarHTML(g.av)}</button>`:g.cos?g.cos.map(k=>`<button class="evcos evxz" data-a="evzoom:cos~${k}" aria-label="Voir">${cosVis(COS(k).cat,k)}</button>`).join(''):'';return `<div class="evex ${v?'on':''}">${v?`<div class="evexb">${v}</div>`:''}</div>`;}).join('')}</div>
     <div class="evbar"><div class="evline"><i style="width:${Math.min(100,(nGot/7)*100)}%"></i></div>${steps}</div>
     <div class="evdet"><div class="evdt xo">Jour ${sel}</div><div class="evdg"><div class="evdl">${evGiftRows(g).map(([ic,t])=>`<div class="evrw"><span class="rwi">${ic}</span><span>${t}</span></div>`).join('')}</div>${btn}</div>${note}</div></div></div>`;
   const m=S.m||0,w=S.w||0,cg=S.c||[];
@@ -3346,7 +3366,8 @@ function evAccHTML(){
     return `<div class="avit cosit evut"><button class="evuv" data-a="evzoom:${it.k}" aria-label="Voir en grand">${evItemVis(it)}</button>${o?'<button class="off xo" disabled>Possédé</button>':`<button class="${ask?'primary':ok?'buy':'off'} xo" data-a="evbuy:${it.k}" data-buy="ev${it.k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${EV_AQUA.unitPrice} ${COIN}`}</button>`}</div>`;}).join('')}</div></div>`;
   return evBanner()+pack+card+unit;
 }
-function evZoomHTML(){const it=EV_AQUA.pack.find(x=>x.k===UI.evZoom);if(!it)return '';
+function evZoomIt(z){z=String(z||'');if(/^av~/.test(z)){const a=z.slice(3);return AVATARS.some(x=>x.k===a)?{k:z,av:a}:null;}if(/^cos~/.test(z)){const k=z.slice(4);return COS(k)?{k,cos:COS(k).cat}:null;}return EV_AQUA.pack.find(x=>x.k===z)||null;}
+function evZoomHTML(){const it=evZoomIt(UI.evZoom);if(!it)return '';
   if(it.card) return cardView(it.card,'','evzoom');
   const big=it.av?`<span class="evzav">${avatarHTML(it.av)}</span>`:`<div class="evzc">${cosVis(it.cos,it.k)}</div>`;
   return `<div class="modal-bg evz" data-a="evzoom"><div class="evzin">${big}<div class="evzn xo">${esc(it.av?((AVATARS.find(a=>a.k===it.av)||{}).n||'Photo de profil'):(COS(it.k)||{}).n||'')}</div><small>${evItemName(it)} · exclusif Semaine aquatique</small></div></div>`;}
@@ -3355,10 +3376,10 @@ setInterval(()=>{const t=document.querySelectorAll('#evtimer,.evtmr');if(!t.leng
 function seenKey(k){return 'seen_'+k+'_'+(ACC.p?ACC.p.name:'');}
 function evSeenToday(k){try{return localStorage.getItem(seenKey(k))===parisDay();}catch(_){return true;}}
 function evMarkSeen(k){try{localStorage.setItem(seenKey(k),parisDay());}catch(_){}}
-function giftPip(){return !!ACC.p&&!giftNext();}
-function evPip(k){return !!ACC.p&&!!evDay()&&!evSeenToday(k);}
-function shopPip(){return giftPip()||evPip('promo')||evPip('acc');}
-const PIP='<i class="evpip"></i>';
+function giftPip(){return !!ACC.p&&!giftNext()?1:0;}
+function evPip(k){return !!ACC.p&&!!evDay()&&!evSeenToday(k)?1:0;}
+function shopPip(){return giftPip()+evPip('promo')+evPip('acc');}
+const pip=n=>n?`<i class="evpip">${n>9?'9+':n}</i>`:'';
 function shopTab(){return UI.shopTab==='ev'?'ev':'perm';}
 function shopSub(){const l=shopTab()==='ev'?['promo','acc']:['gen','acc'];return l.includes(UI.shopSub)?UI.shopSub:l[0];}
 function renderShop(){
@@ -3389,8 +3410,8 @@ function renderShop(){
     return `<div class="dgroup"><h3 class="xo grp">${title}</h3>${l.length?`<div class="avgrid cosgrid">${l.map(x=>{const ask=UI.buyAsk==='cos'+x.k,ok=c>=x.price;
       return `<div class="avit cosit"><div class="cosv" title="${x.n}">${cosVis(cat,x.k)}</div><button class="${ask?'primary':ok?'buy':'off'} xo" data-a="buycos:${x.k}" data-buy="cos${x.k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${x.price} ${COIN}`}</button></div>`;}).join('')}</div>`:`<p class="muted cap" style="margin:0 0 6px">${none}</p>`}</div>`;};
   return `<div class="page ctr"><div class="ptop"><h2>Shop</h2><div class="right wallet">${COIN} <b>${c}</b></div></div><button class="backbtn" data-a="back:params"><span class="bchev">‹</span> Retour</button>
-    <div class="shopnav"><div class="shoptabs" role="tablist">${[['perm','Permanent',giftPip()],['ev','Événement',evPip('promo')||evPip('acc')]].map(([k,n,dot])=>`<button role="tab" class="xo ${shopTab()===k?'on':''}" data-a="shoptab:${k}">${n}${dot?PIP:''}</button>`).join('')}<button role="tab" class="xo prem" disabled aria-label="Premium (bientôt disponible)">Premium</button></div>
-    <div class="shoptabs shopsub2" role="tablist">${(shopTab()==='ev'?[['promo','Promotion',evPip('promo')],['acc','Accessoires',evPip('acc')]]:[['gen','Général',giftPip()],['acc','Accessoires']]).map(([k,n,dot])=>`<button role="tab" class="xo ${shopSub()===k?'on':''}" data-a="shopsub:${k}">${n}${dot&&shopSub()!==k?PIP:''}</button>`).join('')}</div></div>
+    <div class="shopnav"><div class="shoptabs" role="tablist">${[['perm','Permanent',giftPip()],['ev','Événement',evPip('promo')+evPip('acc')]].map(([k,n,dot])=>`<button role="tab" class="xo ${shopTab()===k?'on':''}" data-a="shoptab:${k}">${n}${pip(dot)}</button>`).join('')}<button role="tab" class="xo prem" disabled aria-label="Premium (bientôt disponible)">Premium</button></div>
+    <div class="shoptabs shopsub2" role="tablist">${(shopTab()==='ev'?[['promo','Promotion',evPip('promo')],['acc','Accessoires',evPip('acc')]]:[['gen','Général',giftPip()],['acc','Accessoires']]).map(([k,n,dot])=>`<button role="tab" class="xo ${shopSub()===k?'on':''}" data-a="shopsub:${k}">${n}${dot&&shopSub()!==k?pip(dot):''}</button>`).join('')}</div></div>
     ${shopTab()==='ev'&&evDay()?(evMarkSeen(shopSub()),''):''}${shopTab()==='ev'?(shopSub()==='acc'?evAccHTML():evPromoHTML()):shopSub()==='acc'?`${cosSec('coin','Pièces','Tu as toutes les pièces !')}${cosSec('sleeve','Sleeves','Tu as toutes les sleeves !')}${cosSec('mat','Tapis de jeu','Tu as tous les tapis de jeu !')}${avs}`:`${giftHTML()}${tokens}${left.length?`<div class="dgroup" id="shopdecks"><h3 class="xo grp">Decks préconstruits</h3>${left.map(item).join('')}</div>`:'<div class="box sbox"><p class="muted cap">Tu as déjà tous les decks !</p></div>'}`}${accMsg()}</div>`;
 }
 /* =========================================================
@@ -3444,7 +3465,10 @@ function npTaskCan(k){const n=npSt();return !!n&&(n.done||[]).includes(k)&&!(n.g
 function npCan(){const n=npSt();if(!n)return false;const cur=[0,1,2].find(i=>!(n.got||[]).includes('s'+(i+1)));return cur!=null&&(npStepCan(cur)||NP_STEPS[cur].tasks.some(t=>npTaskCan(t[0])));}
 function evCan(){if(!ACC.p||!evDay())return false;const S=evSt(),got=S.d||[];if(S.l!==parisDay()&&got.length<7)return true;
   const cg=S.c||[];return EV_AQUA.chal.some((x,i)=>!cg.includes(i)&&evChalHave(x,S)>=(x.m||x.w||x.n));}
-function misCan(){return dmCan()||npCan()||evCan();}
+function dmN(){return dmCan()?1:0;}
+function npN(){const n=npSt();if(!n)return 0;const cur=[0,1,2].find(i=>!(n.got||[]).includes('s'+(i+1)));return cur==null?0:(npStepCan(cur)?1:0)+NP_STEPS[cur].tasks.filter(t=>npTaskCan(t[0])).length;}
+function evN(){if(!ACC.p||!evDay())return 0;const S=evSt(),got=S.d||[],cg=S.c||[];return (S.l!==parisDay()&&got.length<7?1:0)+EV_AQUA.chal.filter((x,i)=>!cg.includes(i)&&evChalHave(x,S)>=(x.m||x.w||x.n)).length;}
+function misCan(){return dmN()+npN()+evN();}
 setInterval(()=>{if(ACC&&ACC.p)npLevel();},15000);
 // appels de suivi, l'un après l'autre (le dernier profil reçu reste le bon)
 let MQ=Promise.resolve();
@@ -3457,9 +3481,9 @@ function claimIcon(st,a){return st==='got'?`<span class="evclm got" aria-label="
   :st==='can'?`<button class="evclm can" data-a="${a}" aria-label="Récupérer"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M4.6 8.3 7 10.6 11.4 5.6"/></svg></button>`:'<span class="evclm lock"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span>';}
 function renderMissions(){
   if(!ACC.p) return `<div class="page ctr">${navHead('home','Missions')}<div class="box sbox"><p class="muted cap">Connecte-toi pour voir tes missions.</p></div></div>`;
-  const tabs=[['quot','Quotidienne',dmCan()]];if(npShow())tabs.push(['np','Nouveau joueur',npCan()]);if(evDay())tabs.push(['ev',EV_AQUA.name,evCan()]);
+  const tabs=[['quot','Quotidienne',dmN()]];if(npShow())tabs.push(['np','Nouveau joueur',npN()]);if(evDay())tabs.push(['ev',EV_AQUA.name,evN()]);
   const t=tabs.some(x=>x[0]===UI.misTab)?UI.misTab:'quot';
-  const bar=`<div class="mistabs" role="tablist">${tabs.map(([k,n,dot])=>`<button role="tab" class="xo ${t===k?'on':''}" data-a="mistab:${k}">${esc(n)}${dot?'<i class="evpip"></i>':''}</button>`).join('')}</div>`;
+  const bar=`<div class="mistabs" role="tablist">${tabs.map(([k,n,dot])=>`<button role="tab" class="xo ${t===k?'on':''}" data-a="mistab:${k}">${esc(n)}${pip(dot)}</button>`).join('')}</div>`;
   let body='';
   if(t==='quot'){const m=dmSt(),pts=Math.min(dmPoints(),DM_REW.need),done=m.c;
     const st=done?'got':dmCan()?'can':'lock';
@@ -3492,7 +3516,7 @@ function renderHome(){
     ${menu}<button class="serbtn xo" data-a="sermenu">Extension <span class="chev">▾</span></button>
     <div class="hpack"><button class="packbtn ${can?'can':''}" data-a="packask" aria-label="Pack ${esc(ser.name)}">${packVisual(ser)}</button>
       <div id="ptimer">${packTimerHTML()}</div>
-      <div class="hbtns"><button class="xo" data-a="go:params:shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Shop${shopPip()?PIP:''}</button><button class="xo" data-a="go:home:missions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m8.5 11 1.6 1.6L13 9.7"/><path d="M8.5 16.5h7"/></svg>Missions${misCan()?'<i class="evpip"></i>':''}</button></div>${accMsg()}</div></div>`;
+      <div class="hbtns"><button class="xo" data-a="go:params:shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Shop${pip(shopPip())}</button><button class="xo" data-a="go:home:missions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m8.5 11 1.6 1.6L13 9.7"/><path d="M8.5 16.5h7"/></svg>Missions${pip(misCan())}</button></div>${accMsg()}</div></div>`;
 }
 function renderPackAsk(){const ser=SERIES.find(x=>x.k===UI.series)||SERIES[0],op=UI.packOpening;
   return `<div class="modal-bg pkbg pkask ${op?'opening':''}" ${op?'':'data-a="packcancel"'}><div class="pkaskin"><div class="pkanim">${op?'<i class="pkfly bk" style="--o:4"></i><i class="pkfly bk" style="--o:3"></i><i class="pkfly bk" style="--o:2"></i><i class="pkfly bk" style="--o:1"></i><i class="pkfly f1"></i>':''}${packVisual(ser,'ask')}</div>
@@ -4260,7 +4284,7 @@ const H = {
     toast([w[0]&&`+${w[0]} pièces`,w[1]&&`+${w[1]} jetons`,w[2]&&`+${w[2]} XP`].filter(Boolean).join(' · '));});},
   npclaim(i){i=+i;const S=NP_STEPS[i-1];if(!S||!npStepCan(i-1))return;accRun(async()=>{const r=await SB.rpc('np_claim_step',{p_step:i});if(r.error)throw r.error;setProfile(r.data);
     toast(`Étape ${i} terminée : `+[S.rew.c&&`+${S.rew.c} pièces`,S.rew.j&&`+${S.rew.j} jetons`,S.rew.x&&`+${S.rew.x} XP`].filter(Boolean).join(' · '));});},
-  evzoom(k){UI.evZoom=k&&EV_AQUA.pack.some(x=>x.k===k)?k:null;render();},
+  evzoom(k){UI.evZoom=k&&evZoomIt(k)?k:null;render();},
   evclaim(d){d=+d;if(!ACC.p||!evDay())return;accRun(async()=>{const r=await SB.rpc('ev_claim',{p_day:d});if(r.error)throw r.error;setProfile(r.data);UI.evSel=0;toast(`Cadeau du jour ${d} récupéré !`);});},
   evbuy(k){if(!ACC.p||!evDay())return;const ask={deck_vague:'evdeck',superpack:'evpack'}[k]||('ev'+k);if(UI.buyAsk!==ask){UI.buyAsk=ask;return render();}UI.buyAsk=null;
     accRun(async()=>{const r=await SB.rpc('ev_buy',{p_item:k});if(r.error)throw r.error;setProfile(r.data);if(k==='deck_vague')npMark('deck');toast(k==='tok'?`+${EV_AQUA.tokQty} jetons booster`:k==='tok20'?'+20 jetons booster':k==='carte_vague'?'Carte exclusive ajoutée à ta collection !':k==='deck_vague'?'Deck Vague débloqué !':k==='superpack'?'Super pack débloqué !':'Objet exclusif débloqué !');});},
