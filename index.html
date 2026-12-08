@@ -1075,7 +1075,8 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 .shopsub{display:flex;gap:4px;justify-content:center;margin:-6px 0 14px}
 .shopsub button{position:relative;border:1px solid var(--line);background:none;padding:6px 14px;border-radius:999px;font-size:13px;color:var(--muted)}
 .shopsub button.on{border-color:#fff;color:#fff;background:#ffffff12}
-.evpip{position:absolute;top:2px;right:4px;width:10px;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px var(--bg),0 0 6px #ff4d4d99}
+.evpip{position:absolute;top:1px;right:3px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8f 0,#ff4646 45%,#d81f2a 100%);box-shadow:0 0 0 2px #10141c,0 2px 6px #ff2b3a80;animation:pipb 2.4s ease-in-out infinite}
+@keyframes pipb{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 .evban{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0 0 14px;border-radius:16px;border:1px solid #3fb4ff55;
   background:radial-gradient(120% 140% at 0% 0%,#1f6fb8 0,#0b2f5e 55%,#061a36 100%);box-shadow:inset 0 0 0 1px #ffffff10}
 .evbw{width:44px;height:44px;flex:none;border-radius:12px;background:#ffffff1a;display:grid;place-items:center;color:#bfeaff}.evbw svg{width:28px;height:28px}
@@ -1220,8 +1221,11 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .dslot.rev::after,.dkadd.rev .card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 9 L6 3 L12 9 L18 3 L24 9' fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/14px auto repeat}
 .evexr{display:flex;justify-content:space-between;margin:0 0 4px;min-height:0}
 .evex{width:34px;display:flex;justify-content:center;align-items:flex-end}
-.evexb{display:flex;gap:2px;padding:3px;border:1px solid #3fb4ff66;border-radius:8px;background:#0b2f5e99}
+.evexb{display:flex;gap:2px;padding:0}
 .evexb .avc{width:26px;height:26px;font-size:14px}.evexb .dkslv,.evexb .dkmat{width:18px;height:27px}
+.dkvm{max-width:360px;text-align:center}.dkvm h3{margin:0 0 12px}.dkvc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dkvo{background:none;border:0;padding:0;color:var(--text);display:flex;flex-direction:column;gap:6px;align-items:center;cursor:pointer}.dkvo .dcard{width:100%;margin:0;pointer-events:none}.dkvo .card.art{width:100%}.dkvo b{font-size:14px}
+.dkvb{width:100%;margin-top:14px}.dkvx{width:100%;margin-top:8px}
 .evchal{padding:10px 12px}
 .evcap{font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 6px}
 .evch{display:grid;grid-template-columns:1fr auto 42px;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
@@ -1299,7 +1303,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.79.0';
+const APP_VERSION = 'v1.80.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -1628,7 +1632,7 @@ function stageSnap(hold){
   const mk=G.start+':'+G.round;G.stageN=(G.stageN||0)+1;
   const v={players:JSON.parse(JSON.stringify(G.players)),phase:G.phase,pending:JSON.parse(JSON.stringify(G.pending||[])),wins:G.wins.slice(),lastWinner:G.lastWinner,
     fxStar:G.fxStar?Object.assign({},G.fxStar):G.fxStar,fxCast:G.fxCast?Object.assign({},G.fxCast):G.fxCast,turn:G.turn,cur:G.cur,actions:G.actions,after:G.after};
-  G.stages=(G.stages||[]).filter(x=>x.mk===mk).concat([{mk,n:G.stageN,hold,v}]).slice(-4);
+  G.stages=(G.stages||[]).filter(x=>x.mk===mk).concat([{mk,n:G.stageN,hold,v}]).slice(-6);
 }
 function stagePending(){if(!G||!G.stages)return null;const mk=G.start+':'+G.round;if(UI.stageMk!==mk){UI.stageMk=mk;UI.stageDoneN=0;}
   return G.stages.find(x=>x.mk===mk&&x.n>(UI.stageDoneN||0))||null;}
@@ -1661,7 +1665,9 @@ function flipAfter(f0){
 }
 function revDeck(p){const d=G&&G.decks&&DECKS[G.decks[p]];return !!d&&!d.custom;}
 // version d'une carte en match : reverse pour les decks préconstruits, et pour les cartes d'un deck perso obtenues par un deck
-function revCard(p,id){const d=G&&G.decks&&DECKS[G.decks[p]];if(!d)return false;return !d.custom||(d.rev||[]).includes(id);}
+function revCard(p,x){const d=G&&G.decks&&DECKS[G.decks[p]];if(!d||!x)return false;return !d.custom||!!x.rv;}
+// pioche d'une carte : elle prend une version reverse s'il en reste dans le deck perso
+function hcard(P,id){const r=P.rvl&&P.rvl[id]>0;if(r)P.rvl[id]--;return r?{uid:nu(),id,rv:1}:{uid:nu(),id};}
 function castFxSet(p,id,t,name){G.fxCast={n:((G.fxCast&&G.fxCast.n)||0)+1,p,id,t,name};}
 function castFx(){
   if(!G||UI.tab!=='combat'||!G.fxCast) return false;
@@ -1890,7 +1896,7 @@ function curDef(c){return maxDef(c)-c.dmg;}
 function baseAtk(c){return C(c.id).atk+(c.item==='epee'?CONFIG.epee:0);}
 function reduction(p,c){return armor(c)+(PL(p).champion===c?(PL(p).piedFerme?CONFIG.piedFerme:0)+(c.garde||0):0);}
 function armor(c){return abIs(C(c.id),'armure')?C(c.id).abX:0;}
-function makeC(id,start){return {uid:nu(),id,dmg:0,item:null,start:!!start,placedTurn:G?G.turn:0};}
+function makeC(id,start,rv){const c={uid:nu(),id,dmg:0,item:null,start:!!start,placedTurn:G?G.turn:0};if(rv)c.rv=1;return c;}
 function nm(c){return C(c.id).name;}
 function deckList(k){return DECKS[k].list;}
 function isOver(){return G.phase==='roundover'||G.phase==='matchover';}
@@ -1915,15 +1921,16 @@ function startRound(){
   log(`Manche ${G.round} · premier joueur : ${G.names[G.first]}`,'head');
   for(let p=0;p<2;p++){
     const P={deck:shuffle(expand(deckList(G.decks[p]))),hand:[],champion:null,bench:[],discard:[],trophies:0,piedFerme:false,elan:false};
+    {const dd=DECKS[G.decks[p]];if(dd&&dd.custom&&dd.rv&&Object.keys(dd.rv).length)P.rvl=Object.assign({},dd.rv);}
     G.players[p]=P;
-    const deal=()=>{for(let i=0;i<CONFIG.startHand;i++)P.hand.push({uid:nu(),id:P.deck.pop()});};
+    const deal=()=>{for(let i=0;i<CONFIG.startHand;i++)P.hand.push(hcard(P,P.deck.pop()));};
     deal();
     let g=0;
-    while(!P.hand.some(h=>C(h.id).size==='P')&&g++<100){P.deck.push(...P.hand.map(h=>h.id));P.hand=[];shuffle(P.deck);deal();G.mull[p]++;}
+    while(!P.hand.some(h=>C(h.id).size==='P')&&g++<100){P.hand.forEach(h=>{if(h.rv)P.rvl[h.id]=(P.rvl[h.id]||0)+1;});P.deck.push(...P.hand.map(h=>h.id));P.hand=[];shuffle(P.deck);deal();G.mull[p]++;}
     if(G.mull[p]) log(`${G.names[p]} : main noire ×${G.mull[p]} (aucun combattant ✯ en main).`,'sys');
   }
   for(let p=0;p<2;p++){const n=G.mull[1-p]*CONFIG.mulliganGift;
-    for(let i=0;i<n;i++) G.players[p].hand.push({uid:nu(),id:G.players[p].deck.pop()});
+    for(let i=0;i<n;i++) G.players[p].hand.push(hcard(G.players[p],G.players[p].deck.pop()));
     if(n) log(`${G.names[p]} pioche ${n} carte${s_(n)} grâce à la main noire adverse.`,'sys');}
   G.cur=G.first; G.handoff=G.hide;
 }
@@ -1938,15 +1945,15 @@ function setupToggle(uid){
 function setupPlace(seat,uid){
   const P=PL(seat); if(P.ready) return;
   const i=P.hand.findIndex(h=>h.uid===uid); if(i<0) return;
-  if(P.champion) P.hand.push({uid:nu(),id:P.champion.id}); // l'ancien choix revient en main
-  P.champion=makeC(P.hand.splice(i,1)[0].id,true); G.setupSel[seat]=[];
+  if(P.champion) P.hand.push(Object.assign({uid:nu(),id:P.champion.id},P.champion.rv?{rv:1}:{})); // l'ancien choix revient en main
+  {const h=P.hand.splice(i,1)[0];P.champion=makeC(h.id,true,h.rv);} G.setupSel[seat]=[];
 }
 function setupConfirm(seat){
   if(seat==null) seat=G.cur;
   const P=PL(seat), sel=G.setupSel[seat];
   if(sel.length&&!P.champion){
-    const ids=sel.map(u=>{const i=P.hand.findIndex(h=>h.uid===u);return P.hand.splice(i,1)[0].id;});
-    P.champion=makeC(ids[0],true); P.bench=ids.slice(1).map(id=>makeC(id,true)); G.setupSel[seat]=[];
+    const hs=sel.map(u=>{const i=P.hand.findIndex(h=>h.uid===u);return P.hand.splice(i,1)[0];});
+    P.champion=makeC(hs[0].id,true,hs[0].rv); P.bench=hs.slice(1).map(h=>makeC(h.id,true,h.rv)); G.setupSel[seat]=[];
   }
   if(!P.champion||P.ready) return;
   P.ready=true;
@@ -1957,7 +1964,7 @@ function setupConfirm(seat){
   [0,1].forEach(p=>{const P=PL(p);log(`Révélation · ${G.names[p]} : champion ${nm(P.champion)}${P.bench.length?`, banc ${P.bench.map(nm).join(' et ')}`:', banc vide'}.`);});
   G.cur=G.first; startTurn();
 }
-function drawCard(p){const P=PL(p);if(!P.deck.length)return false;P.hand.push({uid:nu(),id:P.deck.pop()});return true;}
+function drawCard(p){const P=PL(p);if(!P.deck.length)return false;P.hand.push(hcard(P,P.deck.pop()));return true;}
 function lose(p,reason){if(!isOver()) endRound(1-p,reason);}
 function startTurn(){
   G.turn++; G.pturns[G.cur]++; if(G.st&&G.st.pt)G.st.pt[G.cur]++;
@@ -1970,7 +1977,8 @@ function startTurn(){
   const n=P.bench.filter(b=>abIs(C(b.id),'soigneuse')).length;
   if(n&&P.champion){const g=heal(P.champion,n);if(g)log(`Soigneuse${s_(n)} : ${nm(P.champion)} récupère ${g} DEF (${curDef(P.champion)}/${maxDef(P.champion)}).`,'good');}
   const burnt=mine(G.cur).filter(c=>c.burn);
-  burnt.forEach(c=>{if(!mine(G.cur).includes(c))return;const x=c.burn;c.burn=0;const L=c.burnName||'Brasier';c.burnName=null;damage(G.cur,c,x,1-G.cur,`🔥 ${L} ${x}`);});
+  burnt.forEach((c,i)=>{if(!mine(G.cur).includes(c))return;const x=c.burn;c.burn=0;const L=c.burnName||'Brasier';c.burnName=null;
+    stageSnap(i?1000:1500);if(c.burnSrc&&CARDS[c.burnSrc])castFxSet(c.burnP!=null?c.burnP:1-G.cur,c.burnSrc,'Effet',`${L} ${x}`);c.burnSrc=null;damage(G.cur,c,x,1-G.cur,`🔥 ${L} ${x}`);});
   if(burnt.length){aftermath();if(isOver())return;}
   G.handoff=G.hide;
 }
@@ -2006,7 +2014,7 @@ function vanquish(p,c,killer){
   log(`☠ ${card.name} est vaincu : ${G.names[killer]} récupère ${t} étoile${s_(t)} (${PL(killer).trophies}/${G.win}).`,'good');
   if(abIs(card,'embrasement')){
     const kc=PL(killer).champion;
-    if(kc) damage(killer,kc,card.abX,p,`✦ ${ABIL[card.ab].name} ${card.abX}`);
+    if(kc){stageSnap(1100);castFxSet(p,card.id,'Capacité',abLabel(card));damage(killer,kc,card.abX,p,`✦ ${ABIL[card.ab].name} ${card.abX}`);}
     else log(`✦ ${ABIL[card.ab].name} : aucun champion à toucher.`,'sys');
   }
 }
@@ -2108,7 +2116,7 @@ function swapCost(b){const t1=C(b.id).type,t2=C(cp().champion.id).type;return t1
 
 /* ---- exécution ---- */
 function doPose(uid){
-  const h=takeHand(uid),c=makeC(h.id),cost=CONFIG.poseCost[C(h.id).size];
+  const h=takeHand(uid),c=makeC(h.id,false,h.rv),cost=CONFIG.poseCost[C(h.id).size];
   cp().bench.push(c); G.actions-=cost;
   log(`${G.names[G.cur]} pose ${C(h.id).name} sur le banc (${cost} étoile${s_(cost)}).`);
   onEnter(G.cur,c);
@@ -2116,7 +2124,7 @@ function doPose(uid){
 function doEvolve(uid,tUid){
   const h=takeHand(uid), c=findC(G.cur,tUid), old=nm(c);
   const surv=c.placedTurn===G.turn;
-  cp().discard.push(c.id); c.id=h.id; G.actions-=CONFIG.evolveCost; G.evolved.push(c.uid); G.evoCount++;
+  cp().discard.push(c.id); c.id=h.id; if(h.rv)c.rv=1;else delete c.rv; G.actions-=CONFIG.evolveCost; G.evolved.push(c.uid); G.evoCount++;
   if(abIs(C(c.id),'eclaireur')||abIs(C(c.id),'eruption')) stageSnap(1000); // animation d'évolution avant l'écran de capacité
   if(abIs(C(c.id),'regeneration')&&c.dmg){c.dmg=0;log(`✦ Régénération : ${nm(c)} efface tous ses dégâts.`,'good');}
   log(`${G.names[G.cur]} fait évoluer ${old} en ${nm(c)}${surv?' (Survolté)':''} (${curDef(c)}/${maxDef(c)} DEF).`);
@@ -2139,7 +2147,7 @@ function doRenfort(uid,cardId){
   P.discard.push(h.id); G.actions-=CONFIG.spellCost;
   if(!cardId){shuffle(P.deck);log(`${G.names[G.cur]} joue Renfort : aucun combattant ✯ dans le deck, l'atout est sans effet (deck mélangé).`,'sys');return;}
   P.deck.splice(P.deck.indexOf(cardId),1); shuffle(P.deck);
-  const c=makeC(cardId); P.bench.push(c);
+  const c=makeC(cardId,false,hcard(P,cardId).rv); P.bench.push(c);
   log(`${G.names[G.cur]} joue Renfort : ${C(cardId).name} est posée sur le banc depuis le deck (deck mélangé).`);
   onEnter(G.cur,c);
 }
@@ -2203,7 +2211,7 @@ function doAttack(kind){
   log(`⚔ ${nm(a)} attaque ${nm(d)} (${kind==='spe'?'attaque spéciale '+speLabel(card):'attaque de base'}) : ${k.txt}.`);
   if(!k.miss){G.maxHit=G.maxHit||[0,0];G.maxHit[p]=Math.max(G.maxHit[p]||0,k.dmg);if(G.st)G.st.cur={p,id:a.id};damage(1-p,d,k.dmg,p);if(G.st)G.st.cur=null;}
   if(!k.miss&&!mine(1-p).includes(d)&&abIs(card,'frenesie')&&A.champion===a){
-    const g=heal(a,card.abX);log(`✦ Frénésie : ${card.name} récupère ${g} DEF (${curDef(a)}/${maxDef(a)}).`,'good');}
+    stageSnap(1100);castFxSet(p,a.id,'Capacité',abLabel(card));const g=heal(a,card.abX);log(`✦ Frénésie : ${card.name} récupère ${g} DEF (${curDef(a)}/${maxDef(a)}).`,'good');}
   G.after='end';
   if(kind==='spe') speEffect(p,sp,a,d,k);
   if(!G.pending.some(x=>x.post)) aftermath();
@@ -2213,9 +2221,9 @@ function doAttack(kind){
 function speEffect(p,sp,a,d,k){
   const A=PL(p),D=PL(1-p),aliveA=A.champion===a,survived=D.champion===d;
   const kw=speBase(sp.kw),x=sp.x,L=SPE[sp.kw].name;
-  if(kw==='assaut'&&A.champion===a){damage(p,a,x,1-p,`↩ Recul d'Assaut ${x}`,{self:true});}
+  if(kw==='assaut'&&A.champion===a){stageSnap(1000);damage(p,a,x,1-p,`↩ Recul d'Assaut ${x}`,{self:true});}
   else if(kw==='brasier'){
-    if(!k.miss&&k.dmg>=1&&survived){if(x>=(d.burn||0)){d.burn=x;d.burnName=L;}log(`🔥 ${L} : ${nm(d)} subira ${d.burn} dégât${s_(d.burn)} direct${s_(d.burn)} au début du prochain tour de ${G.names[1-p]}.`);}
+    if(!k.miss&&k.dmg>=1&&survived){if(x>=(d.burn||0)){d.burn=x;d.burnName=L;d.burnSrc=a.id;d.burnP=p;}log(`🔥 ${L} : ${nm(d)} subira ${d.burn} dégât${s_(d.burn)} direct${s_(d.burn)} au début du prochain tour de ${G.names[1-p]}.`);}
     else log(`🔥 ${L} sans effet (aucun dégât, ou cible vaincue).`,'sys');
   }
   else if(kw==='souffle'){
@@ -2237,7 +2245,7 @@ function speEffect(p,sp,a,d,k){
   }
   else if(kw==='absorption'){
     if(k.miss||!survived){log('✦ Absorption sans effet : la cible est vaincue.','sys');return;}
-    damage(1-p,d,x,p,`✦ Absorption ${x}`);
+    stageSnap(1000);castFxSet(p,a.id,'Attaque spé',`${L} ${x}`);damage(1-p,d,x,p,`✦ Absorption ${x}`);
     if(A.champion===a){const g=heal(a,x);log(`✦ Absorption : ${nm(a)} récupère ${g} DEF (${curDef(a)}/${maxDef(a)}).`,'good');}
   }
   else if(kw==='etourdissement'){ if(survived&&!k.miss){d.stunUntil=G.turn+1;log(`✦ Étourdissement : ${nm(d)} ne pourra pas attaquer pendant le prochain tour de ${G.names[1-p]}.`);} }
@@ -2263,7 +2271,7 @@ function flow(){
       const x=CONFIG.maxHand==null?0:cp().hand.length-CONFIG.maxHand;
       if(x>0) G.pending.push({kind:'discard',p:G.cur,n:x,chosen:[]});
       G.after='switch';
-    } else if(a==='switch'){ cp().elan=false; G.cur=1-G.cur; startTurn(); }
+    } else if(a==='switch'){ cp().elan=false; if(mine(1-G.cur).some(c=>c.burn))stageSnap(900); G.cur=1-G.cur; startTurn(); }
   }
 }
 function endRound(w,reason){
@@ -2515,7 +2523,7 @@ function renderMain(){
   { const n=UI.nav.combat.join('/'); document.body.classList.toggle('noscroll',UI.tab==='combat'&&!G&&['','solo','versus','solo/journalier','solo/event','versus/prive'].includes(n)); }
   if(!inMatch){UI.gmenu=false;UI.sheet=null;if(UI.mmodal)UI.mmodal=null;}
   const _ms=$('#modal .mscroll'),_mst=_ms?_ms.scrollTop:0;
-  $('#modal').innerHTML = UI.evZoom&&UI.tab==='params'?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose',null,-1,revOwn(UI.dkview)):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
+  $('#modal').innerHTML = UI.evZoom&&UI.tab==='params'?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkver&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkver]?dkVerHTML(UI.dkver):UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose',null,-1,!!UI.dkviewR):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
     return `<button class="avcir ${sel?'sel':''} ${cur?'cur':''}" data-a="avsel:${a.k||'base'}" aria-label="${a.n}"><span class="shopav">${a.k?avatarHTML(a.k):AVATAR_SVG}</span></button>`;}).join('')}</div>
     ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?logoutModalHTML():UI.detail?renderDetail(UI.detail):UI.colf&&UI.tab==='cartes'?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
@@ -2603,7 +2611,7 @@ function customDef(d){
 }
 function syncCustom(){
   Object.keys(DECKS).forEach(k=>{if(DECKS[k].mine)delete DECKS[k];});
-  ((ACC.p&&ACC.p.custom_decks)||[]).forEach(d=>{const x=customDef(d);x.rev=x.list.map(([id])=>id).filter(revOwn);DECKS['u_'+d.id]=Object.assign(x,{mine:true});});
+  ((ACC.p&&ACC.p.custom_decks)||[]).forEach(d=>{const x=customDef(d);x.rv=rvClean(d.rv&&typeof d.rv==='object'?d.rv:rvDefault(d.cards),d.cards||{});DECKS['u_'+d.id]=Object.assign(x,{mine:true});});
 }
 const myCustomKeys=()=>((ACC.p&&ACC.p.custom_decks)||[]).map(d=>'u_'+d.id).filter(k=>DECKS[k]);
 const deckSize=k=>DECKS[k].list.reduce((t,[,n])=>t+n,0);
@@ -2616,20 +2624,25 @@ function playDecks(){return ownedDecks().concat(ACC.p?myCustomKeys().filter(deck
 // Exemplaires possédés d'une carte (decks préconstruits possédés + cartes des boosters)
 // copies max d'une carte dans un deck perso (l'originale et sa version exclusive comptent ensemble)
 function capOf(id){const D=UI.ded,b=C(id).base||id;let other=0;if(D)Object.entries(D.cards).forEach(([k,n])=>{if(k!==id&&CARDS[k]&&(CARDS[k].base||k)===b)other+=n;});return Math.max(0,Math.min(CUSTOM_COPIES-other,ownedQty(id)));}
+function normQty(id){return ACC.p?+((ACC.p.cards||{})[id])||0:CUSTOM_COPIES;}
+function revQty(id){let n=0;if(ACC.p)ownedDecks().forEach(k=>DECKS[k].list.forEach(([c,q])=>{if(c===id)n+=q;}));return n;}
+// anciens decks sans versions : d'abord les normales, le reste en reverse
+function rvDefault(cards){const o={};Object.entries(cards||{}).forEach(([id,n])=>{const r=Math.min(revQty(id),Math.max(0,n-normQty(id)));if(r>0)o[id]=r;});return o;}
+function rvClean(rv,cards){const o={};Object.entries(rv||{}).forEach(([id,n])=>{n=Math.min(+n||0,+cards[id]||0);if(n>0)o[id]=n;});return o;}
 function revOwn(id){if(!ACC.p)return false;return !(+((ACC.p.cards||{})[id])>0)&&ownedDecks().some(k=>DECKS[k].list.some(([c])=>c===id));}
 function ownedQty(id){if(!ACC.p)return CUSTOM_COPIES;let n=+((ACC.p.cards||{})[id])||0;ownedDecks().forEach(k=>DECKS[k].list.forEach(([c,q])=>{if(c===id)n+=q;}));return n;}
 // Pièce / sleeves d'un deck perso (rien de choisi = modèle de base)
 const coinK=k=>{const r=DECKS[k]&&DECKS[k].custom?(DECKS[k].coin||'piece_base'):k;return /^deck_/.test(r)?r.slice(5):r;};
 const sleeveK=k=>{const r=DECKS[k]&&DECKS[k].custom?(DECKS[k].sleeve||'sleeve_base'):k;return /^deck_/.test(r)?r.slice(5):r;};
 // Échange en ligne : on transmet la composition de son deck perso
-function exportDef(k){const d=DECKS[k];return d&&d.custom?{name:d.name,list:d.list,coin:d.coin,sleeve:d.sleeve,rev:d.rev||[]}:null;}
+function exportDef(k){const d=DECKS[k];return d&&d.custom?{name:d.name,list:d.list,coin:d.coin,sleeve:d.sleeve,rv:d.rv||{}}:null;}
 function importDef(x){
   if(!x||!Array.isArray(x.list)||x.list.length>CUSTOM_SIZE) return null;
   const cards={};let tot=0;
   for(const e of x.list){if(!Array.isArray(e))return null;const [id,n]=e;if(!CARDS[id]||!(n>=1&&n<=CUSTOM_COPIES))return null;cards[id]=(cards[id]||0)+n;tot+=n;}
   if(tot>CUSTOM_SIZE||Object.values(cards).some(n=>n>CUSTOM_COPIES)) return null;
   const d=customDef({name:x.name,cards,coin:x.coin,sleeve:x.sleeve});
-  d.rev=Array.isArray(x.rev)?x.rev.filter(id=>cards[id]):[];
+  d.rv=x.rv&&typeof x.rv==='object'&&!Array.isArray(x.rv)?rvClean(x.rv,cards):{};
   return listOk(d.list)?d:null;
 }
 function regDeckDefs(defs){for(const k in defs||{}) if(!DECKS[k]&&/^[uo]_[a-z0-9]{8}$/.test(k)){const d=importDef(defs[k]);if(d)DECKS[k]=d;}}
@@ -2637,12 +2650,12 @@ function matchDeckDefs(keys){const o={};keys.forEach(k=>{const x=exportDef(k);if
 
 /* ---- éditeur ---- */
 const rid=()=>Array.from({length:8},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');
-function dedFrom(d){return {id:d.id,name:String(d.name).toUpperCase(),cards:Object.assign({},d.cards||{}),coin:d.coin||null,sleeve:d.sleeve||null,box:d.box||null,mat:d.mat||null,icon:d.icon||null};}
+function dedFrom(d){return {id:d.id,name:String(d.name).toUpperCase(),cards:Object.assign({},d.cards||{}),rv:rvClean(d.rv&&typeof d.rv==='object'?d.rv:rvDefault(d.cards),d.cards||{}),coin:d.coin||null,sleeve:d.sleeve||null,box:d.box||null,mat:d.mat||null,icon:d.icon||null};}
 function dedList(){return Object.entries(UI.ded.cards).filter(([,n])=>n>0);}
 function dedTotal(){return dedList().reduce((t,[,n])=>t+n,0);}
 function dedDirty(){const s=(ACC.p.custom_decks||[]).find(d=>d.id===UI.ded.id);
   if(!s){const b=UI.ded;return b.name!==b.name0||!!b.coin||!!b.sleeve||!!b.box||!!b.mat||!!b.icon||dedTotal()>0;} const a=dedFrom(s),b=UI.ded; const norm=c=>JSON.stringify(Object.entries(c).filter(([,n])=>n>0).sort());
-  return a.name!==b.name||a.coin!==b.coin||a.sleeve!==b.sleeve||(a.box||null)!==(b.box||null)||(a.mat||null)!==(b.mat||null)||(a.icon||null)!==(b.icon&&b.cards[b.icon]?b.icon:null)||norm(a.cards)!==norm(b.cards);}
+  return a.name!==b.name||a.coin!==b.coin||a.sleeve!==b.sleeve||(a.box||null)!==(b.box||null)||(a.mat||null)!==(b.mat||null)||(a.icon||null)!==(b.icon&&b.cards[b.icon]?b.icon:null)||norm(a.cards)!==norm(b.cards)||norm(a.rv)!==norm(rvClean(b.rv,b.cards));}
 function renderMesDecks(){
   if(!ACC.p) return `<div class="page ctr">${navHead('cartes','Mes decks')}<div class="box sbox"><p class="muted cap">Connecte-toi à ton compte (Paramètres › Compte) pour créer tes propres decks avec les cartes de ta collection.</p></div></div>`;
   const ks=myCustomKeys(), n=ks.length;
@@ -2679,11 +2692,15 @@ function dkCollHTML(){const D=UI.ded,full=dedTotal()>=CUSTOM_SIZE,pool=Object.ke
     return `<h3>${title}</h3><div class="grid compact c4">${it.map(id=>{const n=D.cards[id]||0,mx=capOf(id),can=n<mx&&!full;
       return `<div class="dkadd ${can?'':'max'} ${revOwn(id)?'rev':''}" data-id="${id}">${cardHTML(id,{cls:'click',attrs:can?`data-a="dkadd:${id}" title="Ajouter un exemplaire"`:''})}<span class="dkn">${n}/${mx}</span></div>`;}).join('')}</div>`;}).join('');}
 // Aperçu du deck : 30 emplacements (cartes triées, puis emplacements vides avec un +)
-function slotCards(){const o=[];DK_GROUPS.forEach(([,f])=>dedList().filter(([id])=>f(id)).sort((a,b)=>C(a[0]).name.localeCompare(C(b[0]).name)).forEach(([id,n])=>{for(let i=0;i<n;i++)o.push(id);}));return o;}
-function slotHTML(id,act){
+function slotCards(){const o=[],rv=UI.ded.rv||{};DK_GROUPS.forEach(([,f])=>dedList().filter(([id])=>f(id)).sort((a,b)=>C(a[0]).name.localeCompare(C(b[0]).name)).forEach(([id,n])=>{const r=Math.min(n,rv[id]||0);for(let i=0;i<n;i++)o.push({id,r:i>=n-r});}));return o;}
+function slotHTML(s,act){const id=s&&s.id,r=s&&s.r;
   if(!id) return `<button class="dslot empty" data-a="${act==='dbopen'?'dbopen':'dbnop'}" aria-label="Emplacement libre"><span>+</span></button>`;
   const c=C(id),col=c.cat==='creature'?TYPES[c.type].color:c.cat==='sort'?'#a371f7':'#8b949e';
-  return `<button class="dslot ${revOwn(id)?'rev':''}" style="--tc:${col}" data-id="${id}" data-a="${act==='dbopen'?'dbopen':'dkrem:'+id}" title="${esc(c.name)}"><span class="sn">${esc(c.name)}</span><span class="ss">${c.cat==='creature'?STARS[c.size]:c.cat==='sort'?'Atout':'Objet'}</span></button>`;}
+  return `<button class="dslot ${r?'rev':''}" style="--tc:${col}" data-id="${id}" data-r="${r?1:0}" data-a="${act==='dbopen'?'dbopen':'dkrem:'+id+':'+(r?1:0)}" title="${esc(c.name)}"><span class="sn">${esc(c.name)}</span><span class="ss">${c.cat==='creature'?STARS[c.size]:c.cat==='sort'?'Atout':'Objet'}</span></button>`;}
+function dkVerHTML(id){const D=UI.ded,n=D.cards[id]||0,r=(D.rv||{})[id]||0,two=n+2<=capOf(id)&&dedTotal()+2<=CUSTOM_SIZE&&n-r<normQty(id)&&r<revQty(id);
+  return `<div class="modal-bg" data-a="dkvernop"><div class="modal dkvm" data-a="nop"><h3 class="xo">Quelle version ?</h3>
+    <div class="dkvc"><button class="dkvo" data-a="dkver:${id}:n"><div class="dcard">${cardArt(id,{})}</div><b class="xo">Normale</b></button><button class="dkvo" data-a="dkver:${id}:r"><div class="dcard">${cardArt(id,{rev:true,cls:'holo'})}</div><b class="xo">Reverse</b></button></div>
+    ${two?`<button class="primary xo dkvb" data-a="dkver:${id}:b">Ajouter les 2</button>`:''}<button class="ghost dkvx" data-a="dkvernop">Annuler</button></div></div>`;}
 function slotsHTML(act){const cs=slotCards();return `<div class="dslots">${Array.from({length:CUSTOM_SIZE},(_,i)=>slotHTML(cs[i],act)).join('')}</div>`;}
 // Page de construction : les 30 emplacements restent en haut, la collection défile en dessous
 const inBuilder=()=>UI.tab==='cartes'&&UI.nav.cartes[3]==='cartes'&&!!UI.ded;
@@ -2972,8 +2989,9 @@ function renderDetail(id){
   info+='</dl>';
   // versions : normale (boosters) et reverse (decks préconstruits, motif zigzag)
   const hasRev=DECK_ORDER.some(k=>DECKS[k].list.some(([x])=>x===id)),ownRev=DECK_ORDER.some(k=>ownsDeck(k)&&DECKS[k].list.some(([x])=>x===id));
-  const ver=hasRev&&(ownRev||UI.colext)&&UI.detVer==='rev'?'rev':'norm',owned=ver==='rev'?ownRev:ownsCard(id);
-  const vsel=hasRev&&(ownRev||UI.colext)?`<div class="dver"><div class="dverb">${[['norm','Normale'],['rev','Reverse']].map(([k,n])=>`<button class="${ver===k?'on':''}" data-a="detver:${k}">${n}</button>`).join('')}</div></div>`:'';
+  const ownNorm=!ACC.p||+((ACC.p.cards||{})[id])>0,both=hasRev&&(UI.colext||(ownRev&&ownNorm));
+  const ver=both?(UI.detVer==='rev'?'rev':'norm'):(hasRev&&ownRev&&!ownNorm?'rev':'norm'),owned=ver==='rev'?ownRev:(UI.colext?ownNorm:ownsCard(id));
+  const vsel=both?`<div class="dver"><div class="dverb">${[['norm','Normale'],['rev','Reverse']].map(([k,n])=>`<button class="${ver===k?'on':''}" data-a="detver:${k}">${n}</button>`).join('')}</div></div>`:'';
   return `<div class="modal-bg" data-a="close"><div class="modal dmodal"><button class="mclose ghost" data-a="close">✕</button>
     <div class="dcard">${cardArt(id,{cls:'tilt'+((c.cat==='creature'&&c.size==='G')||ver==='rev'?' holo':''),rev:ver==='rev'})}</div>${vsel}<h2 class="dname">${esc(c.name)}</h2>${owned?'':`<p class="muted cap" style="margin:-4px 0 10px">${ver==='rev'?'Version reverse non possédée (dans les decks préconstruits)':'Carte non possédée'}</p>`}${info}</div></div>`;
 }
@@ -3697,7 +3715,7 @@ function mBoardCard(p,c,isChamp){
   const drag=isChamp?(canPlayNow(p)&&(canAttack('base')||swapTargets().length)?`data-drag="c:${c.uid}"`:'')
     :rep?`data-drag="r:${c.uid}"`:canPlayNow(p)&&swapOk(c.uid)?`data-drag="b:${c.uid}"`:'';
   const fe=UI.revealAt?Date.now()-UI.revealAt:1e9,fl=fe<750&&!handVisible(p);
-  return `<div class="mcard ${target?'target':''} ${fl?'flipin':''} ${revCard(p,c.id)?'rev':''}" style="--tc:${cardColor(card)};${fl?`animation-delay:-${fe}ms`:''}" data-a="${act}" data-card="${c.id}" data-uid="${c.uid}" ${drag}>${fl?`<i class="flipback" style='${sleeveCSS(G.decks[p])};animation-delay:-${fe}ms'></i>`:''}
+  return `<div class="mcard ${target?'target':''} ${fl?'flipin':''} ${revCard(p,c)?'rev':''}" style="--tc:${cardColor(card)};${fl?`animation-delay:-${fe}ms`:''}" data-a="${act}" data-card="${c.id}" data-uid="${c.uid}" ${drag}>${fl?`<i class="flipback" style='${sleeveCSS(G.decks[p])};animation-delay:-${fe}ms'></i>`:''}
     <div class="mtop"><span>${TYPES[card.type].name}</span><b>${STARS[card.size]}</b></div>
     <div class="mnm">${esc(card.name)}</div>
     ${card.ab?`<div class="mab">✦ ${abLabel(card)}</div>`:''}
@@ -3717,7 +3735,7 @@ function mHandCard(p,h){
     ?`${card.ab?`<div class="mab">✦ ${abLabel(card)}</div>`:''}<div class="msp">⚔ ${speLabel(card)} (${speCost(card.id)}${ASTAR})</div>${badge}<div class="mst"><span class="atk">⚔${card.atk}</span><span class="def">🛡${card.def}</span></div>`
     :`<div class="mtxt">${esc(card.text)}</div>`;
   const drag=setupDrag?`data-drag="s:${h.uid}"`:canPlayNow(p)&&handActions(h).some(a=>a.ok)?`data-drag="h:${h.uid}"`:'';
-  return `<div class="mcard ${cls} ${revCard(p,h.id)?'rev':''}" style="--tc:${cardColor(card)}" data-a="${act}" data-card="${h.id}" ${drag}>
+  return `<div class="mcard ${cls} ${revCard(p,h)?'rev':''}" style="--tc:${cardColor(card)}" data-a="${act}" data-card="${h.id}" ${drag}>
     <div class="mtop"><span>${card.cat==='creature'?TYPES[card.type].name:card.cat==='sort'?'Atout':'Objet'}</span><b>${card.cat==='creature'?STARS[card.size]:''}</b></div>
     <div class="mnm">${esc(card.name)}</div>${body}</div>`;
 }
@@ -3813,7 +3831,7 @@ function renderSheet(){
     if(PL(o).champion===inst&&o===G.cur) btns=atkButtons();
     else if(o===G.cur&&canPlayNow(o)&&PL(o).bench.includes(inst)&&PL(o).champion){const ok=swapTargets().includes(uid);
       btns=`<button class="${ok?'primary':'off'} brow2 bmid" data-a="swap:${uid}" ${ok?'':'disabled'}><span class="bl"><span class="bi">⇄</span>Échanger <small class="bc">(${swapCost(inst)}${ASTAR})</small></span></button>${isHeld(PL(o).champion)?'<div class="why">Champion retenu par une Étreinte ce tour.</div>':''}`;}}
-  return cardView(id,btns,'closesheet',inst,o,revCard(o>=0?o:hp,id));
+  return cardView(id,btns,'closesheet',inst,o,revCard(o>=0?o:hp,inst||PL(hp).hand.find(x=>x.uid===uid)));
 }
 // Bouton paramètres (en bas à gauche) et son menu
 function gearHTML(){
@@ -4216,9 +4234,17 @@ const H = {
   avclose(_,e,el){if(e.target!==el)return;UI.avPick=false;render();},
   shopdecks(){UI.shopTab='perm';UI.shopSub='gen';H.go('params','shop');requestAnimationFrame(()=>{const e=document.getElementById('shopdecks'),hd=document.querySelector('header');if(e)window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-12);});},
   newdeck(){if(!ACC.p||(ACC.p.custom_decks||[]).length>=CUSTOM_MAX)return;const n=(ACC.p.custom_decks||[]).length;
-    UI.ded={id:rid(),name:'MON DECK '+(n+1),cards:{},coin:null,sleeve:null,fresh:true};UI.ded.name0=UI.ded.name;UI.nav.cartes=['decks','mes',UI.ded.id];window.scrollTo(0,0);render();},
-  dkadd(id){const D=UI.ded;if(!D||!CARDS[id])return;const n=D.cards[id]||0;if(n>=capOf(id)||dedTotal()>=CUSTOM_SIZE)return;D.cards[id]=n+1;render();},
-  dkrem(id){const D=UI.ded;if(!D||!D.cards[id])return;D.cards[id]--;if(!D.cards[id])delete D.cards[id];render();},
+    UI.ded={id:rid(),name:'MON DECK '+(n+1),cards:{},rv:{},coin:null,sleeve:null,fresh:true};UI.ded.name0=UI.ded.name;UI.nav.cartes=['decks','mes',UI.ded.id];window.scrollTo(0,0);render();},
+  dkadd(id){const D=UI.ded;if(!D||!CARDS[id])return;const n=D.cards[id]||0;if(n>=capOf(id)||dedTotal()>=CUSTOM_SIZE)return;D.rv=D.rv||{};
+    const r=D.rv[id]||0,canN=n-r<normQty(id),canR=r<revQty(id);
+    if(canN&&canR){UI.dkver=id;return render();} // les 2 versions possédées : on choisit
+    D.cards[id]=n+1;if(!canN)D.rv[id]=r+1;render();},
+  dkver(id,v){const D=UI.ded;UI.dkver=null;if(!D||!CARDS[id])return render();D.rv=D.rv||{};
+    const add=w=>{const n=D.cards[id]||0,r=D.rv[id]||0;if(n>=capOf(id)||dedTotal()>=CUSTOM_SIZE)return;if(w==='r'?r>=revQty(id):n-r>=normQty(id))return;D.cards[id]=n+1;if(w==='r')D.rv[id]=r+1;};
+    if(v==='b'){add('n');add('r');}else add(v==='r'?'r':'n');render();},
+  dkvernop(){UI.dkver=null;render();},
+  dkrem(id,rv){const D=UI.ded;if(!D||!D.cards[id])return;D.rv=D.rv||{};const r=D.rv[id]||0;D.cards[id]--;if(String(rv)==='1'&&r>0)D.rv[id]=r-1;else if(D.rv[id]>D.cards[id])D.rv[id]=D.cards[id];
+    if(!D.cards[id])delete D.cards[id];if(!(D.rv[id]>0))delete D.rv[id];render();},
   dbopen(){if(!UI.ded)return;UI.sortOpen=false;UI.nav.cartes=['decks','mes',UI.ded.id,'cartes'];window.scrollTo(0,0);render();},
   shoptab(k){UI.shopTab=k==='ev'?'ev':'perm';UI.shopSub=null;UI.buyAsk=null;render();},
   shopsub(k){UI.shopSub=k;UI.buyAsk=null;render();},
@@ -4241,7 +4267,7 @@ const H = {
   colcols(n){n=+n;if([3,4,5].includes(n)){UI.colcols=n;try{localStorage.setItem('colcols',n);}catch(_){}render();}},
   colext(){UI.colext=!UI.colext;render();},
   dbcols(n){n=+n;if([3,4,5].includes(n)){UI.dbcols=n;render();}},
-  dkclear(){if(!UI.ded)return;if(UI.buyAsk!=='dkclear'){UI.buyAsk='dkclear';return render();}UI.buyAsk=null;UI.ded.cards={};render();},
+  dkclear(){if(!UI.ded)return;if(UI.buyAsk!=='dkclear'){UI.buyAsk='dkclear';return render();}UI.buyAsk=null;UI.ded.cards={};UI.ded.rv={};render();},
   dbdone(){UI.dbuild=false;render();},
   dbclose(_,e,el){if(e.target!==el)return;UI.dbuild=false;render();},
   dbnop(){},
@@ -4253,11 +4279,11 @@ const H = {
   cosset(k){const x=COS(k,UI.cosPick);if(!UI.ded||!x)return;UI.ded[x.cat]=x.base?null:k;UI.cosPick=null;render();},
   dksave(){const D=UI.ded;if(!ACC.p||!D)return;const name=D.name.replace(/[<>&"'`]/g,'').trim().slice(0,24);if(!name){toast('Donne un nom à ton deck');return;}
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);
-    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);npMark('custom');UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
+    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,rv:rvClean(D.rv,cards),coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);npMark('custom');UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
   dkmenu(){UI.dkmenu=!UI.dkmenu;UI.buyAsk=null;render();},
   dkdup(){const D=UI.ded;if(!ACC.p||!D||(ACC.p.custom_decks||[]).length>=CUSTOM_MAX)return;UI.dkmenu=false;
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);const name=('COPIE '+D.name).slice(0,24);
-    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:rid(),name,cards,coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck dupliqué !');});},
+    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:rid(),name,cards,rv:rvClean(D.rv,cards),coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck dupliqué !');});},
   dkback(){if(!UI.ded)return;if(dedDirty()){UI.dkquit=true;return render();}UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);render();},
   dkstay(_,e,el){if(e&&el&&el.classList.contains('modal-bg')&&e.target!==el)return;UI.dkquit=false;UI.dkquitTo=null;render();},
   dkleave(){UI.dkquit=false;UI.ded=null;const to=UI.dkquitTo;UI.dkquitTo=null;UI.nav.cartes=['decks','mes'];if(to){const [f,...a]=to;return H[f](...a);}window.scrollTo(0,0);render();},
@@ -4326,7 +4352,7 @@ function dispatch(a,args,e,el){
 const LP={t:null,x:0,y:0,until:0};
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.dked .dslot[data-id],.dkbuild .dslot[data-id],.dked .dkadd[data-id],.dkbuild .dkadd[data-id]');
   clearTimeout(LP.t);LP.t=null;if(!el)return;const id=el.dataset.id||el.dataset.a.split(':')[1];LP.x=e.clientX;LP.y=e.clientY;
-  LP.t=setTimeout(()=>{LP.t=null;if(!CARDS[id])return;LP.until=Date.now()+60000;UI.dkview=id;render();},1000);});
+  LP.t=setTimeout(()=>{LP.t=null;if(!CARDS[id])return;LP.until=Date.now()+60000;UI.dkview=id;UI.dkviewR=el.dataset.r!=null?el.dataset.r==='1':revOwn(id);render();},1000);});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{clearTimeout(LP.t);LP.t=null;if(LP.until>Date.now())LP.until=Date.now()+400;}));
 document.addEventListener('pointermove',e=>{if(LP.t&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10){clearTimeout(LP.t);LP.t=null;}});
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.dked .dkadd,.dkbuild .dkadd,.dslot'))e.preventDefault();});
