@@ -1075,7 +1075,7 @@ body.gated .backbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
 .shopsub{display:flex;gap:4px;justify-content:center;margin:-6px 0 14px}
 .shopsub button{position:relative;border:1px solid var(--line);background:none;padding:6px 14px;border-radius:999px;font-size:13px;color:var(--muted)}
 .shopsub button.on{border-color:#fff;color:#fff;background:#ffffff12}
-.evpip{position:absolute;top:3px;right:5px;width:7px;height:7px;border-radius:50%;background:#3fb4ff;box-shadow:0 0 6px #3fb4ff}
+.evpip{position:absolute;top:2px;right:4px;width:10px;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px var(--bg),0 0 6px #ff4d4d99}
 .evban{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0 0 14px;border-radius:16px;border:1px solid #3fb4ff55;
   background:radial-gradient(120% 140% at 0% 0%,#1f6fb8 0,#0b2f5e 55%,#061a36 100%);box-shadow:inset 0 0 0 1px #ffffff10}
 .evbw{width:44px;height:44px;flex:none;border-radius:12px;background:#ffffff1a;display:grid;place-items:center;color:#bfeaff}.evbw svg{width:28px;height:28px}
@@ -1136,8 +1136,8 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .misq{padding:14px 14px 10px}
 .misbar{position:relative;display:flex;justify-content:space-between;align-items:center;margin:2px 0 14px;height:40px}
 .misline{position:absolute;left:26px;right:26px;top:15px;height:4px;border-radius:2px;background:var(--line)}.misline i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),#ffd45c)}
-.mst{position:relative;z-index:1}.mst span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--panel2,#1a1f29);border:2px solid var(--line);color:var(--muted)}
-.mst.on span{background:var(--accent);border-color:var(--accent);color:#111}
+.msb{position:relative;z-index:1}.msb span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--panel2,#1a1f29);border:2px solid var(--line);color:var(--muted)}
+.msb.on span{background:var(--accent);border-color:var(--accent);color:#111}
 .misrew{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px}
 .mistm{font-size:12px;color:var(--muted);margin:10px 0 0;text-align:center}.mistm b{color:#fff}
 .mislist{padding:6px 14px}
@@ -1183,11 +1183,11 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .nprt{font-size:12px;color:var(--muted);flex:none}
 .nprw{flex:1 1 0;display:flex;gap:12px;justify-content:flex-end;font-size:14px}.nprw>span{display:flex;align-items:center;gap:4px}.nprw .rwi{display:inline-flex}.nprw .coin{margin:0}
 .mislist2{padding:0}.mislist2 .misit{grid-template-columns:22px 1fr}
-.mst{display:flex;align-items:center;justify-content:center;width:52px}.mst:not(.last) span{width:22px!important;height:22px!important;margin:0}
-.mst.last{display:grid;place-items:center}.mst.last .evclm{width:36px;height:36px}
-.mst.last .evclm.lock2 circle{stroke:var(--line);stroke-width:1.6;fill:var(--panel2,#1a1f29)}.mst.last .evclm.lock2 path{fill:none;stroke:#5b6273;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mst.last{margin:0}.mst.last>span.evclm,.mst.last>button.evclm{border:0!important;background:none!important;border-radius:50%;padding:0}.mst.last .evclm.got .aick circle{fill:#f2c230}.mst.last .evclm.got .aick path{stroke:#111}.mst.last .evclm{width:40px!important;height:40px!important}.mst.last .evclm svg,.mst.last .aick{width:38px!important;height:38px!important}.mst.last span.evclm{width:36px!important;height:36px!important;margin:0!important}.nprw .jeton,.nprw .rwi svg{width:16px;height:16px}
+.msb{display:flex;align-items:center;justify-content:center;width:52px}.msb:not(.last) span{width:22px!important;height:22px!important;margin:0}
+.msb.last{display:grid;place-items:center}.msb.last .evclm{width:36px;height:36px}
+.msb.last .evclm.lock2 circle{stroke:var(--line);stroke-width:1.6;fill:var(--panel2,#1a1f29)}.msb.last .evclm.lock2 path{fill:none;stroke:#5b6273;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.msb.last{margin:0}.msb.last>span.evclm,.msb.last>button.evclm{border:0!important;background:none!important;border-radius:50%;padding:0}.msb.last .evclm.got .aick circle{fill:#f2c230}.msb.last .evclm.got .aick path{stroke:#111}.msb.last .evclm{width:40px!important;height:40px!important}.msb.last .evclm svg,.msb.last .aick{width:38px!important;height:38px!important}.msb.last span.evclm{width:36px!important;height:36px!important;margin:0!important}.nprw .jeton,.nprw .rwi svg{width:16px;height:16px}
 .misbar{align-items:center}.misline{top:50%!important;transform:translateY(-50%)}
-.misrew2{display:flex;justify-content:flex-end;margin:-4px 0 10px}.misrew2>div{border:1px solid var(--line);border-radius:10px;padding:5px 7px;background:var(--panel2,#1a1f29)}.misrew2>div{width:52px;display:grid;gap:2px;font-size:12.5px}.misrew2>div>span{display:grid;grid-template-columns:16px auto;align-items:center;gap:4px}.misrew2 .rwi{justify-content:center}.misrew2 .rwi{display:inline-flex}.misrew2 .coin{margin:0}
+.misrew2{display:flex;justify-content:flex-end;margin:-4px 0 10px}.misrew2.top{margin:0 -1px 4px}.misrew2>div{border:1px solid var(--line);border-radius:10px;padding:5px 7px;background:var(--panel2,#1a1f29)}.misrew2>div{width:52px;display:grid;gap:2px;font-size:12.5px}.misrew2>div>span{display:grid;grid-template-columns:16px auto;align-items:center;gap:4px}.misrew2 .rwi{justify-content:center}.misrew2 .rwi{display:inline-flex}.misrew2 .coin{margin:0}
 .misq .mislist2{border-top:1px solid var(--line)}
 .card.art .arev{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--bgm) center/100% 100% no-repeat;mask:var(--bgm) center/100% 100% no-repeat;mix-blend-mode:screen;opacity:.7;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 9 L6 3 L12 9 L18 3 L24 9' fill='none' stroke='%23ffffff' stroke-opacity='.4' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/15% auto repeat,radial-gradient(circle at 20% 22%,#ffffff55 0 1.1%,transparent 1.5%),radial-gradient(circle at 80% 70%,#ffffff4d 0 1%,transparent 1.4%),
@@ -1195,7 +1195,7 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .dver{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 2px;font-size:12px;color:var(--muted)}
 .dverb{display:flex;gap:2px;background:var(--panel2,#1a1f29);border:1px solid var(--line);border-radius:10px;padding:2px}
 .dverb button{border:0;background:none;padding:5px 10px;border-radius:8px;font-size:12.5px;color:var(--muted)}.dverb button.on{background:var(--accent);color:#111}
-.mcard.rev{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 9 L6 3 L12 9 L18 3 L24 9' fill='none' stroke='%23ffffff' stroke-opacity='.4' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/26px auto repeat,linear-gradient(115deg,transparent 35%,#ffffff26 48%,#ffe9a833 52%,transparent 65%) 0 0/300% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--tc) 24%,var(--panel2)) 0,var(--panel2) 55%);animation:revmc 4s linear infinite}
+.mcard.rev{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 9 L6 3 L12 9 L18 3 L24 9' fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/14px auto repeat,linear-gradient(115deg,transparent 35%,#ffffff14 48%,#ffe9a81c 52%,transparent 65%) 0 0/300% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--tc) 24%,var(--panel2)) 0,var(--panel2) 55%);animation:revmc 4s linear infinite}
 @keyframes revmc{0%{background-position:0 0,130% 0,0 0}100%{background-position:0 0,-30% 0,0 0}}
 .misit.np3{grid-template-columns:1fr auto 38px}
 .nptr{display:grid;gap:2px;font-size:12px;min-width:46px}.nptr>span{display:grid;grid-template-columns:16px auto;align-items:center;gap:4px}.nptr .rwi{display:flex;justify-content:center}.nptr .coin{margin:0;width:13px;height:13px}.nptr .jeton,.nptr .rwi svg{width:14px;height:14px}.nptr .xpi{font-size:.72em}
@@ -1216,6 +1216,12 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .achbig .abadge2 svg{width:84px;height:84px}
 .achbig .astars{font-size:18px;position:absolute;bottom:-10px;left:0;right:0;text-align:center}
 .achbig{margin:6px 0 16px;animation:efpop .55s cubic-bezier(.2,1.6,.4,1)}
+.dkadd.rev .card,.dslot.rev{position:relative}
+.dslot.rev::after,.dkadd.rev .card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 9 L6 3 L12 9 L18 3 L24 9' fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/14px auto repeat}
+.evexr{display:flex;justify-content:space-between;margin:0 0 4px;min-height:0}
+.evex{width:34px;display:flex;justify-content:center;align-items:flex-end}
+.evexb{display:flex;gap:2px;padding:3px;border:1px solid #3fb4ff66;border-radius:8px;background:#0b2f5e99}
+.evexb .avc{width:26px;height:26px;font-size:14px}.evexb .dkslv,.evexb .dkmat{width:18px;height:27px}
 .evchal{padding:10px 12px}
 .evcap{font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 6px}
 .evch{display:grid;grid-template-columns:1fr auto 42px;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
@@ -1293,7 +1299,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.78.0';
+const APP_VERSION = 'v1.79.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -1654,6 +1660,8 @@ function flipAfter(f0){
     UI.evoUntil=Math.max(UI.evoUntil||0,performance.now()+560);});
 }
 function revDeck(p){const d=G&&G.decks&&DECKS[G.decks[p]];return !!d&&!d.custom;}
+// version d'une carte en match : reverse pour les decks préconstruits, et pour les cartes d'un deck perso obtenues par un deck
+function revCard(p,id){const d=G&&G.decks&&DECKS[G.decks[p]];if(!d)return false;return !d.custom||(d.rev||[]).includes(id);}
 function castFxSet(p,id,t,name){G.fxCast={n:((G.fxCast&&G.fxCast.n)||0)+1,p,id,t,name};}
 function castFx(){
   if(!G||UI.tab!=='combat'||!G.fxCast) return false;
@@ -2507,7 +2515,7 @@ function renderMain(){
   { const n=UI.nav.combat.join('/'); document.body.classList.toggle('noscroll',UI.tab==='combat'&&!G&&['','solo','versus','solo/journalier','solo/event','versus/prive'].includes(n)); }
   if(!inMatch){UI.gmenu=false;UI.sheet=null;if(UI.mmodal)UI.mmodal=null;}
   const _ms=$('#modal .mscroll'),_mst=_ms?_ms.scrollTop:0;
-  $('#modal').innerHTML = UI.evZoom&&UI.tab==='params'?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose'):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
+  $('#modal').innerHTML = UI.evZoom&&UI.tab==='params'?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose',null,-1,revOwn(UI.dkview)):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
     return `<button class="avcir ${sel?'sel':''} ${cur?'cur':''}" data-a="avsel:${a.k||'base'}" aria-label="${a.n}"><span class="shopav">${a.k?avatarHTML(a.k):AVATAR_SVG}</span></button>`;}).join('')}</div>
     ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?logoutModalHTML():UI.detail?renderDetail(UI.detail):UI.colf&&UI.tab==='cartes'?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
@@ -2595,7 +2603,7 @@ function customDef(d){
 }
 function syncCustom(){
   Object.keys(DECKS).forEach(k=>{if(DECKS[k].mine)delete DECKS[k];});
-  ((ACC.p&&ACC.p.custom_decks)||[]).forEach(d=>{DECKS['u_'+d.id]=Object.assign(customDef(d),{mine:true});});
+  ((ACC.p&&ACC.p.custom_decks)||[]).forEach(d=>{const x=customDef(d);x.rev=x.list.map(([id])=>id).filter(revOwn);DECKS['u_'+d.id]=Object.assign(x,{mine:true});});
 }
 const myCustomKeys=()=>((ACC.p&&ACC.p.custom_decks)||[]).map(d=>'u_'+d.id).filter(k=>DECKS[k]);
 const deckSize=k=>DECKS[k].list.reduce((t,[,n])=>t+n,0);
@@ -2608,18 +2616,20 @@ function playDecks(){return ownedDecks().concat(ACC.p?myCustomKeys().filter(deck
 // Exemplaires possédés d'une carte (decks préconstruits possédés + cartes des boosters)
 // copies max d'une carte dans un deck perso (l'originale et sa version exclusive comptent ensemble)
 function capOf(id){const D=UI.ded,b=C(id).base||id;let other=0;if(D)Object.entries(D.cards).forEach(([k,n])=>{if(k!==id&&CARDS[k]&&(CARDS[k].base||k)===b)other+=n;});return Math.max(0,Math.min(CUSTOM_COPIES-other,ownedQty(id)));}
+function revOwn(id){if(!ACC.p)return false;return !(+((ACC.p.cards||{})[id])>0)&&ownedDecks().some(k=>DECKS[k].list.some(([c])=>c===id));}
 function ownedQty(id){if(!ACC.p)return CUSTOM_COPIES;let n=+((ACC.p.cards||{})[id])||0;ownedDecks().forEach(k=>DECKS[k].list.forEach(([c,q])=>{if(c===id)n+=q;}));return n;}
 // Pièce / sleeves d'un deck perso (rien de choisi = modèle de base)
 const coinK=k=>{const r=DECKS[k]&&DECKS[k].custom?(DECKS[k].coin||'piece_base'):k;return /^deck_/.test(r)?r.slice(5):r;};
 const sleeveK=k=>{const r=DECKS[k]&&DECKS[k].custom?(DECKS[k].sleeve||'sleeve_base'):k;return /^deck_/.test(r)?r.slice(5):r;};
 // Échange en ligne : on transmet la composition de son deck perso
-function exportDef(k){const d=DECKS[k];return d&&d.custom?{name:d.name,list:d.list,coin:d.coin,sleeve:d.sleeve}:null;}
+function exportDef(k){const d=DECKS[k];return d&&d.custom?{name:d.name,list:d.list,coin:d.coin,sleeve:d.sleeve,rev:d.rev||[]}:null;}
 function importDef(x){
   if(!x||!Array.isArray(x.list)||x.list.length>CUSTOM_SIZE) return null;
   const cards={};let tot=0;
   for(const e of x.list){if(!Array.isArray(e))return null;const [id,n]=e;if(!CARDS[id]||!(n>=1&&n<=CUSTOM_COPIES))return null;cards[id]=(cards[id]||0)+n;tot+=n;}
   if(tot>CUSTOM_SIZE||Object.values(cards).some(n=>n>CUSTOM_COPIES)) return null;
   const d=customDef({name:x.name,cards,coin:x.coin,sleeve:x.sleeve});
+  d.rev=Array.isArray(x.rev)?x.rev.filter(id=>cards[id]):[];
   return listOk(d.list)?d:null;
 }
 function regDeckDefs(defs){for(const k in defs||{}) if(!DECKS[k]&&/^[uo]_[a-z0-9]{8}$/.test(k)){const d=importDef(defs[k]);if(d)DECKS[k]=d;}}
@@ -2667,13 +2677,13 @@ function renderDeckEditor(id){
 function dkCollHTML(){const D=UI.ded,full=dedTotal()>=CUSTOM_SIZE,pool=Object.keys(CARDS).filter(id=>ownedQty(id)>0);
   return DK_GROUPS.map(([title,f])=>{const it=pool.filter(f).sort((a,b)=>C(a).name.localeCompare(C(b).name));if(!it.length)return'';
     return `<h3>${title}</h3><div class="grid compact c4">${it.map(id=>{const n=D.cards[id]||0,mx=capOf(id),can=n<mx&&!full;
-      return `<div class="dkadd ${can?'':'max'}" data-id="${id}">${cardHTML(id,{cls:'click',attrs:can?`data-a="dkadd:${id}" title="Ajouter un exemplaire"`:''})}<span class="dkn">${n}/${mx}</span></div>`;}).join('')}</div>`;}).join('');}
+      return `<div class="dkadd ${can?'':'max'} ${revOwn(id)?'rev':''}" data-id="${id}">${cardHTML(id,{cls:'click',attrs:can?`data-a="dkadd:${id}" title="Ajouter un exemplaire"`:''})}<span class="dkn">${n}/${mx}</span></div>`;}).join('')}</div>`;}).join('');}
 // Aperçu du deck : 30 emplacements (cartes triées, puis emplacements vides avec un +)
 function slotCards(){const o=[];DK_GROUPS.forEach(([,f])=>dedList().filter(([id])=>f(id)).sort((a,b)=>C(a[0]).name.localeCompare(C(b[0]).name)).forEach(([id,n])=>{for(let i=0;i<n;i++)o.push(id);}));return o;}
 function slotHTML(id,act){
   if(!id) return `<button class="dslot empty" data-a="${act==='dbopen'?'dbopen':'dbnop'}" aria-label="Emplacement libre"><span>+</span></button>`;
   const c=C(id),col=c.cat==='creature'?TYPES[c.type].color:c.cat==='sort'?'#a371f7':'#8b949e';
-  return `<button class="dslot" style="--tc:${col}" data-id="${id}" data-a="${act==='dbopen'?'dbopen':'dkrem:'+id}" title="${esc(c.name)}"><span class="sn">${esc(c.name)}</span><span class="ss">${c.cat==='creature'?STARS[c.size]:c.cat==='sort'?'Atout':'Objet'}</span></button>`;}
+  return `<button class="dslot ${revOwn(id)?'rev':''}" style="--tc:${col}" data-id="${id}" data-a="${act==='dbopen'?'dbopen':'dkrem:'+id}" title="${esc(c.name)}"><span class="sn">${esc(c.name)}</span><span class="ss">${c.cat==='creature'?STARS[c.size]:c.cat==='sort'?'Atout':'Objet'}</span></button>`;}
 function slotsHTML(act){const cs=slotCards();return `<div class="dslots">${Array.from({length:CUSTOM_SIZE},(_,i)=>slotHTML(cs[i],act)).join('')}</div>`;}
 // Page de construction : les 30 emplacements restent en haut, la collection défile en dessous
 const inBuilder=()=>UI.tab==='cartes'&&UI.nav.cartes[3]==='cartes'&&!!UI.ded;
@@ -2681,7 +2691,7 @@ function renderDeckBuilder(){const D=UI.ded,tot=dedTotal(),full=tot>=CUSTOM_SIZE
   // mêmes filtres et tri que dans Collection (sans la recherche), limités aux cartes possédées
   const q=UI.col.q,ow=UI.col.own;UI.col.q='';UI.col.own=[];const pool=colCards().filter(c=>ownedQty(c.id)>0);UI.col.q=q;UI.col.own=ow;
   const grid=pool.map(c=>{const id=c.id,own=ownedQty(id),n=D.cards[id]||0,mx=Math.min(CUSTOM_COPIES,own),can=n<mx&&!full;
-    return `<div class="dkadd ${n?'in':''} ${can?'':'max'}" data-id="${id}">${cardHTML(id,{cls:'click',attrs:can?`data-a="dkadd:${id}" title="Ajouter un exemplaire"`:''})}${n?`<span class="dkin">${n}/${mx}</span>`:''}<span class="dkn">×${own}</span></div>`;}).join('');
+    return `<div class="dkadd ${n?'in':''} ${can?'':'max'} ${revOwn(id)?'rev':''}" data-id="${id}">${cardHTML(id,{cls:'click',attrs:can?`data-a="dkadd:${id}" title="Ajouter un exemplaire"`:''})}${n?`<span class="dkin">${n}/${mx}</span>`:''}<span class="dkn">×${own}</span></div>`;}).join('');
   return `<div class="page ctr dkbuild"><div class="dbtop"><div class="dbhead"><button class="dbback" data-a="back:cartes" aria-label="Retour au deck">‹</button><span class="xo">Cartes du deck</span><button class="ghost dbclr" data-a="dkclear" data-buy="dkclear" ${tot?'':'disabled'}>${UI.buyAsk==='dkclear'?'Confirmer':'Tout retirer'}</button>
       <b class="${full?'full':''}">${tot} / ${CUSTOM_SIZE}</b></div>
     <div class="dslots mini">${(()=>{const cs=slotCards();return Array.from({length:CUSTOM_SIZE},(_,i)=>slotHTML(cs[i],'dbrem')).join('');})()}</div></div>
@@ -2937,7 +2947,7 @@ const RULES_HTML=`
 <li>Les objets restent attachés au combattant quand il change de place.</li>
 <li>Embrasement se résout après le décompte des étoiles ; la victoire est vérifiée une fois toute la résolution terminée.</li></ul>`;
 function renderDetail(id){
-  if(UI.detVerFor!==id){UI.detVerFor=id;UI.detVer='norm';}
+  if(UI.detVerFor!==id){UI.detVerFor=id;UI.detVer=revOwn(id)?'rev':'norm';}
   const c=C(id); let info='<dl class="dinfo">';
   const row=(t,d)=>info+=`<dt>${t}</dt><dd>${d}</dd>`;
   if(c.cat==='creature'){
@@ -3246,7 +3256,7 @@ setInterval(()=>{const a=document.querySelectorAll('.aitm');if(!a.length)return;
 setInterval(()=>{const t=$('#gifttimer');if(!t)return;const nx=giftNext();if(!nx)render();else t.textContent=fmtLeft(nx-Date.now());},1000);
 /* ---- Événements du Shop ---- */
 const EV_AQUA={k:'aqua',name:'Semaine aquatique',start:Date.UTC(2026,11,5,23,0,0),days:7, // 6 déc. 2026 00:00 (Paris) → 13 déc.
-  gifts:[{c:2,p:5},{c:5,p:10},{t:10,p:15},{c:10,p:20},{av:'ev_plongeur',p:30},{t:20,p:40},{cos:['sleeve_ecume','tapis_lagon'],p:50}],
+  gifts:[{c:2,p:5},{c:5,p:10},{t:10,p:15},{c:10,p:20},{av:'ev_plongeur',p:30},{t:20,cos:['sleeve_ecume'],p:40},{cos:['tapis_lagon'],p:50}],
   tokLots:10,tokPrice:20,tokQty:5,deck:'vague',deckPrice:200,packPrice:300,unitPrice:100,
   aiDeck:'vague',
   chal:[{m:3,c:2,p:5},{m:10,c:5,p:10},{m:15,c:10,p:20},{w:3,c:10,p:30},{w:5,c:20,p:50},{w:10,c:30,p:100},{m:20,c:20,p:40},
@@ -3278,6 +3288,7 @@ function evGenHTML(){
   const btn=got.includes(sel)?`<span class="evclm got" aria-label="Récupéré"><svg class="aick" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.6 8.3 7 10.6 11.4 5.6" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:can(sel)?`<button class="evclm can" data-a="evclaim:${sel}" aria-label="Récupérer"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M4.6 8.3 7 10.6 11.4 5.6"/></svg></button>`:'<span class="evclm lock"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span>';
   const note=got.includes(sel)||can(sel)?'':sel===next?`<div class="evlock">Disponible dans ${fmtLeft(msToMidnight())}</div>`:`<div class="evlock">Récupère d'abord le jour ${next}</div>`;
   const gifts=`<div class="dgroup"><h3 class="xo grp">Cadeaux quotidiens</h3><div class="box sbox evgift">
+    <div class="evexr">${[1,2,3,4,5,6,7].map(d=>{const g=EV_AQUA.gifts[d-1],v=g.av?`<span class="evav">${avatarHTML(g.av)}</span>`:g.cos?g.cos.map(k=>`<span class="evcos">${cosVis(COS(k).cat,k)}</span>`).join(''):'';return `<div class="evex ${v?'on':''}">${v?`<div class="evexb">${v}</div>`:''}</div>`;}).join('')}</div>
     <div class="evbar"><div class="evline"><i style="width:${Math.min(100,(nGot/7)*100)}%"></i></div>${steps}</div>
     <div class="evdet"><div class="evdt xo">Jour ${sel}</div><div class="evdg"><div class="evdl">${evGiftRows(g).map(([ic,t])=>`<div class="evrw"><span class="rwi">${ic}</span><span>${t}</span></div>`).join('')}</div>${btn}</div>${note}</div></div></div>`;
   const m=S.m||0,w=S.w||0,cg=S.c||[];
@@ -3434,13 +3445,13 @@ function renderMissions(){
   let body='';
   if(t==='quot'){const m=dmSt(),pts=Math.min(dmPoints(),DM_REW.need),done=m.c;
     const st=done?'got':dmCan()?'can':'lock';
-    const steps=[1,2,3].map(i=>`<div class="mst ${i<=pts?'on':''}"><span></span></div>`).join('')+`<div class="mst last ${pts>=4?'on':''}">${st==='lock'?'<span class="evclm lock2"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M4.6 8.3 7 10.6 11.4 5.6"/></svg></span>':claimIcon(st,'dmclaim')}</div>`;
+    const steps=[1,2,3].map(i=>`<div class="msb ${i<=pts?'on':''}"><span></span></div>`).join('')+`<div class="msb last ${pts>=4?'on':''}">${st==='lock'?'<span class="evclm lock2"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M4.6 8.3 7 10.6 11.4 5.6"/></svg></span>':claimIcon(st,'dmclaim')}</div>`;
     const ok=x=>x.k==='login'||(m[x.k]||0)>=x.n;
     body=`<div class="box sbox misq">
+      <div class="misrew2 top"><div><span><span class="rwi">${COIN}</span><b>${DM_REW.coins}</b></span><span><span class="rwi">${XPI}</span><b>${DM_REW.pts}</b></span></div></div>
       <div class="misbar"><div class="misline"><i style="width:${(pts-1)/3*100}%"></i></div>${steps}</div>
-      <div class="misrew2"><div><span><span class="rwi">${COIN}</span><b>${DM_REW.coins}</b></span><span><span class="rwi">${XPI}</span><b>${DM_REW.pts}</b></span></div></div>
       <div class="mislist mislist2">${DM_LIST.map(x=>{const o=ok(x),have=x.k==='login'?1:Math.min(m[x.k]||0,x.n);
-        return `<div class="misit mq ${o?'ok':''}"><span class="misck">${o?'✓':''}</span><div class="mist"><span>${x.t}</span></div><small class="misn">${x.n>1?`${have} / ${x.n}`:''}</small></div>`;}).join('')}</div>
+        return `<div class="misit mq ${o?'ok':''}"><span class="misck">${o?'✓':''}</span><div class="mist"><span>${x.t}${x.n>1?` <small class="misn">(${have}/${x.n})</small>`:''}</span></div><span></span></div>`;}).join('')}</div>
       <p class="mistm">Refresh dans <b>${untilMidnight()}</b></p></div>`;}
   else if(t==='np'){const n=npSt(),done=n.done||[],got=n.got||[],gt=n.gt||[],cnt=n.c||{};
     const i=[0,1,2].find(k=>!got.includes('s'+(k+1))),S=NP_STEPS[i],st=npStepCan(i)?'can':'lock';
@@ -3686,7 +3697,7 @@ function mBoardCard(p,c,isChamp){
   const drag=isChamp?(canPlayNow(p)&&(canAttack('base')||swapTargets().length)?`data-drag="c:${c.uid}"`:'')
     :rep?`data-drag="r:${c.uid}"`:canPlayNow(p)&&swapOk(c.uid)?`data-drag="b:${c.uid}"`:'';
   const fe=UI.revealAt?Date.now()-UI.revealAt:1e9,fl=fe<750&&!handVisible(p);
-  return `<div class="mcard ${target?'target':''} ${fl?'flipin':''} ${revDeck(p)?'rev':''}" style="--tc:${cardColor(card)};${fl?`animation-delay:-${fe}ms`:''}" data-a="${act}" data-card="${c.id}" data-uid="${c.uid}" ${drag}>${fl?`<i class="flipback" style='${sleeveCSS(G.decks[p])};animation-delay:-${fe}ms'></i>`:''}
+  return `<div class="mcard ${target?'target':''} ${fl?'flipin':''} ${revCard(p,c.id)?'rev':''}" style="--tc:${cardColor(card)};${fl?`animation-delay:-${fe}ms`:''}" data-a="${act}" data-card="${c.id}" data-uid="${c.uid}" ${drag}>${fl?`<i class="flipback" style='${sleeveCSS(G.decks[p])};animation-delay:-${fe}ms'></i>`:''}
     <div class="mtop"><span>${TYPES[card.type].name}</span><b>${STARS[card.size]}</b></div>
     <div class="mnm">${esc(card.name)}</div>
     ${card.ab?`<div class="mab">✦ ${abLabel(card)}</div>`:''}
@@ -3706,7 +3717,7 @@ function mHandCard(p,h){
     ?`${card.ab?`<div class="mab">✦ ${abLabel(card)}</div>`:''}<div class="msp">⚔ ${speLabel(card)} (${speCost(card.id)}${ASTAR})</div>${badge}<div class="mst"><span class="atk">⚔${card.atk}</span><span class="def">🛡${card.def}</span></div>`
     :`<div class="mtxt">${esc(card.text)}</div>`;
   const drag=setupDrag?`data-drag="s:${h.uid}"`:canPlayNow(p)&&handActions(h).some(a=>a.ok)?`data-drag="h:${h.uid}"`:'';
-  return `<div class="mcard ${cls} ${revDeck(p)?'rev':''}" style="--tc:${cardColor(card)}" data-a="${act}" data-card="${h.id}" ${drag}>
+  return `<div class="mcard ${cls} ${revCard(p,h.id)?'rev':''}" style="--tc:${cardColor(card)}" data-a="${act}" data-card="${h.id}" ${drag}>
     <div class="mtop"><span>${card.cat==='creature'?TYPES[card.type].name:card.cat==='sort'?'Atout':'Objet'}</span><b>${card.cat==='creature'?STARS[card.size]:''}</b></div>
     <div class="mnm">${esc(card.name)}</div>${body}</div>`;
 }
@@ -3782,8 +3793,8 @@ function atkButtons(){
   const dg=(k,pari)=>`${k.dmg}${pari?'?':''} Dégât${s_(k.dmg)}`;
   return row('','attack:base',true,'','ATK',0,dg(kb))+(sp?row('','attack:spe',okS,'',esc(speLabel(card)),sc,dg(ks,sp.kw==='pari')):'')+swaps+why;
 }
-function cardView(id,btns,close,inst,p){
-  const c=C(id); let o={cls:'tilt'+(c.cat==='creature'&&c.size==='G'?' holo':'')};
+function cardView(id,btns,close,inst,p,rev){
+  const c=C(id); let o={cls:'tilt'+((c.cat==='creature'&&c.size==='G')||rev?' holo':''),rev:!!rev};
   // état réel en match : DEF restante, ATK avec bonus, étiquettes (objet, Étreint…)
   if(inst){const P=PL(p),atk=baseAtk(inst)+(P.champion===inst&&P.elan?CONFIG.elan:0);
     o.inst={atk,def:curDef(inst),ac:atk>c.atk?'up':'',dc:inst.dmg?'hurt':(maxDef(inst)>c.def?'up':''),tags:boardTags(inst)};}
@@ -3791,8 +3802,8 @@ function cardView(id,btns,close,inst,p){
 }
 // Touche sur une carte en match : la carte en grand, rien d'autre (sauf les attaques sous notre champion)
 function renderSheet(){
-  const uid=UI.sheet; let id=null,btns='';
-  for(let p=0;p<2;p++){const h=PL(p).hand.find(x=>x.uid===uid);if(h&&h.id&&handVisible(p)){id=h.id;
+  const uid=UI.sheet; let id=null,btns='',hp=-1;
+  for(let p=0;p<2;p++){const h=PL(p).hand.find(x=>x.uid===uid);if(h&&h.id&&handVisible(p)){id=h.id;hp=p;
     if(G.phase==='setup'&&!PL(p).ready&&(G.online?p===MY_SEAT:(p===G.cur&&!G.handoff))&&C(h.id).cat==='creature'&&C(h.id).size==='P')
       btns=`<button class="primary" data-a="setdrop:${h.uid}">Poser ce champion</button>`;
     if(canPlayNow(p)) btns=handActions(h).filter(a=>a.ok).map(a=>{const cost=(a.label.match(/\((\d+)\)/)||[])[1];
@@ -3802,7 +3813,7 @@ function renderSheet(){
     if(PL(o).champion===inst&&o===G.cur) btns=atkButtons();
     else if(o===G.cur&&canPlayNow(o)&&PL(o).bench.includes(inst)&&PL(o).champion){const ok=swapTargets().includes(uid);
       btns=`<button class="${ok?'primary':'off'} brow2 bmid" data-a="swap:${uid}" ${ok?'':'disabled'}><span class="bl"><span class="bi">⇄</span>Échanger <small class="bc">(${swapCost(inst)}${ASTAR})</small></span></button>${isHeld(PL(o).champion)?'<div class="why">Champion retenu par une Étreinte ce tour.</div>':''}`;}}
-  return cardView(id,btns,'closesheet',inst,o);
+  return cardView(id,btns,'closesheet',inst,o,revCard(o>=0?o:hp,id));
 }
 // Bouton paramètres (en bas à gauche) et son menu
 function gearHTML(){
