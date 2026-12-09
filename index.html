@@ -1314,7 +1314,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.83.0';
+const APP_VERSION = 'v1.83.1';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -3045,7 +3045,8 @@ function ownsCard(id){if(!ACC.p)return true;if(!OWNC){OWNC=new Set();ownedDecks(
 function setProfile(p){const o=ACC.p;
   // passage de niveau (missions, cadeaux, défis, matchs…) : on garde l'écran « Niveau supérieur » à afficher
   if(o&&p&&(o.id||'')===(p.id||'')){const a=levelOf(o.points).lv,b=levelOf(p.points).lv;if(b>a)UI.lvlUp={from:UI.lvlUp?UI.lvlUp.from:a,to:b};}
-  ACC.p=p||null;OWNC=null;syncCustom();fixPicks();}
+  ACC.p=p||null;
+  if(p&&!UI.npCU&&p.np){UI.npCU=true;setTimeout(()=>{try{npCatchup();}catch(_){}},2500);}OWNC=null;syncCustom();fixPicks();}
 // Compte sans aucun deck jouable : on prévient au lieu de lancer le match
 function noDeck(){if(!ACC.p||playDecks().length)return false;toast('Tu n\'as pas encore de deck');return true;}
 function fixPicks(){const o=playDecks();if(!o.length)return;for(let i=0;i<2;i++){if(!o.includes(UI.pick[i]))UI.pick[i]=o[0];}
@@ -3513,6 +3514,10 @@ let MQ=Promise.resolve();
 function misRpc(fn,args){if(!SB||!ACC.p)return;MQ=MQ.then(()=>SB.rpc(fn,args).then(({data,error})=>{if(!error&&data){setProfile(data);if(!UI.pack&&!UI.packOpening)render();}})).catch(()=>{});}
 function misBump(k){misRpc('mission_bump',{p_kind:k});}
 function npMark(k){const n=npSt();if(!n||(n.done||[]).includes(k))return;n.done=[...(n.done||[]),k];misRpc('np_mark',{p_task:k});}
+// rattrapage : achats faits dans le shop événement avant la correction (photo de profil, jetons)
+function npCatchup(){const n=npSt();if(!n||!ACC.p)return;const d=n.done||[];
+  if(!d.includes('avatar')&&(ACC.p.avatars||[]).some(k=>k!=='ev_plongeur'))npMark('avatar');
+  const S=evSt(),tk=(+S.t||0)*EV_AQUA.tokQty+(+S.t2||0)*20;if(!d.includes('tok20')&&tk>=20)npCount('tok',tk);}
 function npCount(k,v){if(!npSt())return;misRpc('np_count',{p_kind:k,p_n:v||1});}
 function npLevel(){const n=npSt();if(n&&!(n.done||[]).includes('lvl2')&&levelOf(ACC.p.points).lv>=2){n.done=[...(n.done||[]),'lvl2'];misRpc('np_level',{});}}
 function claimIcon(st,a){return st==='got'?`<span class="evclm got" aria-label="Récupéré"><svg class="aick" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.6 8.3 7 10.6 11.4 5.6" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
@@ -4326,7 +4331,7 @@ const H = {
   evzoom(k){UI.evZoom=k&&evZoomIt(k)?k:null;render();},
   evclaim(d){d=+d;if(!ACC.p||!evDay())return;accRun(async()=>{const r=await SB.rpc('ev_claim',{p_day:d});if(r.error)throw r.error;setProfile(r.data);UI.evSel=0;toast(`Cadeau du jour ${d} récupéré !`);});},
   evbuy(k){if(!ACC.p||!evDay())return;const ask={deck_vague:'evdeck',superpack:'evpack'}[k]||('ev'+k);if(UI.buyAsk!==ask){UI.buyAsk=ask;return render();}UI.buyAsk=null;
-    accRun(async()=>{const r=await SB.rpc('ev_buy',{p_item:k});if(r.error)throw r.error;setProfile(r.data);if(k==='deck_vague')npMark('deck');toast(k==='tok'?`+${EV_AQUA.tokQty} jetons booster`:k==='tok20'?'+20 jetons booster':k==='carte_vague'?'Carte exclusive ajoutée à ta collection !':k==='deck_vague'?'Deck Vague débloqué !':k==='superpack'?'Super pack débloqué !':'Objet exclusif débloqué !');});},
+    accRun(async()=>{const r=await SB.rpc('ev_buy',{p_item:k});if(r.error)throw r.error;setProfile(r.data);if(k==='deck_vague')npMark('deck');if(k==='superpack'||EV_AQUA.pack.some(x=>x.k===k&&x.av))npMark('avatar');if(k==='tok'||k==='tok20')npCount('tok',k==='tok'?EV_AQUA.tokQty:20);toast(k==='tok'?`+${EV_AQUA.tokQty} jetons booster`:k==='tok20'?'+20 jetons booster':k==='carte_vague'?'Carte exclusive ajoutée à ta collection !':k==='deck_vague'?'Deck Vague débloqué !':k==='superpack'?'Super pack débloqué !':'Objet exclusif débloqué !');});},
   colcols(n){n=+n;if([3,4,5].includes(n)){UI.colcols=n;try{localStorage.setItem('colcols',n);}catch(_){}render();}},
   colext(){UI.colext=!UI.colext;render();},
   dbcols(n){n=+n;if([3,4,5].includes(n)){UI.dbcols=n;render();}},
