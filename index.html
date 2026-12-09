@@ -1263,7 +1263,7 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 /* carte exclusive : holographisme « vague » et tampon */
 
 .card.art .aevh{position:absolute;inset:0;pointer-events:none;border-radius:inherit;-webkit-mask:var(--bgm) center/100% 100% no-repeat;mask:var(--bgm) center/100% 100% no-repeat;mix-blend-mode:screen;opacity:.75;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14' viewBox='0 0 40 14'%3E%3Cpath d='M0 7 Q10 1 20 7 T40 7' fill='none' stroke='%23d6f7ff' stroke-opacity='.45' stroke-width='1.2'/%3E%3C/svg%3E") 0 0/9% auto repeat,
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='276' viewBox='0 0 200 276'%3E%3Cdefs%3E%3Cpattern id='w' width='18' height='7' patternUnits='userSpaceOnUse' patternTransform='rotate(-35)'%3E%3Cpath d='M0 3.5 Q4.5 .8 9 3.5 T18 3.5' fill='none' stroke='%23d6f7ff' stroke-opacity='.45' stroke-width='.6'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='200' height='276' fill='url(%23w)'/%3E%3C/svg%3E") center/cover no-repeat,
     radial-gradient(circle at 22% 18%,#ffffff55 0 1.2%,transparent 1.6%),radial-gradient(circle at 78% 34%,#ffffff44 0 1%,transparent 1.4%),radial-gradient(circle at 36% 72%,#ffffff40 0 1%,transparent 1.4%),radial-gradient(circle at 84% 82%,#ffffff4d 0 1.1%,transparent 1.5%),
     linear-gradient(125deg,#3fb4ff22 0%,#7ff3ee66 30%,#ffffff55 45%,#c6a8ff55 60%,#3fb4ff33 80%,#7ff3ee44 100%)}
 .card.art.evv{filter:saturate(1.15) brightness(1.06)}
@@ -1307,7 +1307,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.81.2';
+const APP_VERSION = 'v1.82.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -1989,7 +1989,7 @@ function startTurn(){
   G.turn++; G.pturns[G.cur]++; if(G.st&&G.st.pt)G.st.pt[G.cur]++;
   const P=cp();
   P.piedFerme=false; P.garde=0; mine(G.cur).forEach(c=>{c.garde=0;});
-  G.actions=CONFIG.actionsPerTurn; G.evolved=[]; G.phase='actions'; G.after=null;
+  G.actions=CONFIG.actionsPerTurn; G.evolved=[]; G.usedT=[]; G.phase='actions'; G.after=null;
   log(`Tour ${G.turn} · ${G.names[G.cur]}`,'turn');
   if(!drawCard(G.cur)) return lose(G.cur,'deck vide');
   // Début de tour (v1.7) : pioche, puis soins (Soigneuse), puis dégâts (Brasier)
@@ -2117,7 +2117,7 @@ function handActions(h){
     return out;
   }
   const cost=c.cat==='sort'?CONFIG.spellCost:CONFIG.itemCost;
-  let why=A<cost?noA(cost):'', t=null;
+  let why=(G.usedT||[]).includes(c.id)?'Déjà jouée ce tour (1 seule fois par tour)':A<cost?noA(cost):'', t=null;
   if(!why){
     if(c.id==='soin') t=mine(p).map(x=>x.uid);
     else if(c.id==='frappe') t=mine(1-p).map(x=>x.uid);
@@ -2150,7 +2150,7 @@ function doEvolve(uid,tUid){
   onEnter(G.cur,c);
 }
 function doSpell(uid,tUid){
-  const h=takeHand(uid),c=C(h.id),p=G.cur,P=cp(),n=G.names[p];
+  const h=takeHand(uid),c=C(h.id),p=G.cur,P=cp(),n=G.names[p];(G.usedT=G.usedT||[]).push(h.id);
   castFxSet(p,h.id,'use',c.name);
   P.discard.push(h.id); G.actions-=CONFIG.spellCost;
   if(c.id==='soin'){const t=findC(p,tUid),g=heal(t,CONFIG.heal);log(`${n} joue Soin : ${nm(t)} récupère ${g} DEF (${curDef(t)}/${maxDef(t)}).`,'good');}
@@ -2161,7 +2161,7 @@ function doSpell(uid,tUid){
   else if(c.id==='pioche'){log(`${n} joue Pioche.`);for(let i=0;i<2;i++)if(!drawCard(p))return lose(p,'deck vide (Pioche)');}
 }
 function doRenfort(uid,cardId){
-  const h=takeHand(uid),P=cp();
+  const h=takeHand(uid),P=cp();(G.usedT=G.usedT||[]).push(h.id);
   castFxSet(G.cur,h.id,'use',C(h.id).name);
   P.discard.push(h.id); G.actions-=CONFIG.spellCost;
   if(!cardId){shuffle(P.deck);log(`${G.names[G.cur]} joue Renfort : aucun combattant ✯ dans le deck, l'atout est sans effet (deck mélangé).`,'sys');return;}
@@ -2171,7 +2171,7 @@ function doRenfort(uid,cardId){
   onEnter(G.cur,c);
 }
 function doItem(uid,tUid){
-  const h=takeHand(uid),t=findC(G.cur,tUid);
+  const h=takeHand(uid),t=findC(G.cur,tUid);(G.usedT=G.usedT||[]).push(h.id);
   castFxSet(G.cur,h.id,'use',C(h.id).name);
   t.item=h.id; G.actions-=CONFIG.itemCost;
   log(`${G.names[G.cur]} équipe ${nm(t)} de ${C(h.id).name}${h.id==='plastron'?` (${curDef(t)}/${maxDef(t)} DEF)`:''}.`);
@@ -2904,7 +2904,7 @@ const RULES_HTML=`
 <tr><td>Échanger le champion avec un combattant du banc d'un autre type (aucun des deux Neutre)</td><td>2</td></tr>
 <tr><td>Faire évoluer un combattant en jeu</td><td>1</td></tr></table>
 <ul><li>L'attaque de base est gratuite : vous pouvez dépenser vos 3 étoiles puis attaquer. L'attaque spéciale se paie avec les étoiles qui vous restent au moment d'attaquer : gardez-en assez.</li>
-<li>Les étoiles non utilisées sont perdues. Vous pouvez jouer plusieurs atouts dans le même tour.</li>
+<li>Les étoiles non utilisées sont perdues. Vous pouvez jouer plusieurs atouts et objets dans le même tour, mais pas 2 fois la même carte (par exemple, pas 2 Frappe le même tour).</li>
 <li>Le banc a 2 places. Les combattants se posent toujours sur le banc ; le champion change par échange ou après une défaite.</li>
 <li>Le premier joueur n'attaque pas lors de son premier tour.</li></ul>
 <h3>5. Le combat</h3>
@@ -3883,7 +3883,7 @@ function rulesRecap(){
   return `<h3 style="margin-top:0">Rappel des règles</h3>
     <ol style="padding-left:18px;font-size:13px;line-height:1.5">
       <li><b>Début du tour</b> : pioche 1 carte, puis soins (Soigneuse), puis dégâts (Brasier, Spores).</li>
-      <li><b>${CONFIG.actionsPerTurn} étoiles</b> : poser un ✯ (1) · évoluer (1, sur un combattant en jeu depuis le début du tour) · atout ou objet (1) · échange de champion (1 si même type ou Neutre, sinon 2).</li>
+      <li><b>${CONFIG.actionsPerTurn} étoiles</b> : poser un ✯ (1) · évoluer (1, sur un combattant en jeu depuis le début du tour) · atout ou objet (1, une même carte une seule fois par tour) · échange de champion (1 si même type ou Neutre, sinon 2).</li>
       <li><b>Attaque</b> (une fois, termine le tour) : de base, gratuite ; ou spéciale, payée avec les étoiles restantes.</li>
       <li><b>Fin du tour</b> : les effets « jusqu'à la fin du tour » (Élan) s'arrêtent.</li></ol>
     <p style="font-size:13px">Coup = ATK (+Épée, +Élan, + bonus de l'attaque spéciale) +${CONFIG.weakBonus} si faiblesse − réductions (Armure, Garde), minimum 0. Les dégâts directs (Frappe, Éruption, Embrasement, Brasier, Souffle, Épines…) ignorent faiblesse et réductions. Cercle des types : Eau &gt; Feu &gt; Plante &gt; Roche &gt; Électrique &gt; Eau ; le Neutre n'a pas de faiblesse.</p>
@@ -4033,7 +4033,7 @@ function sidePanel(){
   return `<div class="box"><h3 style="margin:0 0 8px">Journal</h3><div class="log">${logHTML}</div></div>
     <div class="box"><details open><summary>Rappel du tour</summary><ol style="padding-left:18px;margin:8px 0 0;font-size:12.5px">
       <li>Début : pioche 1 carte, puis effets de début de tour (Soigneuse : +1 DEF au champion), automatiques.</li>
-      <li>${CONFIG.actionsPerTurn} étoiles : poser un ✯ (1), évoluer (1, les ✯✯ et ✯✯✯ n'arrivent que par évolution), atout ou objet (1), échange de champion (1 si même type ou Neutre, sinon 2).</li>
+      <li>${CONFIG.actionsPerTurn} étoiles : poser un ✯ (1), évoluer (1, les ✯✯ et ✯✯✯ n'arrivent que par évolution), atout ou objet (1, une même carte une seule fois par tour), échange de champion (1 si même type ou Neutre, sinon 2).</li>
       <li>Attaque du champion (facultative, ${atkCost()?atkCost()+' étoile':'gratuite'}) : elle termine le tour.</li>
       <li>Fin : les effets « jusqu'à la fin du tour » (Élan) s'arrêtent.</li></ol>
       <p class="muted" style="font-size:12px;margin:8px 0 0">Coup = ATK (+Épée, +Élan) +${CONFIG.weakBonus} si faiblesse, moins les réductions de dégâts éventuelles (minimum 0). Le défenseur ne riposte jamais. Frappe, Éruption et Embrasement infligent des dégâts directs, sans faiblesse.</p></details></div>
