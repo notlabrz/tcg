@@ -1031,7 +1031,14 @@ body.gated #app{padding-top:0}
 .efrecap .efstats{gap:0;padding:2px 12px;width:min(100%,230px)!important}
 .efrecap .efstats>div{padding:5px 0;font-size:12.5px;border-bottom:1px solid var(--line);align-items:center}
 .efrecap .efstats>div:last-child{border-bottom:0}
-.efst{color:#ffd45c;letter-spacing:1px;font-size:15px}.efst .sv{width:15px;height:15px}
+.efst{color:#ffd45c;letter-spacing:1px;font-size:15px}
+.efrt{width:min(100%,340px);border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12px;margin-top:4px}
+.efrt th,.efrt td{padding:6px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.efrt tbody tr:last-child th,.efrt tbody tr:last-child td{border-bottom:0}
+.efrt tbody th{text-align:left;font-weight:500;color:var(--muted);padding-left:10px}
+.efrt thead th{font-size:10.5px;color:var(--muted);font-weight:800}
+.efrt .eftot{background:#ffffff08;font-weight:700}.efrt thead .eftot{color:var(--text)}
+.efrt .efw{color:#5fd38a}.efrt .efl{color:#ff6b6b}.efrt .efst{font-size:12.5px;letter-spacing:0}.efrt .efsv{margin-left:2px}.efst .sv{width:15px;height:15px}
 .efnone{color:var(--muted)}
 .efol{color:var(--muted);margin:0 0 6px;font-size:12px}
 .eft{font-size:24px;margin:0 0 16px;text-align:center}
@@ -1307,7 +1314,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.82.0';
+const APP_VERSION = 'v1.83.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -1934,10 +1941,16 @@ function newMatch(o){
 }
 // Combattants vus sur le plateau d'un joueur (pour la carte star du match)
 function stSeen(){if(!G.st)return;[0,1].forEach(p=>{const P=PL(p);[...mine(p).map(c=>c.id),...P.discard].forEach(id=>{if(C(id).cat==='creature'&&!G.st.seen[p].includes(id))G.st.seen[p].push(id);});});}
+// stats de la manche qui se termine (différence avec le début de la manche)
+function stRoundCur(w){const S=G.st,r=S.r0||{dmg:[0,0],stars:[0,0],pt:[0,0]},d=k=>[0,1].map(i=>(S[k][i]||0)-(r[k][i]||0));
+  return {n:G.round,w,first:S.rfirst!=null?S.rfirst:G.first,dmg:d('dmg'),stars:d('stars'),pt:d('pt')};}
+function stRound(w){if(!G.st)return;G.st.rounds=G.st.rounds||[];if(G.st.rounds.some(x=>x.n===G.round))return;G.st.rounds.push(stRoundCur(w));}
+function stRounds(){if(!G.st)return [];const a=(G.st.rounds||[]).slice();if(!a.some(x=>x.n===G.round)&&G.st.r0)a.push(stRoundCur(G.lastWinner));return a;}
 function startRound(){
   G.round++; G.turn=0; G.pturns=[0,0]; G.phase='setup'; G.mull=[0,0]; G.evoCount=0; G.start=Date.now();
   G.pending=[]; G.after=null; G.revealed=false; G.setupSel=[[],[]];
   log(`Manche ${G.round} · premier joueur : ${G.names[G.first]}`,'head');
+  if(G.st){G.st.r0={dmg:G.st.dmg.slice(),stars:G.st.stars.slice(),pt:G.st.pt.slice()};G.st.rfirst=G.first;}
   for(let p=0;p<2;p++){
     const P={deck:shuffle(expand(deckList(G.decks[p]))),hand:[],champion:null,bench:[],discard:[],trophies:0,piedFerme:false,elan:false};
     {const dd=DECKS[G.decks[p]];if(dd&&dd.custom&&dd.rv&&Object.keys(dd.rv).length)P.rvl=Object.assign({},dd.rv);}
@@ -2296,7 +2309,7 @@ function flow(){
 }
 function endRound(w,reason){
   G.phase='roundover'; G.handoff=false; G.pending=[]; G.after=null;
-  G.wins[w]++; G.lastWinner=w;
+  G.wins[w]++; G.lastWinner=w; stRound(w);
   HIST.push({round:G.round,decks:`${DECKS[G.decks[0]].name} (${G.names[0]}) contre ${DECKS[G.decks[1]].name} (${G.names[1]})${G.mode==='blitz'?' · Match rapide':''}`,
     j1:G.names[G.first],winner:G.names[w],tours:G.turn,duree:((Date.now()-G.start)/60000).toFixed(1),
     troph:`${PL(0).trophies}–${PL(1).trophies}`,evos:G.evoCount,mull:`${G.mull[0]}/${G.mull[1]}`,reason,notes:''});
@@ -2549,7 +2562,7 @@ function renderMain(){
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
   {const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hdrh',h.offsetHeight+'px');}
   if(inMatch) sizeBoard();
-  {const ef=$('#endfx'),eh=G&&UI.tab==='combat'?renderEndFx():UI.achFx?achFxHTML():'';if(ef&&ef.dataset.k!==eh){ef.dataset.k=eh;ef.innerHTML=eh;}}
+  {const ef=$('#endfx'),eh=G&&UI.tab==='combat'?renderEndFx():UI.lvlUp&&UI.booted!==false?lvlFxHTML():UI.achFx?achFxHTML():'';if(ef&&ef.dataset.k!==eh){ef.dataset.k=eh;ef.innerHTML=eh;}}
   fitArt();
   if(NET.role==='host'&&G&&G.online&&!NOBC) netBroadcast();
 }
@@ -3029,7 +3042,10 @@ function ownedDecks(){return ACC.p?DECK_ORDER.filter(k=>ACC.p.decks.includes(k))
 const ownsDeck=k=>!ACC.p||ACC.p.decks.includes(k)||!!(DECKS[k]&&DECKS[k].mine);
 let OWNC=null;
 function ownsCard(id){if(!ACC.p)return true;if(!OWNC){OWNC=new Set();ownedDecks().forEach(k=>DECKS[k].list.forEach(([c])=>OWNC.add(c)));Object.keys(ACC.p.cards||{}).forEach(c=>OWNC.add(c));}return OWNC.has(id);}
-function setProfile(p){ACC.p=p||null;OWNC=null;syncCustom();fixPicks();}
+function setProfile(p){const o=ACC.p;
+  // passage de niveau (missions, cadeaux, défis, matchs…) : on garde l'écran « Niveau supérieur » à afficher
+  if(o&&p&&(o.id||'')===(p.id||'')){const a=levelOf(o.points).lv,b=levelOf(p.points).lv;if(b>a)UI.lvlUp={from:UI.lvlUp?UI.lvlUp.from:a,to:b};}
+  ACC.p=p||null;OWNC=null;syncCustom();fixPicks();}
 // Compte sans aucun deck jouable : on prévient au lieu de lancer le match
 function noDeck(){if(!ACC.p||playDecks().length)return false;toast('Tu n\'as pas encore de deck');return true;}
 function fixPicks(){const o=playDecks();if(!o.length)return;for(let i=0;i<2;i++){if(!o.includes(UI.pick[i]))UI.pick[i]=o[0];}
@@ -3119,22 +3135,33 @@ function endFxCheck(){
   UI.endSeen=key;
   const me=MY_SEAT,st=G.st||{dmg:[0,0],stars:[0,0]},pt=st.pt||G.pturns||[0,0];
   UI.endFx={key,stage:'res',win:G.lastWinner===me,star:starCard(me),ostar:starCard(1-me),opp:G.names[1-me],oav:(G.avatars&&G.avatars[1-me])||'',odmg:st.dmg[1-me]||0,
+    rounds:G.target>1?stRounds():[],
     stats:{first:(st.first!=null?st.first:G.first)===me,turns:pt[me]||0,stars:st.stars[me]||0,ostars:st.stars[1-me]||0,dmg:st.dmg[me]||0}};
 }
 // Ordre des écrans : résultat → mon récap → récap adverse → récompenses (s'il y en a) → niveau supérieur (s'il y en a)
 function endNextStage(F){const R=ENDREW[F.key];
   if(F.stage==='res') return 'recap';
   if(F.stage==='recap') return 'orecap';
-  if(F.stage==='orecap') return R?'rew':'done';
-  if(F.stage==='rew') return R&&!R.wait&&R.to>R.from?'lvl':'done';
+  if(F.stage==='orecap') return R?'rew':UI.lvlUp?'lvl':'done';
+  if(F.stage==='rew') return UI.lvlUp&&!(R&&R.wait)?'lvl':'done';
   return 'done';}
 function endNext(){const F=UI.endFx;if(!F)return;const R=ENDREW[F.key];
   if(F.stage==='rew'&&R&&R.wait) return;
+  if(F.stage==='lvl') UI.lvlUp=null;
   F.stage=endNextStage(F);
   if(F.stage==='done'){UI.endFx=null;
     // dernier écran : on ferme tout et on revient au menu
     if(G&&G.ai) H.aiback(); else if(G) H.newmatch();}
 }
+function lvlInner(L){const d=L.to-L.from,need=ECO.lvlBase+(L.to-2)*ECO.lvlStep;
+  const rw=(ic,n,t)=>`<div class="efrw"><span class="rwi">${ic}</span><span><b>+${n}</b> ${t}</span></div>`;
+  const a=AVATARS.find(x=>x.k===ACC.p.avatar);
+  return `<div class="efin eflvl"><h2 class="eft xo">Niveau supérieur !</h2><div class="efav">${a?`<i class="avc" style="background:${a.bg}">${a.e}</i>`:'<i class="avimg nr"></i>'}</div><div class="efname xo">${esc(ACC.p.name)}</div>
+      <div class="eflv xo"><span>Niveau ${L.from}</span><b>›</b><span>Niveau ${L.to}</span></div><div class="lvbar eflbar"><i></i></div>
+      <div class="efxp">${need} / ${need} XP</div>
+      <div class="efbox"><div class="efbt xo">Récompenses</div>${rw(COIN,LVL_REW.coins*d,'pièce'+s_(LVL_REW.coins*d))+rw(JETON,LVL_REW.tokens*d,'jetons booster')}</div></div>`;}
+// écran « Niveau supérieur » hors fin de match
+function lvlFxHTML(){if(!UI.lvlUp||!ACC.p)return '';return `<div class="efx st-lvl" data-a="lvlok">${lvlInner(UI.lvlUp)}<div class="eftap xo">Cliquez pour fermer</div></div>`;}
 function renderEndFx(){
   const F=UI.endFx;
   if(!F||!G||G.phase!=='matchover'||F.key!==matchKey()) return '';
@@ -3150,6 +3177,17 @@ function renderEndFx(){
   const head=`<div class="efhead">${av(ACC.p.avatar,ACC.p.name)}<div class="efvs">contre <b>${esc(F.opp)}</b></div><div class="efsep"></div>${res}</div>`;
   let h='';
   if(F.stage==='res') h=`<div class="efin efr">${res}${star(F.star)}</div>`;
+  else if(F.stage==='recap'&&F.rounds&&F.rounds.length>1){const S=F.stats,me=MY_SEAT,RR=F.rounds;
+    const row=(lab,f,tot)=>`<tr><th>${lab}</th>${RR.map(r=>`<td>${f(r)}</td>`).join('')}<td class="eftot">${tot}</td></tr>`;
+    const stn=n=>n>0?`<b class="efst">${n}<span class="efsv">✯</span></b>`:'<span class="efnone">—</span>';
+    h=`<div class="efin efrecap eftop">${head}
+      ${star(F.star,'sm')}<table class="efrt"><thead><tr><th></th>${RR.map(r=>`<th class="xo">Manche ${r.n}</th>`).join('')}<th class="xo eftot">Total</th></tr></thead><tbody>
+        ${row('Résultat',r=>`<b class="${r.w===me?'efw':'efl'}">${r.w===me?'Victoire':'Défaite'}</b>`,`<b>${RR.filter(r=>r.w===me).length}–${RR.filter(r=>r.w!==me).length}</b>`)}
+        ${row('Ordre',r=>r.first===me?'1er':'2e','')}
+        ${row('Tours joués',r=>r.pt[me],S.turns)}
+        ${row('Étoiles gagnées',r=>stn(r.stars[me]),stn(S.stars))}
+        ${row('Étoiles adverses',r=>stn(r.stars[1-me]),stn(S.ostars))}
+        ${row('Dégâts infligés',r=>r.dmg[me],S.dmg)}</tbody></table></div>`;}
   else if(F.stage==='recap'){const S=F.stats;
     h=`<div class="efin efrecap eftop">${head}
       ${star(F.star,'sm')}<div class="efstats">
@@ -3158,6 +3196,10 @@ function renderEndFx(){
         <div><span>Étoiles gagnées</span><b class="efst">${stars(S.stars)}</b></div>
         <div><span>Étoiles adverses</span><b class="efst">${stars(S.ostars)}</b></div>
         <div><span>Dégâts infligés</span><b>${S.dmg} dégât${s_(S.dmg)}</b></div></div></div>`;}
+  else if(F.stage==='orecap'&&F.rounds&&F.rounds.length>1){const RR=F.rounds,o=1-MY_SEAT;
+    h=`<div class="efin efrecap efo eftop">${head}
+      ${star(F.ostar,'sm',"Carte vedette adverse")}<table class="efrt"><thead><tr><th></th>${RR.map(r=>`<th class="xo">Manche ${r.n}</th>`).join('')}<th class="xo eftot">Total</th></tr></thead><tbody>
+        <tr><th>Dégâts infligés</th>${RR.map(r=>`<td>${r.dmg[o]}</td>`).join('')}<td class="eftot">${F.odmg}</td></tr></tbody></table></div>`;}
   else if(F.stage==='orecap')
     h=`<div class="efin efrecap efo eftop">${head}
       ${star(F.ostar,'sm',"Carte vedette adverse")}<div class="efstats"><div><span>Dégâts infligés</span><b>${F.odmg} dégât${s_(F.odmg)}</b></div></div></div>`;
@@ -3166,11 +3208,7 @@ function renderEndFx(){
       (R.match?`<div class="efbox"><div class="efbt xo">Récompenses du match</div>${rw(COIN,R.match.coins,'pièce'+s_(R.match.coins))+rw(XPI,R.match.pts,'points d\'expérience')}</div>`:'')+
       (R.daily?`<div class="efbox"><div class="efbt xo">Récompenses quotidiennes</div>${rw(COIN,R.daily.coins,'pièce'+s_(R.daily.coins))+rw(XPI,R.daily.pts,'points d\'expérience')}</div>`:'')+
       (R.chal&&R.chal.length?`<div class="efbox"><div class="efbt xo">Récompenses de défi</div>${R.chal.map(c=>`<div class="efch"><div class="efcht">✓ ${esc(c.txt)}</div><div class="efchr"><span class="rwi">${COIN}</span><b>+${c.coins}</b><span class="rwi">${XPI}</span><b>+${c.pts}</b></div></div>`).join('')}</div>`:'')}</div>`;
-  else if(F.stage==='lvl'){const d=R.to-R.from,need=ECO.lvlBase+(R.to-2)*ECO.lvlStep;
-    h=`<div class="efin eflvl"><h2 class="eft xo">Niveau supérieur !</h2>${av(ACC.p.avatar,ACC.p.name)}
-      <div class="eflv xo"><span>Niveau ${R.from}</span><b>›</b><span>Niveau ${R.to}</span></div><div class="lvbar eflbar"><i></i></div>
-      <div class="efxp">${need} / ${need} XP</div>
-      <div class="efbox"><div class="efbt xo">Récompenses</div>${rw(COIN,LVL_REW.coins*d,'pièce'+s_(LVL_REW.coins*d))+rw(JETON,LVL_REW.tokens*d,'jetons booster')}</div></div>`;}
+  else if(F.stage==='lvl'){if(!UI.lvlUp)return '';h=lvlInner(UI.lvlUp);}
   const showTap=!(F.stage==='rew'&&(!R||R.wait));
   return `<div class="efx st-${F.stage}${F.stage==='res'?' first':''}" data-a="endfx">${h}${showTap?tap:''}</div>`;
 }
@@ -4228,7 +4266,8 @@ const H = {
   gate(g){UI.gate=['menu','connexion','creer'].includes(g)?g:'menu';ACC.err='';UI.af={deck:'vague',step:1};render();},
   reload(){location.reload();},
   enter(){if(!ACC.ready||!ACC.p)return;UI.booted=true;render();},
-  endfx(_,e){if(e&&e.target.closest&&e.target.closest('.efcw'))return;endNext();render();},
+  endfx(_,e){if(e&&e.target.closest&&e.target.closest('.efcw')&&EFX.moved(e))return;endNext();render();},
+  lvlok(){UI.lvlUp=null;render();},
   logoutask(){UI.logoutAsk=true;render();},
   logoutno(_,e,el){if(el.classList.contains('modal-bg')&&e.target!==el)return;UI.logoutAsk=false;render();},
   acclogout(){UI.logoutAsk=false;accRun(async()=>{if(SB)await SB.auth.signOut();ACC.user=null;setProfile(null);G=null;UI.nav.params=['compte'];UI.tab='home';UI.gate='menu';UI.af={deck:'vague',step:1};});},
@@ -4380,7 +4419,13 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{clearTimeout(LP.t);LP.t=null;if(LP.until>Date.now())LP.until=Date.now()+400;}));
 document.addEventListener('pointermove',e=>{if(LP.t&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10){clearTimeout(LP.t);LP.t=null;}});
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.dked .dkadd,.dkbuild .dkadd,.dslot'))e.preventDefault();});
+// fin de match : un appui n'est ignoré sur la carte que si on l'a fait pivoter (glissé)
+const EFX={x:0,y:0,moved:e=>Math.hypot(e.clientX-EFX.x,e.clientY-EFX.y)>10};
+document.addEventListener('pointerdown',e=>{EFX.x=e.clientX;EFX.y=e.clientY;},true);
 document.addEventListener('click',e=>{
+  // écran de fin : tout appui dans l'écran fait avancer, même si l'écran a été redessiné pendant l'appui
+  {const ef=e.target.closest&&e.target.closest('#endfx');if(ef&&!(e.target.closest('[data-a]')&&e.target.closest('[data-a]')!==ef.firstElementChild)){const a=ef.firstElementChild&&ef.firstElementChild.dataset.a;
+    if(a==='endfx'||a==='lvlok'){LP.until=0;DRAG.suppress=false;e.preventDefault();e.stopPropagation();dispatch(a,[],e,ef.firstElementChild);return;}}}
   if(LP.until>Date.now()){LP.until=0;e.preventDefault();e.stopPropagation();return;}
   if(DRAG.suppress){DRAG.suppress=false;e.preventDefault();e.stopPropagation();return;}
   const el=e.target.closest('[data-a]');
