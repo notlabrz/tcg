@@ -605,8 +605,8 @@ body.dragmode{user-select:none;-webkit-user-select:none}
 .pack{position:relative;width:min(210px,54vw);aspect-ratio:0.5732;filter:drop-shadow(0 14px 26px #000c);transition:transform .15s}
 .pimg{position:absolute;inset:0;background:var(--packimg) center/100% 100% no-repeat}
 .pack::before{content:'';position:absolute;left:0;right:0;top:0;height:7%;background:var(--packimg) top/100% auto no-repeat;z-index:2}
-.pshine{position:absolute;inset:0;z-index:3;-webkit-mask:var(--packimg) center/100% 100% no-repeat;mask:var(--packimg) center/100% 100% no-repeat;background:linear-gradient(115deg,transparent 30%,#ffffff40 45%,transparent 60%);background-size:250% 100%;animation:pshine 3.5s linear infinite}
-@keyframes pshine{from{background-position:120% 0}to{background-position:-130% 0}}
+.pshine{position:absolute;inset:0;z-index:3;-webkit-mask:var(--packimg) center/100% 100% no-repeat;mask:var(--packimg) center/100% 100% no-repeat;background:linear-gradient(115deg,transparent 30%,#ffffff40 45%,transparent 60%);background-size:250% 100%;animation:pshine 4.8s linear infinite}
+@keyframes pshine{from{background-position:200% 0}to{background-position:-133.333% 0}}
 .plogo{font-weight:900;letter-spacing:4px;font-size:22px;text-shadow:0 2px 8px #0008}.plogo span{color:#7fb8ff}
 .pser{font-size:28px;text-shadow:0 3px 10px #0009}.pcnt{font-size:12px;opacity:.85;letter-spacing:1px;text-transform:uppercase}
 .packbtn.can .pack{animation:pbob 2.4s ease-in-out infinite}.packbtn:not(.can) .pack{filter:brightness(.55) drop-shadow(0 14px 26px #000c)}
@@ -1142,7 +1142,7 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .shopnav>.shoptabs:not(.shopsub2) button{font-size:13.5px}
 .mistabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px;scroll-snap-type:x proximity}
 .mistabs::-webkit-scrollbar{display:none}
-.mistabs{padding-top:11px;margin-top:-11px;padding-right:20px}
+.mistabs{padding-top:11px;margin-top:-11px;padding-right:20px;padding-left:16px;scroll-snap-type:none;scroll-padding-left:16px}
 .mistabs button{position:relative;flex:none;white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;color:var(--muted);scroll-snap-align:start}
 .mistabs button.on{background:var(--accent);border-color:var(--accent);color:#111}
 .misq{padding:14px 14px 10px}
@@ -1229,10 +1229,10 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .achbig .astars{font-size:18px;position:absolute;bottom:-10px;left:0;right:0;text-align:center}
 .achbig{margin:6px 0 16px;animation:efpop .55s cubic-bezier(.2,1.6,.4,1)}
 .dkadd.rev .card,.dslot.rev{position:relative}
-.trt.rev .card::after,.dslot.rev::after,.dkadd.rev .card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 9 L6 3 L12 9 L18 3 L24 9' fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/14px auto repeat}
+.dslot.rev::after,.dkadd.rev .card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 9 L6 3 L12 9 L18 3 L24 9' fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/14px auto repeat}
 .evexr{display:flex;justify-content:space-between;margin:0 0 4px;min-height:0}
 .evex{width:34px;display:flex;justify-content:center;align-items:flex-end}
-.evexb{display:flex;gap:2px;padding:0}.evxz{background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit}
+.evexb{display:flex;gap:2px;padding:0;animation:rwflt 2.2s ease-in-out infinite}.evxz{background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit}
 .evexb .avc{width:26px;height:26px;font-size:14px}.evexb .dkslv,.evexb .dkmat{width:18px;height:27px}
 .dkvm{max-width:360px;text-align:center}.dkvm h3{margin:0 0 12px}.dkvc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .dkvo{background:none;border:0;padding:0;color:var(--text);display:flex;flex-direction:column;gap:6px;align-items:center;cursor:pointer}.dkvo .dcard{width:100%;margin:0;pointer-events:none}.dkvo .card.art{width:100%}.dkvo b{font-size:14px}
@@ -1319,6 +1319,56 @@ button.evpi{background:none;border:0;padding:0;color:inherit;cursor:pointer;min-
 .trfxt{text-align:center;font-size:15px;line-height:1.5;margin:0;opacity:0;animation:trft .5s ease 1.6s both}
 @keyframes trft{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .trfx .eft{animation:trft .4s ease both}
+.sermodal{max-width:380px;width:calc(100% - 32px)}.sermodal h3{text-align:center;margin:0 0 12px}
+.sersec{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);margin-bottom:10px}
+.sersec.on{border-color:#ffd45c}
+.serpk{position:relative;flex:none;width:70px;aspect-ratio:.5732;filter:drop-shadow(0 6px 10px #000a)}
+.sertx{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;text-align:left}.sertx b{font-size:18px}.sertx small{color:var(--muted);font-size:12.5px}
+.sersel{margin-top:8px;padding:8px 14px;font-size:13px}.serx{display:block;margin:4px auto 0}
+.pkstack>.pkcur,.pkstack>.pkbh{grid-area:1/1}.pkstack>.pkcur{z-index:2}
+.pkbh{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;transform:translateX(calc(var(--o)*12px));z-index:1;pointer-events:none;filter:brightness(.8)}
+.pkbh .pnewtag{visibility:hidden}.pkbh .card.art{width:var(--pkw,290px)}
+.pkmini{cursor:pointer}.pkendb{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px}.pkendb button{min-width:220px}
+.grid.compact .card.art.prev,.card.art.prev{width:100%;min-height:0;padding:0;border:0;aspect-ratio:777/1072;overflow:hidden;border-radius:4.5%/3.3%;background-size:100% 100%}
+.card.art.prev .aab,.card.art.prev .aad,.card.art.prev .asp,.card.art.prev .asd,.card.art.prev .awk,.card.art.prev .alin,.card.art.prev .aser,.card.art.prev .atx,.card.art.prev .atags,.card.art.prev .aevs{display:none}
+.card.art.prev .an{font-size:9.6cqw!important;max-width:64%;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.02;top:54.2%;transform:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pkmini{width:86px}.pkmini .card.art.prev{width:100%}.pkgrid{max-width:calc(3 * 86px + 2 * 12px)!important}
+@keyframes rwflt{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.misrew2.flt>div{animation:rwflt 2.2s ease-in-out infinite}
+.misrew2.got>div{filter:grayscale(1);opacity:.45}
+.msb.last .evclm.can circle{stroke:#f2c230!important;fill:#0d0f13!important;stroke-width:1.8}
+.msb.last .evclm.can path{stroke:#f2c230!important}
+.msb.last .evclm.can{animation:evpulse3 1.6s ease-in-out infinite}
+@keyframes evpulse3{0%,100%{box-shadow:0 0 0 0 #f2c23055}50%{box-shadow:0 0 0 7px #f2c23000}}
+.misit.ok .misck{background:#4a505c!important;border-color:#4a505c!important;color:#c9ced8!important}
+.misfold{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:4px 0 0;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--muted);font-size:13px}
+.misfold+.mislist{margin-top:10px}
+.mis3{display:flex;align-items:center;gap:10px}.mis3 .mist{flex:1;min-width:0}
+.misbd{display:flex;gap:4px;margin-bottom:2px}.misbd i{width:8px;height:8px;border-radius:50%;border:1.5px solid #5b6273;box-sizing:border-box}.misbd i.on{background:#f2c230;border-color:#f2c230}
+.mis3.ok .evclm.got .aick circle{fill:#4a505c}.mis3.ok .evclm.got .aick path{stroke:#c9ced8}
+.misrwb{flex:none;display:flex;flex-direction:column;gap:2px;padding:5px 8px;border-radius:10px;border:1.5px dashed var(--line);background:none;font-size:12.5px;color:var(--text);min-width:58px}
+.misrwb .misrw{display:grid;gap:2px}.misrwb .misrw>span{display:grid;grid-template-columns:16px auto;align-items:center;gap:4px}.misrwb .rwi{display:inline-flex;justify-content:center}
+.misrwb.lock{opacity:.5}
+.misrwb.can{border:1.5px solid #f2c230;background:#f2c2301a;cursor:pointer;animation:evpulse3 1.6s ease-in-out infinite}
+.evchtm{text-align:center;color:var(--muted);font-size:13px;margin:-4px 0 10px}.evchtm b{color:var(--text)}
+.dbprev{background:none;border:0;padding:0;cursor:zoom-in}
+.dbzoom{flex-direction:column;gap:14px}.dbzin{width:min(72vw,320px)}.dbzin .dbw,.dbzin>.dbox{display:block;width:100%}.dbzin svg.dbox{width:100%;height:auto}
+.cospickgrid .cospk{display:flex!important;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;aspect-ratio:1/1.18;padding:8px 6px!important;width:100%;box-sizing:border-box}
+.cospv{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cospickgrid .cospk small{flex:none;line-height:1.2;text-align:center}
+.dbhead{display:flex;align-items:center;gap:8px}.dbhead2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 2px}.dbprev{display:block!important;margin:0 auto!important}
+.dbcnt{border:1.5px solid var(--line);border-radius:8px;padding:2px 8px;font-size:13px}.dbcnt.full{border-color:#3ddc84;color:#3ddc84}
+.dbclr.red{background:#e5484d!important;border-color:#e5484d!important;color:#fff!important}
+.dbsave{margin-left:auto;padding:7px 12px;font-size:12.5px}
+.dkadd{position:relative}
+.dkvbg{position:fixed;inset:0;z-index:40}
+.dkvpop{position:absolute;left:50%;bottom:calc(100% - 14px);transform:translateX(-50%);z-index:41;display:flex;gap:6px;padding:7px;background:#0d0f13;border:1px solid #5a6480;border-radius:12px;box-shadow:0 8px 22px #000c;animation:dkvin .15s ease-out}
+.dkvpop::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:7px solid transparent;border-top-color:#5a6480}
+@keyframes dkvin{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+.dkvi{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:2px 4px;color:var(--text);cursor:pointer}.dkvi:disabled{opacity:.35}
+.dkvic{position:relative;width:34px;height:45px;display:block}.dkvic svg{width:100%;height:100%;display:block}
+.dkvic b{position:absolute;inset:0;display:grid;place-items:center;font:800 15px/1 Inter,system-ui,sans-serif;color:#fff}
+.dkvi small{font-size:10.5px;color:var(--muted)}
 .evchal{padding:10px 12px}
 .evcap{font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 6px}
 .evch{display:grid;grid-template-columns:1fr auto 42px;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
@@ -1382,11 +1432,11 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 </header>
 <main id="app"></main>
 <nav class="bottombar">
-  <button data-a="tab:home" data-tab="home" title="Home" aria-label="Home"><span class="ic ico" style="--ic:var(--ic-home);--icf:var(--icf-home)"></span></button>
-  <button data-a="tab:cartes" data-tab="cartes" title="Collection" aria-label="Collection"><span class="ic ico" style="--ic:var(--ic-card);--icf:var(--icf-card)"></span></button>
-  <button data-a="tab:combat" data-tab="combat" title="Match" aria-label="Match"><span class="ic ico" style="--ic:var(--ic-versus);--icf:var(--icf-versus)"></span></button>
+  <button data-a="tab:home" data-tab="home" title="Home" aria-label="Home"><span class="ic ico" style="--ic:var(--ic-home);--icf:var(--icf-home)"></span><span class="navpip"></span></button>
+  <button data-a="tab:cartes" data-tab="cartes" title="Collection" aria-label="Collection"><span class="ic ico" style="--ic:var(--ic-card);--icf:var(--icf-card)"></span><span class="navpip"></span></button>
+  <button data-a="tab:combat" data-tab="combat" title="Match" aria-label="Match"><span class="ic ico" style="--ic:var(--ic-versus);--icf:var(--icf-versus)"></span><span class="navpip"></span></button>
   <button data-a="tab:amis" data-tab="amis" title="Amis" aria-label="Amis"><span class="ic ico" style="--ic:var(--ic-amis);--icf:var(--icf-amis)"></span><span class="navpip"></span></button>
-  <button data-a="tab:params" data-tab="params" title="Paramètres" aria-label="Paramètres"><span class="ic ico" style="--ic:var(--ic-gear);--icf:var(--icf-gear)"></span></button>
+  <button data-a="tab:params" data-tab="params" title="Paramètres" aria-label="Paramètres"><span class="ic ico" style="--ic:var(--ic-gear);--icf:var(--icf-gear)"></span><span class="navpip"></span></button>
 </nav>
 <div id="modal"></div>
 <div id="endfx"></div>
@@ -1397,7 +1447,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.84.0';
+const APP_VERSION = 'v1.85.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -1962,6 +2012,8 @@ function cardArt(id,o={}){
   if(c.variant) h+=`<div class="aevh"></div><div class="aevs"><svg viewBox="0 0 24 24" fill="currentColor">${COIN_IC[DECK_COIN[c.variant]||'wave']}</svg>${esc(c.variant.toUpperCase())}</div>`;
   return `<div class="card art ${c.variant?'evv ':''}${o.cls||''}" style="background-image:url(${bgi});--bgm:url(${bgi})" data-card="${id}">${h}</div>`;
 }
+// aperçu compact : l'illustration de la carte avec seulement le nom, l'ATK et la DEF
+function cardPrev(id,o={}){const h=cardArt(id,{cls:'prev '+(o.cls||''),rev:o.rev});return o.attrs?h.replace('<div class="card art','<div '+o.attrs+' class="card art'):h;}
 function cardHTML(id,o={}){
   const c=C(id); let top,body='';
   if(c.cat==='creature'){
@@ -2631,7 +2683,7 @@ function renderMain(){
   const flip0=flipBefore();
   achFxCheck();
   $('#app').innerHTML = UI.tab==='home'?renderHome():UI.tab==='cartes'?renderCartes():UI.tab==='params'?renderParams():UI.tab==='amis'?renderAmis():renderCombat();
-  {const np=$('.bottombar .navpip');if(np){const h=pip(amisN());if(np.innerHTML!==h)np.innerHTML=h;}}
+  {const P={home:ACC.p?misCan()+shopPip():0,params:ACC.p?shopPip():0,amis:amisN()};document.querySelectorAll('.bottombar [data-tab]').forEach(b=>{const x=b.querySelector('.navpip');if(x){const h=pip(P[b.dataset.tab]||0);if(x.innerHTML!==h)x.innerHTML=h;}});}
   flipAfter(flip0);
   render.hk=hk; if(hsl){const m2=$('.mhand');if(m2)m2.scrollLeft=hsl;} // garde la position de la main entre deux affichages du même tour
   const inMatch=UI.tab==='combat'&&!!G; document.body.classList.toggle('inmatch',inMatch);
@@ -2640,7 +2692,8 @@ function renderMain(){
   { const n=UI.nav.combat.join('/'); document.body.classList.toggle('noscroll',UI.tab==='combat'&&!G&&['','solo','versus','solo/journalier','solo/event','versus/prive'].includes(n)); }
   if(!inMatch){UI.gmenu=false;UI.sheet=null;if(UI.mmodal)UI.mmodal=null;}
   const _ms=$('#modal .mscroll'),_mst=_ms?_ms.scrollTop:0;
-  $('#modal').innerHTML = FR.inv.length&&ACC.p&&!frInMatch()?invHTML():UI.trAsk&&UI.tab==='amis'?trAskHTML():UI.frZoom&&UI.tab==='amis'&&CARDS[UI.frZoom.c]?cardView(UI.frZoom.c,UI.frZoom.trade?'<button class="primary xo" data-a="frwant">Proposer un échange</button>':'','frzoomx',null,-1,UI.frZoom.r):UI.frDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="frdelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Retirer cet ami ?</h3><p class="muted">Vos échanges en cours seront annulés.</p><div class="qbtns"><button data-a="frdelno">Non</button><button class="primary xo" data-a="frdel:${UI.frDel}">Oui</button></div></div></div>`:UI.bdDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="bddelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Supprimer ce classeur ?</h3><div class="qbtns"><button data-a="bddelno">Non</button><button class="primary xo" data-a="bddel">Oui</button></div></div></div>`:UI.evZoom&&(UI.tab==='params'||UI.tab==='home')?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkver&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkver]?dkVerHTML(UI.dkver):UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose',null,-1,!!UI.dkviewR):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
+  {const mt=$('#app .mistabs');if(mt&&UI.mtKey===UI.tab+(UI.nav[UI.tab]||[]).join('/'))mt.scrollLeft=UI.mtScroll||0;}
+  $('#modal').innerHTML = UI.serOpen&&UI.tab==='home'&&!UI.pack&&!UI.packAsk?serModalHTML():FR.inv.length&&ACC.p&&!frInMatch()?invHTML():UI.trAsk&&UI.tab==='amis'?trAskHTML():UI.frZoom&&UI.tab==='amis'&&CARDS[UI.frZoom.c]?cardView(UI.frZoom.c,UI.frZoom.trade?'<button class="primary xo" data-a="frwant">Proposer un échange</button>':'','frzoomx',null,-1,UI.frZoom.r):UI.frDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="frdelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Retirer cet ami ?</h3><p class="muted">Vos échanges en cours seront annulés.</p><div class="qbtns"><button data-a="frdelno">Non</button><button class="primary xo" data-a="frdel:${UI.frDel}">Oui</button></div></div></div>`:UI.bdDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="bddelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Supprimer ce classeur ?</h3><div class="qbtns"><button data-a="bddelno">Non</button><button class="primary xo" data-a="bddel">Oui</button></div></div></div>`:UI.evZoom&&(UI.tab==='params'||UI.tab==='home')?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose',null,-1,!!UI.dkviewR):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
     return `<button class="avcir ${sel?'sel':''} ${cur?'cur':''}" data-a="avsel:${a.k||'base'}" aria-label="${a.n}"><span class="shopav">${a.k?avatarHTML(a.k):AVATAR_SVG}</span></button>`;}).join('')}</div>
     ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?logoutModalHTML():UI.detail?renderDetail(UI.detail):UI.colf&&UI.tab==='cartes'?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
@@ -2810,13 +2863,17 @@ function renderDeckEditor(id){
 function dkCollHTML(){const D=UI.ded,full=dedTotal()>=CUSTOM_SIZE,pool=Object.keys(CARDS).filter(id=>ownedQty(id)>0);
   return DK_GROUPS.map(([title,f])=>{const it=pool.filter(f).sort((a,b)=>C(a).name.localeCompare(C(b).name));if(!it.length)return'';
     return `<h3>${title}</h3><div class="grid compact c4">${it.map(id=>{const n=D.cards[id]||0,mx=capOf(id),can=n<mx&&!full;
-      return `<div class="dkadd ${can?'':'max'} ${revOwn(id)?'rev':''}" data-id="${id}">${cardHTML(id,{cls:'click',attrs:can?`data-a="dkadd:${id}" title="Ajouter un exemplaire"`:''})}<span class="dkn">${n}/${mx}</span></div>`;}).join('')}</div>`;}).join('');}
+      return `<div class="dkadd ${can?'':'max'} ${revOwn(id)?'rev':''}" data-id="${id}">${cardPrev(id,{cls:'click',attrs:can?`data-a="dkadd:${id}" title="Ajouter un exemplaire"`:''})}<span class="dkn">${n}/${mx}</span></div>`;}).join('')}</div>`;}).join('');}
 // Aperçu du deck : 30 emplacements (cartes triées, puis emplacements vides avec un +)
 function slotCards(){const o=[],rv=UI.ded.rv||{};DK_GROUPS.forEach(([,f])=>dedList().filter(([id])=>f(id)).sort((a,b)=>C(a[0]).name.localeCompare(C(b[0]).name)).forEach(([id,n])=>{const r=Math.min(n,rv[id]||0);for(let i=0;i<n;i++)o.push({id,r:i>=n-r});}));return o;}
 function slotHTML(s,act){const id=s&&s.id,r=s&&s.r;
   if(!id) return `<button class="dslot empty" data-a="${act==='dbopen'?'dbopen':'dbnop'}" aria-label="Emplacement libre"><span>+</span></button>`;
   const c=C(id),col=c.cat==='creature'?TYPES[c.type].color:c.cat==='sort'?'#a371f7':'#8b949e';
   return `<button class="dslot ${r?'rev':''}" style="--tc:${col}" data-id="${id}" data-r="${r?1:0}" data-a="${act==='dbopen'?'dbopen':'dkrem:'+id+':'+(r?1:0)}" title="${esc(c.name)}"><span class="sn">${esc(c.name)}</span><span class="ss">${c.cat==='creature'?STARS[c.size]:c.cat==='sort'?'Atout':'Objet'}</span></button>`;}
+const VER_IC={n:'<svg viewBox="0 0 24 32" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="29" rx="3" fill="#2a2f3a" stroke="#c9ced8" stroke-width="1.6"/></svg>',
+  r:'<svg viewBox="0 0 24 32" aria-hidden="true"><defs><linearGradient id="vrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ff3ee"/><stop offset="1" stop-color="#c6a8ff"/></linearGradient></defs><rect x="1.5" y="1.5" width="21" height="29" rx="3" fill="#2a2f3a" stroke="url(#vrg)" stroke-width="1.8"/><path d="M3 9l3-3 3 3 3-3 3 3 3-3 3 3M3 26l3-3 3 3 3-3 3 3 3-3 3 3" fill="none" stroke="url(#vrg)" stroke-width="1.2"/></svg>'};
+function dkVerPop(id){const D=UI.ded,n=D.cards[id]||0,r=(D.rv||{})[id]||0,room=n<capOf(id)&&dedTotal()<CUSTOM_SIZE,okN=room&&n-r<normQty(id),okR=room&&r<revQty(id);
+  return `<div class="dkvbg" data-a="dkvernop"></div><div class="dkvpop"><button class="dkvi" data-a="dkver:${id}:n" ${okN?'':'disabled'} aria-label="Normale"><span class="dkvic">${VER_IC.n}<b>${normQty(id)}</b></span><small>Normale</small></button><button class="dkvi" data-a="dkver:${id}:r" ${okR?'':'disabled'} aria-label="Reverse"><span class="dkvic">${VER_IC.r}<b>${revQty(id)}</b></span><small>Reverse</small></button></div>`;}
 function dkVerHTML(id){const D=UI.ded,n=D.cards[id]||0,r=(D.rv||{})[id]||0,two=n+2<=capOf(id)&&dedTotal()+2<=CUSTOM_SIZE&&n-r<normQty(id)&&r<revQty(id);
   return `<div class="modal-bg" data-a="dkvernop"><div class="modal dkvm" data-a="nop"><h3 class="xo">Quelle version ?</h3>
     <div class="dkvc"><button class="dkvo" data-a="dkver:${id}:n"><div class="dcard">${cardArt(id,{})}</div><b class="xo">Normale</b></button><button class="dkvo" data-a="dkver:${id}:r"><div class="dcard">${cardArt(id,{rev:true,cls:'holo'})}</div><b class="xo">Reverse</b></button></div>
@@ -2828,9 +2885,9 @@ function renderDeckBuilder(){const D=UI.ded,tot=dedTotal(),full=tot>=CUSTOM_SIZE
   // mêmes filtres et tri que dans Collection (sans la recherche), limités aux cartes possédées
   const q=UI.col.q,ow=UI.col.own;UI.col.q='';UI.col.own=[];const pool=colCards().filter(c=>ownedQty(c.id)>0);UI.col.q=q;UI.col.own=ow;
   const grid=pool.map(c=>{const id=c.id,own=ownedQty(id),n=D.cards[id]||0,mx=Math.min(CUSTOM_COPIES,own),can=n<mx&&!full;
-    return `<div class="dkadd ${n?'in':''} ${can?'':'max'} ${revOwn(id)?'rev':''}" data-id="${id}">${cardHTML(id,{cls:'click',attrs:can?`data-a="dkadd:${id}" title="Ajouter un exemplaire"`:''})}${n?`<span class="dkin">${n}/${mx}</span>`:''}<span class="dkn">×${own}</span></div>`;}).join('');
-  return `<div class="page ctr dkbuild"><div class="dbtop"><div class="dbhead"><button class="dbback" data-a="back:cartes" aria-label="Retour au deck">‹</button><span class="xo">Cartes du deck</span><button class="ghost dbclr" data-a="dkclear" data-buy="dkclear" ${tot?'':'disabled'}>${UI.buyAsk==='dkclear'?'Confirmer':'Tout retirer'}</button>
-      <b class="${full?'full':''}">${tot} / ${CUSTOM_SIZE}</b></div>
+    return `<div class="dkadd ${n?'in':''} ${can?'':'max'} ${revOwn(id)?'rev':''}" data-id="${id}">${UI.dkver===id?dkVerPop(id):''}${cardPrev(id,{cls:'click',attrs:can?`data-a="dkadd:${id}" title="Ajouter un exemplaire"`:''})}${n?`<span class="dkin">${n}/${mx}</span>`:''}<span class="dkn">×${own}</span></div>`;}).join('');
+  return `<div class="page ctr dkbuild"><div class="dbtop"><div class="dbhead"><span class="xo">Cartes du deck</span><button class="primary xo dbsave" data-a="dbsave">${dedDirty()?'Sauvegarder et retour':'Retour'}</button></div>
+      <div class="dbhead2"><b class="dbcnt ${full?'full':''}">${tot} / ${CUSTOM_SIZE}</b><button class="ghost dbclr ${UI.buyAsk==='dkclear'?'red':''}" data-a="dkclear" data-buy="dkclear" ${tot?'':'disabled'}>${UI.buyAsk==='dkclear'?'Confirmer':'Tout retirer'}</button></div>
     <div class="dslots mini">${(()=>{const cs=slotCards();return Array.from({length:CUSTOM_SIZE},(_,i)=>slotHTML(cs[i],'dbrem')).join('');})()}</div></div>
     <div class="dbtools"><div class="dbcols" role="group" aria-label="Cartes par ligne">${[3,4,5].map(n=>`<button class="${(UI.dbcols||3)===n?'on':''}" data-a="dbcols:${n}">${n}</button>`).join('')}</div><button class="fbtn xo dbfbtn" data-a="colf">Filtres<span id="fcount">${colCountTxt()}</span></button></div>
     <div class="grid compact dbgrid c${UI.dbcols||3}" style="grid-template-columns:repeat(${UI.dbcols||3},minmax(0,1fr))">${grid||'<p class="muted" style="grid-column:1/-1">Aucune carte ne correspond.</p>'}</div></div><div id="sortfab">${sortFab()}</div>`;}
@@ -2840,10 +2897,11 @@ const DECKBOX=[{k:'gris',n:'Grise',c:'#4a5466'},{k:'rouge',n:'Rouge',c:TYPES.feu
   {k:'jaune',n:'Jaune',c:TYPES.electrique.color},{k:'blanc',n:'Blanche',c:'#e6e9ef'},{k:'vert',n:'Verte',c:TYPES.plante.color},{k:'bleu',n:'Bleue',c:TYPES.eau.color},
   {k:'rose',n:'Rose',c:'#e86aa6'}];
 // Dessin d'une deck box ; les decks préconstruits ont la leur, exclusive : couleur du deck et son logo à la place de l'étoile
-function deckBoxSVG(k,o){o=o||{};const c=o.c||(DECKBOX.find(x=>x.k===k)||DECKBOX[0]).c,d=hexMix(c,'#000000',.4),dd=hexMix(c,'#000000',.6),l=hexMix(c,'#ffffff',.35);
-  return `<svg class="dbox" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 15 L44 15 L55 6 L21 6 Z" fill="${l}"/><path d="M44 15 L55 6 L55 50 L44 59 Z" fill="${d}"/>
-    <rect x="10" y="15" width="34" height="44" rx="2.5" fill="${c}"/><rect x="10" y="15" width="34" height="13" rx="2.5" fill="${dd}" opacity=".45"/>
-    <line x1="10" y1="28" x2="44" y2="28" stroke="${dd}" stroke-width="1.3"/><circle cx="27" cy="43.5" r="9.5" fill="${dd}" fill-opacity=".35" stroke="${l}" stroke-width="1.6"/>
+function boxCols(k){const a=String(k||'gris').split('/'),f=x=>(DECKBOX.find(y=>y.k===x)||DECKBOX[0]).k;return [f(a[0]),f(a[1]||a[0])];}
+function deckBoxSVG(k,o){o=o||{};const bc=boxCols(k),col=x=>(DECKBOX.find(y=>y.k===x)||DECKBOX[0]).c,c=o.c||col(bc[1]),c1=o.c||col(bc[0]),d=hexMix(c,'#000000',.4),dd=hexMix(c,'#000000',.6),l=hexMix(c,'#ffffff',.35),d1=hexMix(c1,'#000000',.4),dd1=hexMix(c1,'#000000',.6),l1=hexMix(c1,'#ffffff',.35);
+  return `<svg class="dbox" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 15 L44 15 L55 6 L21 6 Z" fill="${l1}"/><path d="M44 28 L55 19 L55 50 L44 59 Z" fill="${d}"/><path d="M44 15 L55 6 L55 19 L44 28 Z" fill="${d1}"/>
+    <rect x="10" y="15" width="34" height="44" rx="2.5" fill="${c}"/><path d="M12.5 15 H41.5 A2.5 2.5 0 0 1 44 17.5 V28 H10 V17.5 A2.5 2.5 0 0 1 12.5 15 Z" fill="${c1}"/><path d="M12.5 15 H41.5 A2.5 2.5 0 0 1 44 17.5 V28 H10 V17.5 A2.5 2.5 0 0 1 12.5 15 Z" fill="${dd1}" opacity=".45"/>
+    <line x1="10" y1="28" x2="44" y2="28" stroke="${hexMix(c1,'#000000',.6)}" stroke-width="1.3"/><circle cx="27" cy="43.5" r="9.5" fill="${dd}" fill-opacity=".35" stroke="${l}" stroke-width="1.6"/>
     <g transform="translate(20 36.5) scale(.58)" fill="${l}" color="${l}">${o.ic||STAR_P}</g></svg>`;}
 // Deck box avec, à l'avant, la carte choisie comme icône du deck
 function deckBoxCard(box,icon){if(!icon||!CARDS[icon])return deckBoxSVG(box);return `<span class="dbw">${deckBoxSVG(box)}<span class="dbcard">${cardArt(icon,{})}</span></span>`;}
@@ -2858,16 +2916,18 @@ function deckStar(k){const sz={G:3,M:2,P:1},ids=(DECKS[k].list||[]).map(([id])=>
 function cosVis(cat,k){return cat==='coin'?coinStill(k):cat==='mat'?`<div class="dkmat" style='${matCSS(k)}'><i class="mr r1"></i><i class="mr r2"></i><i class="msl a"></i><i class="msl b"></i><i class="msl c"></i><i class="msl d"></i></div>`:`<div class="dkslv" style='${sleeveCSS(k)}'></div>`;}
 function cosPickModal(){
   if(!UI.cosPick||!UI.ded) return '';
-  if(UI.cosPick==='box'){const cur=UI.ded.box||'gris';
+  if(UI.cosPick==='box'){const [ct,cb]=boxCols(UI.ded.box);
+    if(UI.dbZoom) return `<div class="modal-bg dbzoom" data-a="dbzoomx"><div class="dbzin">${deckBoxCard(UI.ded.box,UI.ded.icon&&UI.ded.cards[UI.ded.icon]?UI.ded.icon:null)}</div><p class="muted">Touchez pour fermer</p></div>`;
     const ic=UI.ded.icon&&UI.ded.cards[UI.ded.icon]?UI.ded.icon:null,ids=dedList().map(([id])=>id);
-    return `<div class="modal-bg" data-a="cosclose"><div class="modal avpick dbpick"><h3 class="xo">Deck box</h3><div class="dbprev">${deckBoxCard(UI.ded.box,ic)}</div>
-      <div class="dbsec"><div class="dbsub xo">Couleur</div><div class="dbcolg">${DECKBOX.map((x,i)=>`<button class="dbcol ${x.k===cur?'on':''}" data-a="boxset:${x.k}" aria-label="${x.n}">${deckBoxSVG(x.k)}</button>`).join('')}</div></div>
+    return `<div class="modal-bg" data-a="cosclose"><div class="modal avpick dbpick"><h3 class="xo">Deck box</h3><button class="dbprev" data-a="dbzoom" aria-label="Voir en grand">${deckBoxCard(UI.ded.box,ic)}</button>
+      <div class="dbsec"><div class="dbsub xo">Couleur du haut</div><div class="dbcolg">${DECKBOX.map(x=>`<button class="dbcol ${x.k===ct?'on':''}" data-a="boxset:t:${x.k}" aria-label="${x.n}">${deckBoxSVG(x.k+'/'+cb)}</button>`).join('')}</div></div>
+      <div class="dbsec"><div class="dbsub xo">Couleur du bas</div><div class="dbcolg">${DECKBOX.map(x=>`<button class="dbcol ${x.k===cb?'on':''}" data-a="boxset:b:${x.k}" aria-label="${x.n}">${deckBoxSVG(ct+'/'+x.k)}</button>`).join('')}</div></div>
       <div class="dbsec"><div class="dbsub xo">Carte icône</div>${ids.length?`<div class="dbicons"><button class="dbic none ${ic?'':'on'}" data-a="iconset:">Aucune</button>${ids.map(id=>`<button class="dbic ${id===ic?'on':''}" data-a="iconset:${id}" aria-label="${esc(C(id).name)}">${cardArt(id,{})}</button>`).join('')}</div>`:'<p class="mcap">Ajoute des cartes à ton deck pour choisir sa carte icône.</p>'}</div>
       <button class="primary xo dbok" data-a="cosclose:ok">Valider</button></div></div>`;}
   const cat=UI.cosPick,cur=UI.ded[cat]||'';
   const opts=COSMETICS.filter(x=>x.cat===cat&&(x.base||(ACC.p.cosmetics||[]).includes(x.k)||(x.deck&&(ACC.p.decks||[]).includes(x.deck))));
   return `<div class="modal-bg" data-a="cosclose"><div class="modal avpick"><h3 class="xo">${({coin:'Pièce',sleeve:'Sleeves',mat:'Tapis de jeu'})[cat]} du deck</h3><div class="cospickgrid g3">${opts.map(x=>{const on=(x.base?'':x.k)===cur;
-    return `<button class="cospk ${on?'on':''}" data-a="cosset:${x.k}" aria-label="${x.n}">${cosVis(cat,x.k)}<small>${x.base?'Base':x.n.replace(/^(Pièce|Sleeves|Tapis) /,'').replace(/^./,m=>m.toUpperCase())}</small></button>`;}).join('')}</div>
+    return `<button class="cospk ${on?'on':''}" data-a="cosset:${x.k}" aria-label="${x.n}"><span class="cospv">${cosVis(cat,x.k)}</span><small>${x.base?'Base':x.n.replace(/^(Pièce|Sleeves|Tapis) /,'').replace(/^./,m=>m.toUpperCase())}</small></button>`;}).join('')}</div>
     ${opts.length<2?`<p class="mcap">Achète des ${({coin:'pièces',sleeve:'sleeves',mat:'tapis de jeu'})[cat]} au Shop pour personnaliser ton deck.</p>`:''}</div></div>`;
 }
 function renderCartes(){
@@ -2924,11 +2984,11 @@ function colGridHTML(){
   const n=UI.colcols||3,st=`style="grid-template-columns:repeat(${n},minmax(0,1fr))"`,cls=`grid compact dbgrid c${n}`;
   // vue extension : toutes les cartes, rangées par extension, celles qu'on n'a pas en grisé
   if(UI.colext){const cs=colCards();const h=COL_SERIES.map(se=>{const l=cs.filter(c=>(c.ser||'s1')===se.k);if(!l.length)return'';
-      return `<h3 class="xo grp colser">${esc(se.name)}</h3><div class="${cls}" ${st}>${l.map(c=>cardHTML(c.id,{cls:'click'+(ownsCard(c.id)?'':' nown'),attrs:`data-a="detail:${c.id}"`})).join('')}</div>`;}).join('');
+      return `<h3 class="xo grp colser">${esc(se.name)}</h3><div class="${cls}" ${st}>${l.map(c=>cardPrev(c.id,{cls:'click'+(ownsCard(c.id)?'':' nown'),attrs:`data-a="detail:${c.id}"`})).join('')}</div>`;}).join('');
     return h||'<p class="muted">Aucune carte ne correspond.</p>';}
   // vue normale : uniquement les cartes possédées (par ordre d'obtention par défaut)
   const cs=colCards().filter(c=>ownsCard(c.id));
-  return cs.length?`<div class="${cls}" ${st}>${cs.map(c=>cardHTML(c.id,{cls:'click',attrs:`data-a="detail:${c.id}"`})).join('')}</div>`:'<p class="muted">Aucune carte ne correspond.</p>';
+  return cs.length?`<div class="${cls}" ${st}>${cs.map(c=>cardPrev(c.id,{cls:'click'+(ownsCard(c.id)?'':' nown'),attrs:`data-a="detail:${c.id}"`})).join('')}</div>`:'<p class="muted">Aucune carte ne correspond.</p>';
 }
 function colSel(key,label,opts){const f=UI.col;return `<label>${label}<select data-col="${key}">${opts.map(([v,t])=>`<option value="${v}" ${f[key]===v?'selected':''}>${t}</option>`).join('')}</select></label>`;}
 // Tris : [valeur, icône du bouton rond, libellé]
@@ -2964,7 +3024,7 @@ function renderColFilters(){
 /* ---- onglet Paramètres ---- */
 function renderParams(){
   const nav=UI.nav.params;
-  if(!nav.length) return `<div class="page ctr">${imenu([['go:params:compte','compte','Compte'],['go:params:shop','shop','Shop'],['go:params:actu','actu','Actualités',true],['go:params:regles','regles','Astuces']])}</div>`;
+  if(!nav.length) return `<div class="page ctr">${imenu([['go:params:compte','compte','Compte'],['go:params:shop','shop','Shop',false,pip(shopPip())],['go:params:actu','actu','Actualités',true],['go:params:regles','regles','Astuces']])}</div>`;
   if(nav[0]==='compte') return renderCompte(nav[1]);
   if(nav[0]==='shop') return renderShop();
   return `<div class="page rules">${navHead('params','Astuces')}${rulesAccordion()}</div>`;
@@ -3458,7 +3518,7 @@ function evGenHTML(){
     <div class="evbar"><div class="evline"><i style="width:${Math.min(100,(nGot/7)*100)}%"></i></div>${steps}</div>
     <div class="evdet"><div class="evdt xo">Jour ${sel}</div><div class="evdg"><div class="evdl">${evGiftRows(g).map(([ic,t])=>`<div class="evrw"><span class="rwi">${ic}</span><span>${t}</span></div>`).join('')}</div>${btn}</div>${note}</div></div></div>`;
   const m=S.m||0,w=S.w||0,cg=S.c||[];
-  const chal=`<div class="dgroup"><h3 class="xo grp">Défis événement</h3><div class="box sbox evchal">
+  const chal=`<div class="dgroup"><h3 class="xo grp">Défis événement</h3><p class="evchtm">Fin de l'événement dans <b>${fmtDays(evEnd()-Date.now())}</b></p><div class="box sbox evchal">
     ${[0,1,2,6,7,8,9,10,3,4,5,11].map(i=>[EV_AQUA.chal[i],i]).map(([x,i])=>{const need=x.m||x.w||x.n,have=Math.min(need,evChalHave(x,S)),got=cg.includes(i),ok=have>=need;
       return `<div class="evch ${got?'got':''}"><div class="evcl"><div class="evct">${x.lv?`Jouer ${need} matchs en ${AI_LEVELS.find(L=>L.k===x.lv).n}`:x.m?`Jouer ${need} matchs`:`Gagner ${need} matchs`}</div>
         <div class="evpb2"><i style="width:${have/need*100}%"></i></div><small>${have} / ${need}</small></div>
@@ -3566,7 +3626,7 @@ function packTimerHTML(){
     <p class="ptime mono">${st.next?fmtLeft(st.next-Date.now()):'Réserve pleine'}</p></div>
     ${t?`<div class="ptok" aria-label="${t} jeton${s_(t)} booster">${JETON}<b>${t}</b></div>`:''}</div>`;
 }
-function packVisual(ser,cls){return `<div class="pack ${cls||''}" ${cls?'':`style="animation-delay:-${(Date.now()%2400)/1000}s"`} role="img" aria-label="Booster ${esc(ser.name)}"><i class="pimg"></i><i class="pshine" ${cls?'':`style="animation-delay:-${(Date.now()%3500)/1000}s"`}></i></div>`;}
+function packVisual(ser,cls){return `<div class="pack ${cls||''}" ${cls?'':`style="animation-delay:-${(Date.now()%2400)/1000}s"`} role="img" aria-label="Booster ${esc(ser.name)}"><i class="pimg"></i><i class="pshine" ${cls?'':`style="animation-delay:-${(Date.now()%4800)/1000}s"`}></i></div>`;}
 /* ---- Missions ---- */
 const DM_LIST=[{t:'Se connecter au jeu',k:'login'},{t:'Ouvrir un booster',k:'p',n:1},{t:'Ouvrir 2 boosters',k:'p',n:2},{t:'Ouvrir 3 boosters',k:'p',n:3},
   {t:'Gagner un combat',k:'w',n:1},{t:'Gagner 2 combats',k:'w',n:2},{t:'Gagner 3 combats',k:'w',n:3}];
@@ -3611,6 +3671,7 @@ function npCount(k,v){if(!npSt())return;misRpc('np_count',{p_kind:k,p_n:v||1});}
 function npLevel(){const n=npSt();if(n&&!(n.done||[]).includes('lvl2')&&levelOf(ACC.p.points).lv>=2){n.done=[...(n.done||[]),'lvl2'];misRpc('np_level',{});}}
 function claimIcon(st,a){return st==='got'?`<span class="evclm got" aria-label="Récupéré"><svg class="aick" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.6 8.3 7 10.6 11.4 5.6" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
   :st==='can'?`<button class="evclm can" data-a="${a}" aria-label="Récupérer"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M4.6 8.3 7 10.6 11.4 5.6"/></svg></button>`:'<span class="evclm lock"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span>';}
+{let _mt=0;document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('mistabs')){UI.mtScroll=t.scrollLeft;UI.mtKey=UI.tab+(UI.nav[UI.tab]||[]).join('/');}},true);}
 function renderMissions(){
   if(!ACC.p) return `<div class="page ctr">${navHead('home','Missions')}<div class="box sbox"><p class="muted cap">Connecte-toi pour voir tes missions.</p></div></div>`;
   const tabs=[['quot','Quotidienne',dmN()]];if(npShow())tabs.push(['np','Nouveau joueur',npN()]);if(misShow())MIS_TABS.forEach(([k,n])=>tabs.push([k,n,misTabN(k)]));if(evDay())tabs.push(['ev',EV_AQUA.name,evN()]);
@@ -3622,11 +3683,12 @@ function renderMissions(){
     const steps=[1,2,3].map(i=>`<div class="msb ${i<=pts?'on':''}"><span></span></div>`).join('')+`<div class="msb last ${pts>=4?'on':''}">${st==='lock'?'<span class="evclm lock2"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M4.6 8.3 7 10.6 11.4 5.6"/></svg></span>':claimIcon(st,'dmclaim')}</div>`;
     const ok=x=>x.k==='login'||(m[x.k]||0)>=x.n;
     body=`<div class="box sbox misq">
-      <div class="misrew2 top"><div><span><span class="rwi">${COIN}</span><b>${DM_REW.coins}</b></span><span><span class="rwi">${XPI}</span><b>${DM_REW.pts}</b></span></div></div>
+      <div class="misrew2 top ${done?'got':'flt'}"><div><span><span class="rwi">${COIN}</span><b>${DM_REW.coins}</b></span><span><span class="rwi">${XPI}</span><b>${DM_REW.pts}</b></span></div></div>
       <div class="misbar"><div class="misline"><i style="width:${(pts-1)/3*100}%"></i></div>${steps}</div>
-      <div class="mislist mislist2">${DM_LIST.map(x=>{const o=ok(x),have=x.k==='login'?1:Math.min(m[x.k]||0,x.n);
-        return `<div class="misit mq ${o?'ok':''}"><span class="misck">${o?'✓':''}</span><div class="mist"><span>${x.t}${x.n>1?` <small class="misn">(${have}/${x.n})</small>`:''}</span></div><span></span></div>`;}).join('')}</div>
-      <p class="mistm">Refresh dans <b>${untilMidnight()}</b></p></div>`;}
+      ${done?`<p class="mistm">Récompense récupérée · Refresh dans <b>${untilMidnight()}</b></p><button class="misfold" data-a="dmfold">Missions du jour (${DM_LIST.filter(ok).length}/${DM_LIST.length}) <span class="chev">${UI.dmOpen?'▴':'▾'}</span></button>`:''}
+      ${!done||UI.dmOpen?`<div class="mislist mislist2">${DM_LIST.map(x=>{const o=ok(x),have=x.k==='login'?1:Math.min(m[x.k]||0,x.n);
+        return `<div class="misit mq ${o?'ok':''}"><span class="misck">${o?'✓':''}</span><div class="mist"><span>${x.t}${x.n>1?` <small class="misn">(${have}/${x.n})</small>`:''}</span></div><span></span></div>`;}).join('')}</div>`:''}
+      ${done?'':`<p class="mistm">Refresh dans <b>${untilMidnight()}</b></p>`}</div>`;}
   else if(t==='np'){const n=npSt(),done=n.done||[],got=n.got||[],gt=n.gt||[],cnt=n.c||{};
     const i=[0,1,2].find(k=>!got.includes('s'+(k+1))),S=NP_STEPS[i],st=npStepCan(i)?'can':'lock';
     const rwl=(c,j,x)=>[c?`<span><span class="rwi">${COIN}</span><b>${c}</b></span>`:'',j?`<span><span class="rwi">${JETON}</span><b>${j}</b></span>`:'',x?`<span><span class="rwi">${XPI}</span><b>${x}</b></span>`:''].join('');
@@ -3644,28 +3706,34 @@ function renderMissions(){
 function renderHome(){
   if(UI.nav.home[0]==='missions') return renderMissions();
   const ser=SERIES.find(x=>x.k===UI.series)||SERIES[0], can=!!ACC.p&&canOpen();
-  const menu=UI.serOpen?`<div class="sortbg" data-a="sermenu"></div><div class="sermenu">${SERIES.map(x=>`<button class="${x.k===ser.k?'on':''}" data-a="setser:${x.k}">${esc(x.name)}</button>`).join('')}</div>`:'';
   return `<div class="page ctr home">
-    ${menu}<button class="serbtn xo" data-a="sermenu">Extension <span class="chev">▾</span></button>
+    <button class="serbtn xo" data-a="sermenu">Extension <span class="chev">▾</span></button>
     <div class="hpack"><button class="packbtn ${can?'can':''}" data-a="packask" aria-label="Pack ${esc(ser.name)}">${packVisual(ser)}</button>
       <div id="ptimer">${packTimerHTML()}</div>
       <div class="hbtns"><button class="xo" data-a="go:params:shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Shop${pip(shopPip())}</button><button class="xo" data-a="go:home:missions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m8.5 11 1.6 1.6L13 9.7"/><path d="M8.5 16.5h7"/></svg>Missions${pip(misCan())}</button></div>${accMsg()}</div></div>`;
 }
+// Fenêtre des extensions : booster, nom, cartes possédées, sélection
+function serModalHTML(){const cur=(SERIES.find(x=>x.k===UI.series)||SERIES[0]).k;
+  return `<div class="modal-bg" data-a="sermenu"><div class="modal sermodal" data-a="nop"><h3 class="xo">Extensions</h3>${SERIES.map(x=>{const l=Object.values(CARDS).filter(c=>(c.ser||'s1')===x.k),own=l.filter(c=>ownsCard(c.id)).length;
+    return `<div class="sersec ${x.k===cur?'on':''}"><div class="serpk"><i class="pimg"></i></div><div class="sertx"><b class="xo">${esc(x.name)}</b><small>${own}/${l.length} cartes</small>
+      ${x.k===cur?'<button class="ghost sersel" disabled>Extension sélectionnée</button>':`<button class="primary xo sersel" data-a="setser:${x.k}">Sélectionner l'extension</button>`}</div></div>`;}).join('')}
+    <button class="ghost serx" data-a="sermenu">Fermer</button></div></div>`;}
 function renderPackAsk(){const ser=SERIES.find(x=>x.k===UI.series)||SERIES[0],op=UI.packOpening;
   return `<div class="modal-bg pkbg pkask ${op?'opening':''}" ${op?'':'data-a="packcancel"'}><div class="pkaskin"><div class="pkanim">${op?'<i class="pkfly bk" style="--o:4"></i><i class="pkfly bk" style="--o:3"></i><i class="pkfly bk" style="--o:2"></i><i class="pkfly bk" style="--o:1"></i><i class="pkfly f1"></i>':''}${packVisual(ser,'ask')}</div>
-    <button class="primary xo pkgo" data-a="openpack" ${op?'disabled':''} ${ACC.p?'style="line-height:1.15;padding:9px 26px"':''}>${ACC.p&&!packState().avail?`Ouvrir<small class="pkgosub">avec les jetons booster (${PACK.tokens} jetons)</small>`:ACC.p?`Ouvrir<small class="pkgosub">un booster gratuit (${packState().avail}/${PACK.max})</small>`:'Ouvrir'}</button></div></div>`;}
+    <button class="primary xo pkgo" data-a="openpack" ${op?'disabled':''} ${ACC.p?'style="line-height:1.15;padding:9px 26px"':''}>${ACC.p&&!packState().avail?`Ouvrir<small class="pkgosub">pour ${PACK.tokens} jetons (${ACC.p.tokens||0})</small>`:ACC.p?`Ouvrir<small class="pkgosub">un booster gratuit (${packState().avail}/${PACK.max})</small>`:'Ouvrir'}</button></div></div>`;}
 // Taille unique des cartes de l'ouverture (carte révélée, cartes de dos, fin de l'animation), mesurée sur l'écran réel
 function pkSize(){const w=Math.round(Math.min(290,innerWidth*.66,(innerHeight-200)*.725));document.documentElement.style.setProperty('--pkw',w+'px');return w;}
 pkSize();addEventListener('resize',()=>{if(!UI.pack&&!UI.packOpening)pkSize();});
 // Fenêtre d'ouverture : 5 cartes empilées, on touche pour révéler la suivante
 function renderPackOpen(){
   const P=UI.pack; if(!P) return '';
-  if(P.i>=P.cards.length) return `<div class="modal-bg pkbg"><div class="pkend"><h3 class="xo">Résumé d'ouverture</h3>
-    <div class="pkgrid">${P.cards.map((id,j)=>`<div class="pkmini">${cardHTML(id,{cls:'mini'})}${P.isNew[j]?'<span class="pnew">Nouveau</span>':''}</div>`).join('')}</div>
-    <button class="primary xo" data-a="packdone">Terminer</button></div></div>`;
+  if(P.i>=P.cards.length){if(UI.pkZoom&&CARDS[UI.pkZoom])return cardView(UI.pkZoom,'','pkzoomx');
+    return `<div class="modal-bg pkbg"><div class="pkend"><h3 class="xo">Résumé d'ouverture</h3>
+    <div class="pkgrid">${P.cards.map((id,j)=>`<div class="pkmini" data-a="pkzoom:${id}">${cardPrev(id,{cls:'click'})}${P.isNew[j]?'<span class="pnew">Nouveau</span>':''}</div>`).join('')}</div>
+    <div class="pkendb">${canOpen()?'<button class="primary xo" data-a="pkagain">Ouvrir un autre booster</button>':''}<button class="${canOpen()?'ghost':'primary xo'}" data-a="packdone">Retour à home</button></div></div></div>`;}
   const left=P.cards.length-P.i, id=P.cards[P.i], wow=left===1&&C(id).cat==='creature'&&C(id).size==='G';
   return `<div class="modal-bg pkbg ${wow?'pkwow':''}" data-a="packnext">${wow?'<div class="wowbg"></div><div class="wowrays"></div><div class="wowsp"></div>':''}<div class="pkstack">
-    ${Array.from({length:Math.min(left-1,4)},(_,j)=>`<div class="pkback" style="--o:${j+1}"></div>`).reverse().join('')}
+    ${Array.from({length:Math.min(left-1,4)},(_,j)=>`<div class="pkbh" style="--o:${j+1}"><span class="pnewtag off">Nouveau</span>${cardArt(P.cards[P.i+j+1],{})}</div>`).reverse().join('')}
     <div class="pkcur" data-a="packnext"><span class="pnewtag ${P.isNew[P.i]?'':'off'}">Nouveau</span>${cardArt(id,{})}</div></div></div>`;
 }
 // Ouverture en déchirant : glisser le long de la bande crantée du haut du booster
@@ -3682,9 +3750,13 @@ document.addEventListener('pointerup',()=>{if(TEAR.x0==null)return;if(TEAR.el){[
 const PSW={x:null,y:null};
 document.addEventListener('pointerdown',e=>{PSW.x=UI.pack&&e.target.closest&&e.target.closest('.pkbg')?e.clientX:null;PSW.y=e.clientY;},true);
 document.addEventListener('pointermove',e=>{if(PSW.x==null||!UI.pack)return;const c=$('.pkcur');if(c)c.style.transform=`translateX(${e.clientX-PSW.x}px) rotate(${(e.clientX-PSW.x)/25}deg)`;},true);
+// la dernière carte reste affichée au moins 1 seconde
+function pkCanNext(){const P=UI.pack;return !(P&&P.i===P.cards.length-1&&Date.now()-(P.lastAt||0)<1000);}
+function pkStep(){const P=UI.pack;P.i++;if(P.i===P.cards.length-1)P.lastAt=Date.now();}
 document.addEventListener('pointerup',e=>{if(PSW.x==null||!UI.pack)return;const dx=e.clientX-PSW.x;PSW.x=null;const c=$('.pkcur');
+  if(Math.abs(dx)>45&&!pkCanNext()){if(c)c.style.transform='';DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);return;}
   if(Math.abs(dx)>45){DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);if(c){c.style.transition='transform .18s ease-in,opacity .18s';c.style.transform=`translateX(${dx>0?120:-120}vw) rotate(${dx>0?20:-20}deg)`;c.style.opacity='0';}
-    setTimeout(()=>{if(UI.pack){UI.pack.i++;render();}},170);}
+    setTimeout(()=>{if(UI.pack){pkStep();render();}},170);}
   else if(c)c.style.transform='';},true);
 setInterval(()=>{if(UI.tab==='home'&&ACC.p&&!UI.pack){const t=$('#ptimer');if(t){const was=t.dataset.av,st=packState();t.innerHTML=packTimerHTML();if(was!==undefined&&+was!==st.avail)render();t.dataset.av=st.avail;}}},1000);
 /* ---- Combat : menus ---- */
@@ -4387,8 +4459,10 @@ const H = {
       setProfile(r.data.profile);UI.pack={cards,isNew,i:0};misBump('pack');npCount('pack');if(usedTok){npCount('packtok');misCount('packtok');}FR.misAt=0;
     }catch(e){toast(accErr(e));}
     UI.packOpening=false;UI.packAsk=false;render();},
-  packnext(_,e){if(!UI.pack)return;UI.pack.i++;render();},
-  packdone(){UI.pack=null;render();},
+  packnext(_,e){if(!UI.pack||!pkCanNext())return;pkStep();render();},
+  pkzoom(id){UI.pkZoom=id;render();},pkzoomx(){UI.pkZoom=null;render();},
+  pkagain(){UI.pack=null;UI.pkZoom=null;H.packask();},
+  packdone(){UI.pack=null;UI.pkZoom=null;render();},
   avpick(){UI.avPick=true;UI.avSel=null;render();},
   avsel(k){UI.avSel=k==='base'?'':k;render();},
   avclose(_,e,el){if(e.target!==el)return;UI.avPick=false;render();},
@@ -4397,7 +4471,7 @@ const H = {
     UI.ded={id:rid(),name:'MON DECK '+(n+1),cards:{},rv:{},coin:null,sleeve:null,fresh:true};UI.ded.name0=UI.ded.name;UI.nav.cartes=['decks','mes',UI.ded.id];window.scrollTo(0,0);render();},
   dkadd(id){const D=UI.ded;if(!D||!CARDS[id])return;const n=D.cards[id]||0;if(n>=capOf(id)||dedTotal()>=CUSTOM_SIZE)return;D.rv=D.rv||{};
     const r=D.rv[id]||0,canN=n-r<normQty(id),canR=r<revQty(id);
-    if(canN&&canR){UI.dkver=id;return render();} // les 2 versions possédées : on choisit
+    if(canN&&canR){UI.dkver=UI.dkver===id?null:id;return render();} // les 2 versions possédées : on choisit
     D.cards[id]=n+1;if(!canN)D.rv[id]=r+1;render();},
   dkver(id,v){const D=UI.ded;UI.dkver=null;if(!D||!CARDS[id])return render();D.rv=D.rv||{};
     const add=w=>{const n=D.cards[id]||0,r=D.rv[id]||0;if(n>=capOf(id)||dedTotal()>=CUSTOM_SIZE)return;if(w==='r'?r>=revQty(id):n-r>=normQty(id))return;D.cards[id]=n+1;if(w==='r')D.rv[id]=r+1;};
@@ -4433,10 +4507,15 @@ const H = {
   dbnop(){},
   cospick(cat){if(!UI.ded)return;UI.cosPick=cat;render();},
   dkviewclose(){UI.dkview=null;render();},
-  cosclose(ok,e,el){if(!ok&&e.target!==el)return;UI.cosPick=null;render();},
-  boxset(k){if(!UI.ded||!DECKBOX.some(x=>x.k===k))return;UI.ded.box=k==='gris'?null:k;render();},
+  cosclose(ok,e,el){if(!ok&&e.target!==el)return;UI.cosPick=null;UI.dbZoom=false;render();},
+  boxset(w,k){if(!UI.ded||!DECKBOX.some(x=>x.k===k))return;const c=boxCols(UI.ded.box);c[w==='t'?0:1]=k;UI.ded.box=c[0]===c[1]?(c[0]==='gris'?null:c[0]):c.join('/');render();},
+  dbzoom(){UI.dbZoom=true;render();},dbzoomx(){UI.dbZoom=false;render();},
   iconset(id){if(!UI.ded)return;UI.ded.icon=id&&UI.ded.cards[id]?id:null;render();},
   cosset(k){const x=COS(k,UI.cosPick);if(!UI.ded||!x)return;UI.ded[x.cat]=x.base?null:k;UI.cosPick=null;render();},
+  dbsave(){const D=UI.ded;if(!ACC.p||!D)return;if(!dedDirty()){UI.nav.cartes=['decks','mes',D.id];window.scrollTo(0,0);return render();}
+    const name=D.name.replace(/[<>&"'`]/g,'').trim().slice(0,24);if(!name){toast('Donne un nom à ton deck');return;}const cards={};dedList().forEach(([id,n])=>cards[id]=n);
+    accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,rv:rvClean(D.rv,cards),coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);npMark('custom');
+      const s=(ACC.p.custom_decks||[]).find(d=>d.id===D.id);UI.ded=s?dedFrom(s):null;UI.nav.cartes=['decks','mes',D.id];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
   dksave(){const D=UI.ded;if(!ACC.p||!D)return;const name=D.name.replace(/[<>&"'`]/g,'').trim().slice(0,24);if(!name){toast('Donne un nom à ton deck');return;}
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);
     accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,rv:rvClean(D.rv,cards),coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);npMark('custom');UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
@@ -4563,7 +4642,7 @@ function trWarn(c,r){if(!ACC.p||!c)return [];const out=[];
 function trWarnHTML(c,r){const w=trWarn(c,r);return w.length?`<p class="trwarn">⚠ ${w.length>1?'Ces decks deviendront incomplets':'Ce deck deviendra incomplet'} : <b>${w.map(esc).join(', ')}</b></p>`:'';}
 
 /* ---- affichage des cartes ---- */
-function trTile(id,r,o={}){return `<div class="trt ${r?'rev':''} ${o.sel?'sel':''} ${o.dim?'dim':''}" ${o.act?`data-a="${o.act}"`:''}>${cardHTML(id,{cls:'click'})}${o.n>1?`<span class="trq">×${o.n}</span>`:''}${r?'<span class="trv">Reverse</span>':''}${o.want?'<span class="trw">Souhaitée</span>':''}${o.tag||''}</div>`;}
+function trTile(id,r,o={}){return `<div class="trt ${r?'rev':''} ${o.sel?'sel':''} ${o.dim?'dim':''}" ${o.act?`data-a="${o.act}"`:''}>${cardPrev(id,{cls:'click',rev:r})}${o.n>1?`<span class="trq">×${o.n}</span>`:''}${r?'<span class="trv">Reverse</span>':''}${o.want?'<span class="trw">Souhaitée</span>':''}${o.tag||''}</div>`;}
 function trMini(x){return x&&CARDS[x.c]?`<div class="grid compact c3 trone">${trTile(x.c,x.r,{act:`trzoom:${x.c}:${x.r?1:0}`})}</div>`:`<div class="trone trq0"><span>?</span></div>`;}
 function trPick(list,act,opt={}){const f=UI.trF==null?'all':String(UI.trF);let l=list;
   if(opt.rar!=null)l=l.filter(x=>rarOf(x.c)===opt.rar);else if(f!=='all')l=l.filter(x=>rarOf(x.c)===+f);
@@ -4605,7 +4684,7 @@ function renderFriend(id,bid){const S=FR.st;if(!S)return frLoading('Ami');
       <div class="frbtns"><button class="primary xo" data-a="trwith:${f.id}">Proposer un échange</button>${f.on?`<button class="xo" data-a="vsinvite:${f.id}">Défier en Versus</button>`:''}</div></div>
     <div class="box sbox"><h3 class="xo">Classeurs</h3>${!v?'<p class="muted cap">Chargement…</p>':v.err?`<p class="accerr">${esc(v.err)}</p>`:(v.binders||[]).length?`<div class="bdlist">${v.binders.map(b=>bdItem(b,`go:amis:amis:${id}:${b.id}`)).join('')}</div>`:'<p class="muted cap">Aucun classeur pour le moment.</p>'}</div>
     <button class="ghost frdel" data-a="frdelask:${f.id}">Retirer des amis</button>${accMsg()}</div>`;}
-function bdItem(b,act){return `<button class="bditem" data-a="${act}"><span class="bdprev">${b.cards.filter(x=>CARDS[x.c]).slice(0,3).map(x=>`<span class="grid compact c3 bdone"><span class="trt ${x.r?'rev':''}">${cardHTML(x.c,{})}</span></span>`).join('')||'<span class="bdempty"></span>'}</span><span class="bdtx"><b class="xo">${esc(b.name)}</b><small>${b.cards.length} carte${s_(b.cards.length)}</small></span><span class="chev">›</span></button>`;}
+function bdItem(b,act){return `<button class="bditem" data-a="${act}"><span class="bdprev">${b.cards.filter(x=>CARDS[x.c]).slice(0,3).map(x=>`<span class="grid compact c3 bdone"><span class="trt">${cardPrev(x.c,{rev:x.r})}</span></span>`).join('')||'<span class="bdempty"></span>'}</span><span class="bdtx"><b class="xo">${esc(b.name)}</b><small>${b.cards.length} carte${s_(b.cards.length)}</small></span><span class="chev">›</span></button>`;}
 
 /* ---- échanges ---- */
 function trLeft(t){const ms=Math.max(0,new Date(t.at).getTime()+TR_DAYS*864e5-Date.now()),h=Math.floor(ms/36e5);return h>=1?`expire dans ${h} h`:`expire dans ${Math.max(1,Math.ceil(ms/6e4))} min`;}
@@ -4712,7 +4791,9 @@ function misCount(k,n){misRpc('mis_count',{p_kind:k,p_n:n||1});FR.misAt=0;setTim
 function misTabHTML(tab){if(!FR.mis){misLoad();return '<p class="muted cap">Chargement…</p>';}
   const rwl=(c,j,x)=>[c?`<span><span class="rwi">${COIN}</span><b>${c}</b></span>`:'',j?`<span><span class="rwi">${JETON}</span><b>${j}</b></span>`:'',x?`<span><span class="rwi">${XPI}</span><b>${x}</b></span>`:''].join('');
   const rows=MIS_L.filter(x=>x[0]===tab).map(([,k,txt])=>{const D=MIS_D[k],t=misTier(k),end=t>=D.n.length,i=Math.min(t,D.n.length-1),need=D.n[i],have=end?need:Math.min(misVal(k),need),ok=!end&&have>=need;
-    return {end,h:`<div class="misit np3 mis3 ${end?'ok':''}"><div class="mist"><span>${txt(need)} <small class="misn">${have} / ${need}</small></span><span class="mispg"><i style="width:${Math.round(have/need*100)}%"></i></span><small class="mistier">Palier ${i+1} / ${D.n.length}</small></div><div class="nptr">${rwl(D.c[i],D.j[i],D.x[i])}</div>${claimIcon(end?'got':ok?'can':'lock','misclaim:'+k+':'+t)}</div>`};});
+    const beads=`<span class="misbd">${D.n.map((_,j)=>`<i class="${j<t?'on':''}"></i>`).join('')}</span>`,rw=`<span class="misrw">${rwl(D.c[i],D.j[i],D.x[i])}</span>`;
+    return {end,h:`<div class="misit mis3 ${end?'ok':''}"><div class="mist">${beads}<span>${txt(need)}${end?'':` <small class="misn">${have} / ${need}</small>`}</span>${end?'':`<span class="mispg"><i style="width:${Math.round(have/need*100)}%"></i></span>`}</div>
+      ${end?claimIcon('got'):ok?`<button class="misrwb can" data-a="misclaim:${k}:${t}" aria-label="Récupérer">${rw}</button>`:`<span class="misrwb lock">${rw}</span>`}</div>`};});
   return `<div class="box sbox npstep"><div class="mislist mislist2">${rows.filter(r=>!r.end).concat(rows.filter(r=>r.end)).map(r=>r.h).join('')}</div></div>`;}
 
 /* ---- actions ---- */
@@ -4760,6 +4841,7 @@ Object.assign(H,{
   invok(id){id=+id;const i=FR.inv.find(x=>x.id===id);FR.invDone.push(id);FR.inv=FR.inv.filter(x=>x.id!==id);frRpc('invite_answer',{p_id:id}).catch(()=>{});if(!i)return render();
     UI.joinCode=i.code;H.go('combat','versus','prive','rejoindre');},
   invno(id){id=+id;FR.invDone.push(id);FR.inv=FR.inv.filter(x=>x.id!==id);frRpc('invite_answer',{p_id:id}).catch(()=>{});render();},
+  dmfold(){UI.dmOpen=!UI.dmOpen;render();},
   misclaim(k,t){if(!MIS_D[k])return;const D=MIS_D[k],i=+t;accRun(async()=>{const r=await SB.rpc('mis_claim',{p_k:k,p_tier:i});if(r.error)throw r.error;setProfile(r.data);
     toast('Mission accomplie : '+[D.c[i]&&`+${D.c[i]} pièces`,D.j[i]&&`+${D.j[i]} jetons`,D.x[i]&&`+${D.x[i]} XP`].filter(Boolean).join(' · '));misLoad(true);});},
 });
