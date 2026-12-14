@@ -1623,8 +1623,8 @@ body:not(.inmatch) .ttimer{display:none}
 .card.art.sm2>div{position:absolute;margin:0;pointer-events:none}
 .card.art.sm2 .s2n{left:7.5%;top:60.8%;width:46%;white-space:normal!important;text-overflow:clip!important;max-width:none!important;transform:translateY(-50%);font-weight:900;font-style:italic;color:#1d2129;line-height:1.02;font-family:'Exo 2',Inter,sans-serif;text-transform:uppercase;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .card.art.sm2 .s2d{left:81.9%;top:12.8%;transform:translate(-50%,-50%);font:900 15cqw/1 'Exo 2',Inter,sans-serif;font-style:italic;color:#fff;text-shadow:0 .4cqw 1.2cqw #0009}
-.card.art.sm2 .s2a{left:77.6%;top:60.8%;transform:translate(-50%,-50%);font:900 15cqw/1 'Exo 2',Inter,sans-serif;font-style:italic;color:#fff;text-shadow:0 .4cqw 1.2cqw #0009}
-.card.art.sm2 .s2d.hurt{color:#ff9a8f}.card.art.sm2 .s2d.up,.card.art.sm2 .s2a.up{color:#9dffb0}
+.card.art.sm2 .s2a{left:79.6%;top:60.2%;transform:translate(-50%,-50%);font:900 14cqw/1 'Exo 2',Inter,sans-serif;font-style:italic;color:#fff;text-shadow:0 .4cqw 1.2cqw #0009}
+.card.art.sm2 .s2a.dd{font-size:11cqw;left:78.6%}.card.art.sm2 .s2d.hurt{color:#ff9a8f}.card.art.sm2 .s2d.up,.card.art.sm2 .s2a.up{color:#9dffb0}
 .card.art.sm2 .s2ab{left:48%;width:40%;top:74.4%;transform:translateY(-50%);font:800 6cqw/1.05 Inter,system-ui,sans-serif;color:#1d2129;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.art.sm2 .s2sp{left:11%;width:72%;top:80.5%;transform:translateY(-50%);display:flex;align-items:center;justify-content:space-between;gap:2cqw;font:800 7.2cqw/1.05 Inter,system-ui,sans-serif;color:#1d2129;white-space:nowrap}
 .card.art.sm2 .s2sp span{overflow:hidden;text-overflow:ellipsis}.card.art.sm2 .s2sp b{flex:none;font-size:.9em}
@@ -1717,7 +1717,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.92.4';
+const APP_VERSION = 'v1.92.5';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -2286,7 +2286,7 @@ function cardSmallT(c,o){const bg=CARD_BGS[c.cat];if(!bg)return null;const nl=c.
   return `<div class="card art sm2 ${o.cls||''}" style="background-image:url(${bg});--bgm:url(${bg})" data-card="${c.id}">${h}</div>`;}
 function cardSmall(c,o){const key=c.type+'-'+c.size+(c.ab?'-ab':''),bg=CARD_BGS[key];if(!bg)return null;const I=o.inst;
   const nl=c.name.length,nfs=nl>18?6.2:nl>12?7:8.4;
-  let h=`<div class="s2n" style="font-size:${nfs}cqw">${esc(c.name)}</div><div class="s2d ${I?I.dc:''}">${I?I.def:c.def}</div><div class="s2a ${I?I.ac:''}">${I?I.atk:c.atk}</div>`;
+  let h=`<div class="s2n" style="font-size:${nfs}cqw">${esc(c.name)}</div><div class="s2d ${I?I.dc:''}">${I?I.def:c.def}</div><div class="s2a ${I?I.ac:''} ${(I?I.atk:c.atk)>9?'dd':''}">${I?I.atk:c.atk}</div>`;
   if(c.ab)h+=`<div class="s2ab">${esc(abLabel(c))}</div>`;
   const sp=c.spe?`<span>${esc(speLabel(c))}</span><b>${speCost(c.id)}${ASTAR}</b>`:`<span>${c.weak?'Faible : '+TYPES[c.weak].name:'Sans faiblesse'}</span>`;
   h+=`<div class="s2sp ${c.ab?'ab':''}">${sp}</div>`;
