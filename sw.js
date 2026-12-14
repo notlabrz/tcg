@@ -12,7 +12,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'DC TCG', body: e.data ? e.data.text() : '' }; }
   e.waitUntil((async () => {
-    await self.registration.showNotification(d.title || 'DC TCG', {
+    await self.registration.showNotification(typeof d.title === 'string' ? d.title : 'DC TCG', {
       body: d.body || '', tag: d.tag || undefined, icon: 'icon-192.png', badge: 'icon-192.png',
       data: { url: d.url || '' }
     });
