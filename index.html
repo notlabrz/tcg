@@ -1717,7 +1717,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.92.1';
+const APP_VERSION = 'v1.92.3';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -3914,13 +3914,19 @@ function renderReglages(){
       <select id="tzset" class="tzsel tzset" ${ACC.p?'':'disabled'}>${l.map(z=>`<option value="${z}" ${z===cur?'selected':''}>${esc(tzLabel(z))}</option>`).join('')}</select>
       ${ACC.p?`<div class="setact"><button class="primary xo" data-a="tzsave" ${ACC.busy?'disabled':''}>Enregistrer</button></div>`:'<p class="muted cap">Connecte-toi pour changer de fuseau.</p>'}</div>${accMsg()}</div>`;}
 // demande d'activer les notifications juste après la création du compte
-function pushAskHTML(){if(!UI.pushAsk||!ACC.p)return '';const ok=pushOK()&&swReg&&Notification.permission==='default';
+function pushAskHTML(){if(!UI.pushAsk||!ACC.p)return '';const ok=pushOK()&&swReg&&Notification.permission!=='denied'&&!(PUSH.sub&&PUSH.prefs);
   const ios=pushIOS()&&!pushStandalone()&&!pushOK();
   if(!ok&&!ios){if(swReg||PUSH.ready||location.protocol!=='https:')UI.pushAsk=false;return '';}
   return `<div class="modal-bg" data-a="pushlater"><div class="modal pushask" data-a="nop"><div class="pask-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></div>
     <h3 class="xo">Activer les notifications ?</h3><p class="mcap">Sois prévenu quand un ami t'invite ou t'envoie un cadeau, quand tes boosters sont prêts et à chaque nouveauté.</p>
     ${ok?`<button class="primary xo" data-a="pushaskon">Activer</button>`:ios?`<ol class="pshow"><li>Touche <b>Partager</b> dans Safari.</li><li>Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre DC TCG depuis l'icône : tu pourras activer les notifications dans Paramètres.</li></ol>`:''}
     <button class="ghost" data-a="pushlater">${ok?'Plus tard':'OK'}</button></div></div>`;}
+// une fois par jour à l'ouverture : proposer d'activer les notifications si ce n'est pas fait
+setInterval(()=>{if(UI.pushAsk||!UI.booted||!ACC.p||G||UI.gate!=='menu')return;
+  let k='pushask_'+ACC.p.name,d=parisDay();try{if(localStorage.getItem(k)===d)return;}catch(_){return;}
+  const ios=pushIOS()&&!pushStandalone()&&!pushOK();
+  const need=ios||(pushOK()&&swReg&&PUSH.ready&&Notification.permission!=='denied'&&!(PUSH.sub&&PUSH.prefs));
+  if(!need)return;try{localStorage.setItem(k,d);}catch(_){}UI.pushAsk=true;render();},2000);
 // ouverture depuis une notification : ?go=onglet:sous-page
 function goUrl(q){const m=/[?&]go=([^&#]+)/.exec(q||'');if(!m)return false;
   if(UI.tab==='combat'&&G)return true;   // pas d'interruption pendant un match
@@ -5409,7 +5415,7 @@ function soloN(){if(!ACC.p)return 0;return (evSeenToday('soloq')?0:soloQN())+evS
 const EV_SOLO={daily:{c:5,p:10},lv:{debutant:{c:5,p:10},facile:{c:8,p:15},inter:{c:10,p:20},expert:{c:15,p:30}}};
 function evSoloDaily(S){S=S||evSt();return S.sd===parisDay();}
 function evSoloWon(k,S){S=S||evSt();return !!(S.sw&&S.sw.d===parisDay()&&(S.sw.l||[]).includes(k));}
-function evSoloN(){return ACC.p&&evDay()&&!evSoloDaily()?1:0;}
+function evSoloN(){return ACC.p&&evDay()&&!evSeenToday('soloev')?1:0;}
 
 /* ---- Versus aléatoire : salle d'attente ---- */
 const MM={on:false,iv:null,gone:0};
