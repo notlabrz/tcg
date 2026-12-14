@@ -1642,7 +1642,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.90.0';
+const APP_VERSION = 'v1.90.1';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -2898,7 +2898,7 @@ function renderMain(){
   const flip0=flipBefore();
   achFxCheck();
   $('#app').innerHTML = UI.tab==='home'?renderHome():UI.tab==='cartes'?renderCartes():UI.tab==='params'?renderParams():UI.tab==='amis'?renderAmis():renderCombat();
-  {const P={home:ACC.p?misCan()+shopPip():0,params:(ACC.p?shopPip()+giftsN():0)+newsN(),amis:amisN(),combat:soloN()};document.querySelectorAll('.bottombar [data-tab]').forEach(b=>{const x=b.querySelector('.navpip');if(x){const h=pip(P[b.dataset.tab]||0);if(x.innerHTML!==h)x.innerHTML=h;}});}
+  {const P={home:ACC.p?misCan()+shopPip():0,params:(ACC.p?shopPip()+giftsN():0)+newsN(),amis:amisN(),combat:soloN()};document.querySelectorAll('.bottombar [data-tab]').forEach(b=>{const x=b.querySelector('.navpip');if(x){const h=pip(P[b.dataset.tab]||0);if(x.innerHTML!==h)x.innerHTML=h;}});appBadge(Object.values(P).reduce((t,v)=>t+(+v||0),0));}
   flipAfter(flip0);
   render.hk=hk; if(hsl){const m2=$('.mhand');if(m2)m2.scrollLeft=hsl;} // garde la position de la main entre deux affichages du même tour
   const inMatch=UI.tab==='combat'&&!!G; document.body.classList.toggle('inmatch',inMatch);
@@ -3730,6 +3730,12 @@ setInterval(()=>{const t=$('#gifttimer');if(!t)return;const nx=giftNext();if(!nx
 
 
 /* ---- Notifications sur téléphone (Web Push) ---- */
+// pastille sur l'icône de l'app (écran d'accueil) : même total que les pastilles de la barre du bas
+var _badge=-1;
+function appBadge(n){if(n===_badge||!('setAppBadge' in navigator))return;if(document.visibilityState&&document.visibilityState!=='visible')return;_badge=n;
+  try{(n>0?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});}catch(_){}
+  try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({dcbadge:n});}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){_badge=-1;try{render();}catch(_){}}});
 var PUSH={sub:null,prefs:null,busy:false,ready:false},swReg=null;
 function pushOK(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
 function pushIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
