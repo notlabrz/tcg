@@ -1793,6 +1793,20 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 
 .bdcov.gold{box-shadow:inset 6px 0 0 #0006,inset 0 0 0 2px #e2b33c,inset 0 0 0 4px #0008,0 4px 10px #0007}.bdcov.gold .bdst{color:#f2c94c!important;text-shadow:0 0 6px #f2c94c88}
 .bdsheet[style*="#d4a52a"]{box-shadow:0 0 0 1px #f2c94c55,0 0 18px #d4a52a33}
+
+/* v1.97 home : stockage plus compact + booster adapté à la hauteur de l'écran */
+.home .pack{width:min(210px,54vw,calc((100dvh - 400px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.5732))!important;min-width:110px}
+.home .hpack{gap:10px!important}
+.pfree{padding:14px 22px 7px 14px!important;gap:3px!important}.ptok{padding:12px 18px 7px!important;gap:3px!important}
+.pmini{width:17px!important;height:29px!important}.pminis{min-height:29px!important;gap:5px!important}
+.ptok .jeton{width:32px!important;height:32px!important}.ptok b{font-size:17px!important}
+.pfree small,.pfree .ptl{font-size:13px}
+
+.storic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);color:var(--accent);flex:none}.storic svg{width:26px;height:26px}
+.storit .shopdk small{display:block;margin-top:3px;font-size:12px}
+.delhd{display:flex;align-items:center;justify-content:space-between;width:100%;background:none!important;border:0!important;padding:0!important;color:inherit;text-align:left}.delhd h3{margin:0!important}
+.delhd .chev{transition:transform .2s;color:var(--muted)}.delbox.open .delhd .chev{transform:rotate(180deg)}.delbox.open .delhd{margin-bottom:10px!important}
+#bdlist .bditem{transition:transform .15s;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}#bdlist .bditem.drag{transition:none;position:relative;z-index:5;box-shadow:0 10px 26px #000a;border-color:var(--accent)!important;scale:1.03}
 </style>
 </head>
 <body class="booting">
@@ -1818,7 +1832,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.96.4';
+const APP_VERSION = 'v1.97.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -3204,7 +3218,9 @@ function deckCompoHTML(k){
    Enregistrés dans le profil (custom_decks) ; chacun devient un deck jouable
    sous la clé u_<id>. Le deck d'un adversaire en ligne arrive sous la clé o_<id>.
    ========================================================= */
-const CUSTOM_MAX=20, CUSTOM_SIZE=30, CUSTOM_COPIES=3;
+const CUSTOM_BASE=10, CUSTOM_SIZE=30, CUSTOM_COPIES=3, STOR_PRICE=100, STOR_MAXN=20;
+function dkMax(){return CUSTOM_BASE+2*((ACC.p&&+ACC.p.stor_dk)||0);}
+function bdMax(){return 10+2*((ACC.p&&+ACC.p.stor_bd)||0);}
 const DK_GROUPS=[['Combattants ✯',id=>C(id).size==='P'],['Combattants ✯✯',id=>C(id).size==='M'],['Combattants ✯✯✯',id=>C(id).size==='G'],
   ['Atouts',id=>C(id).cat==='sort'],['Objets',id=>C(id).cat==='objet']];
 // Type du deck : le type le plus représenté parmi ses combattants (à égalité : celui de la carte la plus forte)
@@ -3277,9 +3293,9 @@ function renderMesDecks(){
   const tiles=ks.map(k=>{const d=DECKS[k],sz=deckSize(k),ok=deckPlayable(k);
     return `<button class="dtile mydk" style="--tc:${deckColor(k)}" data-a="go:cartes:decks:mes:${k.slice(2)}"><span class="mydkbx">${deckIcon(k)}</span><span class="mydkt"><span class="dt-name xo">${esc(d.name)}</span></span>${ok?'':'<b class="mydkwarn">Indisponible</b>'}</button>`;}).join('');
   return `<div class="page ctr">${navHead('cartes','Mes decks')}
-    <div class="box sbox mydkbox"><div class="mydkhead"><span class="muted">${n} / ${CUSTOM_MAX} decks</span></div>
+    <div class="box sbox mydkbox"><div class="mydkhead"><span class="muted">${n} / ${dkMax()} decks</span></div>
     ${n?`<div class="dtiles mydks">${tiles}</div>`:'<p class="muted cap">Crée ton premier deck avec les cartes de ta collection.</p>'}</div>
-    <button class="primary xo bdnew" data-a="newdeck" ${n>=CUSTOM_MAX?'disabled':''}>+ Créer un deck</button></div>`;
+    <button class="primary xo bdnew" data-a="newdeck" ${n>=dkMax()?'disabled':''}>+ Créer un deck</button></div>`;
 }
 function renderDeckEditor(id){
   if(!ACC.p) return renderMesDecks();
@@ -3291,7 +3307,7 @@ function renderDeckEditor(id){
     <div class="dkit"><span class="dkl">Sleeves</span><button class="dkv dkpick" data-a="cospick:sleeve" data-lpz="sleeve~${D.sleeve||'sleeve_base'}" aria-label="Changer les sleeves">${cos('sleeve',D.sleeve)}</button></div>
     <div class="dkit"><span class="dkl">Pièce</span><button class="dkv dkpick" data-a="cospick:coin" data-lpz="coin~${D.coin||'piece_base'}" aria-label="Changer la pièce">${cos('coin',D.coin)}</button></div>
     <div class="dkit"><span class="dkl">Tapis</span><button class="dkv dkpick" data-a="cospick:mat" data-lpz="mat~${D.mat||'tapis_base'}" aria-label="Changer le tapis de jeu">${cos('mat',D.mat)}</button></div></div></div>`;
-  const full10=(ACC.p.custom_decks||[]).length>=CUSTOM_MAX;
+  const full10=(ACC.p.custom_decks||[]).length>=dkMax();
   const menu=UI.dkmenu?`<div class="dkmbg" data-a="dkmenu"></div><div class="dkmenu"><button data-a="dkdup" ${saved&&!full10?'':'disabled'}>Dupliquer le deck</button><button class="red" data-a="dkdel" data-buy="dkdel">${UI.buyAsk==='dkdel'?'Confirmer':'Supprimer le deck'}</button></div>`:'';
   return `<div class="page ctr dked"><div class="dktitle"><h2 class="ptitle">${saved?'Modifier le deck':'Nouveau deck'}</h2><div class="dkmw"><button class="dkdots" data-a="dkmenu" aria-label="Options du deck">…</button>${menu}</div></div>
     <div class="dkrow"><div class="box sbox dkname"><label class="dkl" for="dkname">Nom du deck</label><input id="dkname" maxlength="24" value="${esc(D.name)}" autocomplete="off" autocapitalize="characters"></div>
@@ -4053,7 +4069,7 @@ function renderReglages(){
       ${tzWait()?`<p class="nwst">Prochain changement possible le <b>${new Date(tzWait()).toLocaleDateString('fr-FR')}</b>.</p>`:'<p class="nwst">Le fuseau horaire ne peut être changé qu\'une fois tous les 30 jours.</p>'}
       <select id="tzset" class="tzsel tzset" ${ACC.p&&!tzWait()?'':'disabled'}>${l.map(z=>`<option value="${z}" ${z===cur?'selected':''}>${esc(tzLabel(z))}</option>`).join('')}</select>
       ${ACC.p?`<div class="setact"><button class="primary xo" data-a="tzsave" ${ACC.busy||tzWait()?'disabled':''}>Enregistrer</button></div>`:'<p class="muted cap">Connecte-toi pour changer de fuseau.</p>'}</div>
-    ${ACC.p?`<div class="box sbox ntbox delbox"><h3 class="xo">Supprimer le compte</h3><p class="muted cap">Ton compte, ta collection, tes decks, tes amis et ta progression seront effacés définitivement.</p><div class="setact"><button class="xo delbtn" data-a="go:params:reglages:suppr">Supprimer mon compte</button></div></div>`:''}
+    ${ACC.p?`<div class="box sbox ntbox delbox ${UI.delOpen?'open':''}"><button class="delhd" data-a="deltog" aria-expanded="${UI.delOpen?'true':'false'}"><h3 class="xo">Supprimer le compte</h3><span class="chev">▾</span></button>${UI.delOpen?`<p class="muted cap">Ton compte, ta collection, tes decks, tes amis et ta progression seront effacés définitivement.</p><div class="setact"><button class="xo delbtn" data-a="go:params:reglages:suppr">Supprimer mon compte</button></div>`:''}</div>`:''}
     ${accMsg()}${ACC.user?'<button class="ghost xo logoutb" data-a="logoutask">Se déconnecter</button>':''}</div>`;}
 const DEL_R=[['plus','Je ne joue plus'],['aime','Le jeu ne me plaît pas'],['bug','Il y a trop de bugs'],['zero','Je veux recommencer à zéro'],['autre','Autre raison']];
 function renderDelAcc(){if(!ACC.p)return renderReglages();const r=UI.delR||'';
@@ -4296,8 +4312,15 @@ function renderShop(){
   return `<div class="page ctr"><div class="ptop"><h2>Boutique</h2><div class="right wallet">${COIN} <b>${c}</b></div></div><button class="backbtn" data-a="back:params"><span class="bchev">‹</span> Retour</button>
     <div class="shopnav"><div class="shoptabs" role="tablist">${[['perm','Permanent',giftPip()],['ev','Événement',evPip('promo')+evPip('acc')]].map(([k,n,dot])=>`<button role="tab" class="xo ${shopTab()===k?'on':''}" data-a="shoptab:${k}">${n}${pip(dot)}</button>`).join('')}<button role="tab" class="xo prem" disabled aria-label="Premium (bientôt disponible)">Premium</button></div>
     <div class="shoptabs shopsub2" role="tablist">${(shopTab()==='ev'?[['promo','Promotion',evPip('promo')],['acc','Accessoires',evPip('acc')]]:[['gen','Général',giftPip()],['acc','Accessoires']]).map(([k,n,dot])=>`<button role="tab" class="xo ${shopSub()===k?'on':''}" data-a="shopsub:${k}">${n}${dot&&shopSub()!==k?pip(dot):''}</button>`).join('')}</div></div>
-    ${shopTab()==='ev'&&evDay()?(evMarkSeen(shopSub()),''):''}${shopTab()==='ev'?(shopSub()==='acc'?evAccHTML():evPromoHTML()):shopSub()==='acc'?`${cosSec('coin','Pièces','Tu as toutes les pièces !')}${cosSec('sleeve','Sleeves','Tu as toutes les sleeves !')}${cosSec('mat','Tapis de jeu','Tu as tous les tapis de jeu !')}${cosSec('binder','Classeurs','Tu as tous les classeurs !')}${avs}`:`${giftHTML()}${tokens}${left.length?`<div class="dgroup" id="shopdecks"><h3 class="xo grp">Decks préconstruits</h3>${left.map(item).join('')}</div>`:'<div class="box sbox"><p class="muted cap">Tu as déjà tous les decks !</p></div>'}`}${accMsg()}</div>`;
+    ${shopTab()==='ev'&&evDay()?(evMarkSeen(shopSub()),''):''}${shopTab()==='ev'?(shopSub()==='acc'?evAccHTML():evPromoHTML()):shopSub()==='acc'?`${cosSec('coin','Pièces','Tu as toutes les pièces !')}${cosSec('sleeve','Sleeves','Tu as toutes les sleeves !')}${cosSec('mat','Tapis de jeu','Tu as tous les tapis de jeu !')}${cosSec('binder','Classeurs','Tu as tous les classeurs !')}${avs}`:`${giftHTML()}${tokens}${left.length?`<div class="dgroup" id="shopdecks"><h3 class="xo grp">Decks préconstruits</h3>${left.map(item).join('')}</div>`:'<div class="box sbox"><p class="muted cap">Tu as déjà tous les decks !</p></div>'}${storHTML()}`}${accMsg()}</div>`;
 }
+// Boutique : espace de stockage (+2 decks / +2 classeurs)
+const STOR_IC={dk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="3" width="12" height="16" rx="2"/><path d="M5 6v13a2 2 0 0 0 2 2h9"/><path d="M11 9h4M11 12h4" stroke-linecap="round"/></svg>',
+  bd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 3v18" /><path d="M12 9h4M12 12h4" stroke-linecap="round"/></svg>'};
+function storHTML(){if(!ACC.p)return '';const c=ACC.p.coins;const it=(k,t,cur,mx,n)=>{const ask=UI.buyAsk==='stor'+k,ok=c>=STOR_PRICE&&n<STOR_MAXN;
+    return `<div class="shopit storit"><div class="shopdk"><span class="storic">${STOR_IC[k]}</span><div><div class="dt-name xo">${t}</div><small class="muted">+2 ${k==='dk'?'decks':'classeurs'} · ${cur} / ${mx} actuellement</small></div></div>
+      ${n>=STOR_MAXN?'<span class="muted cap">Maximum</span>':`<button class="${ask?'primary':ok?'buy':'off'} xo" data-a="buystor:${k}" data-buy="stor${k}" ${ok?'':'disabled'}>${ask?'Confirmer':`${STOR_PRICE} ${COIN}`}</button>`}</div>`;};
+  return `<div class="dgroup storgrp"><h3 class="xo grp">Espace de stockage</h3>${it('dk','Espace de deck',(ACC.p.custom_decks||[]).length,dkMax(),+ACC.p.stor_dk||0)}${it('bd','Espace de classeur',myBinders().length,bdMax(),+ACC.p.stor_bd||0)}</div>`;}
 /* =========================================================
    HOME · packs (série 1)
    ========================================================= */
@@ -4547,7 +4570,7 @@ function renderSetup(){
   if(path==='solo') return `<div class="page ctr vcenter">${navHead('combat','Solo')}${imenu([['go:combat:solo:event',evDay()?'nevenement':'evenement','Événement',!evDay(),evDay()?`<small class="aitm mono evbtm evtmr">${fmtDays(evEnd()-Date.now())}</small>${dot(evSoloN())}`:''],['go:combat:solo:journalier','journalier','Quotidien',false,dot(evSeenToday('soloq')?0:soloQN())]])}${reg}</div>`;
   if(path==='solo/journalier'||nav[0]==='solo'&&nav[1]==='journalier'&&AI_LEVELS.some(x=>x.k===nav[2])){
     if(!ACC.p) return `<div class="page ctr">${navHead('combat','Quotidien')}<div class="box sbox"><p class="muted cap">Connecte-toi à ton compte (Paramètres › Compte) pour affronter l'IA et gagner les récompenses du jour.</p></div></div>`;
-    if(path==='solo/journalier'){evMarkSeen('soloq');return `<div class="page ctr vcenter">${navHead('combat','Quotidien')}<div class="imenu">${AI_LEVELS.map(L=>{const d=aiLocked(L.k);return `<button class="mbtn aibtn b-ai-${L.k} ${d?'done':''}" ${d?'disabled':`data-a="go:combat:solo:journalier:${L.k}"`} aria-label="${L.n}${d?' (validé)':''}">${d?`<small class="aitm mono" data-k="${L.k}">${fmtLeft(msToMidnight())}</small>`:dot(1)}${aiBadges(L.k)}</button>`;}).join('')}</div></div>`;}
+    if(path==='solo/journalier'){evMarkSeen('soloq');return `<div class="page ctr vcenter">${navHead('combat','Quotidien')}<div class="imenu">${AI_LEVELS.map(L=>{const d=aiLocked(L.k);return `<button class="mbtn aibtn b-ai-${L.k} ${d?'done':''}" ${d?'disabled':`data-a="go:combat:solo:journalier:${L.k}"`} aria-label="${L.n}${d?' (validé)':''}">${d?`<small class="aitm mono" data-k="${L.k}">${fmtLeft(msToMidnight())}</small>`:dot(aiDone(L.k)?0:1)}${aiBadges(L.k)}</button>`;}).join('')}</div></div>`;}
     fixPicks();
     const L=AI_LEVELS.find(x=>x.k===nav[2]),done=aiLocked(L.k),dd=aiDone(L.k),CH=AI_CHAL[L.k];
     return `<div class="page ctr aipage">${navHead('combat','Quotidien')}
@@ -5159,6 +5182,7 @@ const H = {
   endfx(_,e){if(e&&e.target.closest&&e.target.closest('.efcw')&&EFX.moved(e))return;endNext();render();},
   lvlok(){UI.lvlUp=null;render();},
   logoutask(){UI.logoutAsk=true;render();},
+  deltog(){UI.delOpen=!UI.delOpen;render();},
   delr(k){const t=$('#deltx');if(t)UI.delTx=t.value;UI.delR=k;render();},
   delask(){const t=$('#deltx');if(t)UI.delTx=t.value;if(!UI.delR)return;UI.delAsk=true;render();},
   delno(_,e,el){if(el&&el.classList.contains('modal-bg')&&e.target!==el)return;UI.delAsk=false;render();},
@@ -5195,7 +5219,7 @@ const H = {
   avsel(k){UI.avSel=k==='base'?'':k;render();},
   avclose(_,e,el){if(e.target!==el)return;UI.avPick=false;render();},
   shopdecks(){UI.shopTab='perm';UI.shopSub='gen';H.go('params','shop');requestAnimationFrame(()=>{const e=document.getElementById('shopdecks'),hd=document.querySelector('header');if(e)window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-12);});},
-  newdeck(){if(!ACC.p||(ACC.p.custom_decks||[]).length>=CUSTOM_MAX)return;const n=(ACC.p.custom_decks||[]).length;
+  newdeck(){if(!ACC.p||(ACC.p.custom_decks||[]).length>=dkMax())return;const n=(ACC.p.custom_decks||[]).length;
     UI.ded={id:rid(),name:'MON DECK '+(n+1),cards:{},rv:{},coin:null,sleeve:null,fresh:true};UI.ded.name0=UI.ded.name;UI.nav.cartes=['decks','mes',UI.ded.id];window.scrollTo(0,0);render();},
   dkadd(id){const D=UI.ded;if(!D||!CARDS[id])return;const n=D.cards[id]||0;if(n>=capOf(id)||dedTotal()>=CUSTOM_SIZE)return;D.rv=D.rv||{};
     const r=D.rv[id]||0,canN=n-r<normQty(id),canR=r<revQty(id);
@@ -5254,7 +5278,7 @@ const H = {
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);
     accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:D.id,name,cards,rv:rvClean(D.rv,cards),coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);npMark('custom');if(stay===true){H.dbret();toast('Deck box sauvegardée !');return;}UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck sauvegardé !');});},
   dkmenu(){UI.dkmenu=!UI.dkmenu;UI.buyAsk=null;render();},
-  dkdup(){const D=UI.ded;if(!ACC.p||!D||(ACC.p.custom_decks||[]).length>=CUSTOM_MAX)return;UI.dkmenu=false;
+  dkdup(){const D=UI.ded;if(!ACC.p||!D||(ACC.p.custom_decks||[]).length>=dkMax())return;UI.dkmenu=false;
     const cards={};dedList().forEach(([id,n])=>cards[id]=n);const name=('COPIE '+D.name).slice(0,24);
     accRun(async()=>{const r=await SB.rpc('save_deck',{p_deck:{id:rid(),name,cards,rv:rvClean(D.rv,cards),coin:D.coin,sleeve:D.sleeve,box:D.box||null,mat:D.mat||null,icon:D.icon&&cards[D.icon]?D.icon:null}});if(r.error)throw r.error;setProfile(r.data);UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);toast('Deck dupliqué !');});},
   dkback(){if(!UI.ded)return;if(dedDirty()){UI.dkquit=true;return render();}UI.ded=null;UI.nav.cartes=['decks','mes'];window.scrollTo(0,0);render();},
@@ -5268,6 +5292,8 @@ const H = {
   achopen(k){UI.achOpen=k;render();},achclose(){UI.achOpen=null;render();},
   claimgift(){if(!ACC.p||giftNext())return;accRun(async()=>{const r=await SB.rpc('claim_gift');if(r.error)throw r.error;setProfile(r.data);npMark('gift');toast(`Cadeau récupéré : +${GIFT.coins} pièce · +${GIFT.tokens} jeton`);});},
   tokq(d){UI.buyAsk=null;const m=Math.floor(((ACC.p&&ACC.p.coins)||0)/PACK.tokenPrice);UI.tokQ=Math.max(m?1:0,Math.min(m,(UI.tokQ||0)+(+d)));render();},
+  buystor(k){if(!ACC.p||!['dk','bd'].includes(k)||ACC.p.coins<STOR_PRICE)return;if(UI.buyAsk!=='stor'+k){UI.buyAsk='stor'+k;return render();}UI.buyAsk=null;
+    accRun(async()=>{const r=await SB.rpc('buy_storage',{p_k:k});if(r.error)throw r.error;setProfile(r.data);toast(k==='dk'?`Espace de deck acheté : ${dkMax()} decks maximum`:`Espace de classeur acheté : ${bdMax()} classeurs maximum`);});},
   buytok(){const n=UI.tokQ|0;if(!ACC.p||n<1||n*PACK.tokenPrice>ACC.p.coins)return;if(UI.buyAsk!=='tok'){UI.buyAsk='tok';return render();}UI.buyAsk=null;
     accRun(async()=>{const r=await SB.rpc('buy_tokens',{p_n:n});if(r.error)throw r.error;setProfile(r.data);npCount('tok',n);UI.tokQ=null;toast(`+${n} jeton${s_(n)}`);});},
   buyav(k){if(!ACC.p||!AVATARS.some(a=>a.k===k))return;if(UI.buyAsk!=='av'+k){UI.buyAsk='av'+k;return render();}UI.buyAsk=null;
@@ -5332,7 +5358,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 /* =========================================================
    AMIS : amis, échanges (1 carte contre 1, même rareté), classeurs, défis entre amis
    ========================================================= */
-const TR_MAX=20,TR_DAY=20,TR_DAYS=3,BD_MAX=10,BD_CARDS=90;
+const TR_MAX=20,TR_DAY=20,TR_DAYS=3,BD_CARDS=90;
 const FR={st:null,at:0,busy:false,view:null,viewId:null,viewBusy:false,inv:[],invDone:[],mis:null,misAt:0,tick:0,seen:new Set()};
 const RAR_N=['Atout / objet','✯','✯✯','✯✯✯'];
 function rarOf(id){const c=C(id);return c.cat==='creature'?({P:1,M:2,G:3})[c.size]:0;}
@@ -5483,9 +5509,9 @@ function trFxHTML(){const F=UI.trFx,it=F&&F.list[F.i];if(!it)return '';const art
 /* ---- classeurs ---- */
 function myBinders(){return (ACC.p&&ACC.p.binders)||[];}
 function renderBinders(){const l=myBinders();
-  return `<div class="page ctr bdpage">${navHead('amis','Classeurs')}<p class="mcap">Tes classeurs sont visibles par tes amis (${l.length}/${BD_MAX}).</p>
-    ${l.length?`<div class="bdlist">${l.map(b=>bdItem(b,`go:amis:classeur:${b.id}`)).join('')}</div>`:'<p class="muted cap">Crée un classeur pour montrer tes cartes à tes amis.</p>'}
-    <button class="primary xo bdnew" data-a="bdnew" ${l.length>=BD_MAX?'disabled':''}>Nouveau classeur</button>${accMsg()}</div>`;}
+  return `<div class="page ctr bdpage">${navHead('amis','Classeurs')}<p class="mcap">Tes classeurs sont visibles par tes amis (${l.length}/${bdMax()}).</p>
+    ${l.length?`<div class="bdlist" id="bdlist">${l.map(b=>bdItem(b,`go:amis:classeur:${b.id}`).replace('<button class="bditem"',`<button class="bditem" data-bid="${esc(b.id)}"`)).join('')}</div>`:'<p class="muted cap">Crée un classeur pour montrer tes cartes à tes amis.</p>'}
+    <button class="primary xo bdnew" data-a="bdnew" ${l.length>=bdMax()?'disabled':''}>Nouveau classeur</button>${accMsg()}</div>`;}
 function renderBinder(id){const b=myBinders().find(x=>x.id===id),E=UI.bd&&UI.bd.id===id?UI.bd:null;
   if(!b&&!E) return `<div class="page ctr">${navHead('amis','Classeur')}<p class="muted cap">Classeur introuvable.</p></div>`;
   if(!E) return `<div class="page ctr bdpage">${navHead('amis',esc(b.name))}<p class="mcap">${b.cards.length} carte${s_(b.cards.length)} · visible par tes amis</p>
@@ -5590,7 +5616,7 @@ Object.assign(H,{
   frcard(c,r){if(!CARDS[c])return;const v=FR.view,ok=v&&frAvail(v).some(a=>a.c===c&&a.r===(r==='1'));UI.frZoom={c,r:r==='1',trade:ok};render();},
   frzoomx(){UI.frZoom=null;render();},
   frwant(){const Z=UI.frZoom,id=UI.nav.amis[1];if(!Z||!id)return;UI.frZoom=null;UI.tw={to:id,give:null,want:{c:Z.c,r:Z.r},step:'give',fixed:true,from:'binder'};UI.trF='all';H.go('amis','echanges','new');},
-  bdnew(){if(myBinders().length>=BD_MAX)return;const id=rid().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10)||String(Date.now()).slice(-8);UI.bd={id,name:'CLASSEUR '+(myBinders().length+1),cards:[],fresh:true};H.go('amis','classeur',id);},
+  bdnew(){if(myBinders().length>=bdMax())return;const id=rid().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10)||String(Date.now()).slice(-8);UI.bd={id,name:'CLASSEUR '+(myBinders().length+1),cards:[],fresh:true};H.go('amis','classeur',id);},
   bdedit(id){const b=myBinders().find(x=>x.id===id);if(!b)return;UI.bd=JSON.parse(JSON.stringify(b));render();},
   bdcancel(){const E=UI.bd;UI.bd=null;if(E&&E.fresh)UI.nav.amis=['classeur'];render();},
   bdaddo(){const el=$('#bdname');if(el)UI.bd.name=el.value;UI.bd.add=true;UI.trF='all';window.scrollTo(0,0);render();},
@@ -5742,9 +5768,9 @@ function bdItem(b,act){b=bdNorm(b);const first=[].concat(...b.pages).filter(Bool
   return `<button class="bditem" data-a="${act}"><span class="bdprev2"><span class="bdic">${binderVis(b.cos,b.lay)}</span>${first.map(x=>CARDS[x.c]?`<span class="bdone2">${cardPrev(x.c,{rev:x.r})}</span>`:'').join('')}</span>
     <span class="bdtx"><b class="xo">${esc(b.name)}</b><small>${b.pub?BD_GLOBE:BD_LOCK}${bdCards(b)} carte${s_(bdCards(b))}</small></span><span class="chev">›</span></button>`;}
 function renderBinders(){const l=myBinders();
-  return `<div class="page ctr bdpage">${navHead('amis','Classeurs')}<p class="mcap bdcnt0"><span class="muted">${l.length} / ${BD_MAX} classeurs</span></p>
-    ${l.length?`<div class="bdlist">${l.map(b=>bdItem(b,`go:amis:classeur:${b.id}`)).join('')}</div>`:'<p class="muted cap">Crée un classeur pour montrer tes cartes à tes amis, et les cartes que tu recherches.</p>'}
-    <button class="primary xo bdnew" data-a="bdnew" ${l.length>=BD_MAX?'disabled':''}>+ Créer un classeur</button>${accMsg()}</div>`;}
+  return `<div class="page ctr bdpage">${navHead('amis','Classeurs')}<p class="mcap bdcnt0"><span class="muted">${l.length} / ${bdMax()} classeurs</span></p>
+    ${l.length?`<div class="bdlist" id="bdlist">${l.map(b=>bdItem(b,`go:amis:classeur:${b.id}`).replace('<button class="bditem"',`<button class="bditem" data-bid="${esc(b.id)}"`)).join('')}</div>`:'<p class="muted cap">Crée un classeur pour montrer tes cartes à tes amis, et les cartes que tu recherches.</p>'}
+    <button class="primary xo bdnew" data-a="bdnew" ${l.length>=bdMax()?'disabled':''}>+ Créer un classeur</button>${accMsg()}</div>`;}
 // possède-t-on cette version ? (moi, ou un ami d'après sa collection)
 function verQty(c,r,v){if(!v)return r?revQty(c):normQty(c);if(r){let q=+((v.revx||{})[c])||0;(v.decks||[]).forEach(k=>{if(DECKS[k]&&!DECKS[k].custom)DECKS[k].list.forEach(([x,n])=>{if(x===c)q+=n;});});return q;}return +((v.cards||{})[c])||0;}
 function ownVer(c,r,v){return verQty(c,r,v)>0;}
@@ -5797,6 +5823,22 @@ function bdCosModal(){const E=UI.bd;if(!E||!UI.bdCosPick)return '';const own=bdO
   return `<div class="modal-bg" data-a="bdcosx"><div class="modal avpick" data-a="nop"><h3 class="xo">Classeur</h3><div class="cospickgrid g3">${COSMETICS.filter(x=>x.cat==='binder'&&own.includes(x.k)).map(x=>{const on=(E.cos||'classeur_base')===x.k;
     return `<button class="cospk ${on?'on':''}" data-a="bdcosset:${x.k}" aria-label="${x.n}"><span class="cospv">${binderVis(x.k,E.lay)}</span><small>${x.base?'Base':x.n.replace(/^Classeur /,'').replace(/^./,m=>m.toUpperCase())}</small></button>`;}).join('')}</div>
     <button class="ghost" data-a="bdcosx">Fermer</button></div></div>`;}
+// réordonner les classeurs : appui long sur un classeur puis glisser
+const BLD={t:null,on:false,el:null,y0:0,from:-1};
+document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('#bdlist .bditem');if(!h||UI.bd||myBinders().length<2)return;
+  BLD.y0=e.clientY;BLD.from=[...h.parentNode.children].indexOf(h);clearTimeout(BLD.t);BLD.t=setTimeout(()=>{BLD.on=true;BLD.el=h;BLD.ly=BLD.y0;BLD.yd=BLD.y0+scrollY;BLD.raf=0;h.classList.add('drag');try{navigator.vibrate&&navigator.vibrate(15);}catch(_){}},400);});
+function bldMove(){if(!BLD.on||!BLD.el)return;const y=BLD.ly,Hh=innerHeight;let d=0;if(y<110)d=-Math.ceil((110-y)/8);else if(y>Hh-190)d=Math.ceil((y-(Hh-190))/8);if(d)window.scrollBy(0,d);
+  BLD.el.style.transform=`translateY(${y+scrollY-BLD.yd}px)`;
+  const ws=[...document.querySelectorAll('#bdlist .bditem')].filter(w=>w!==BLD.el);let to=ws.findIndex(w=>{const r=w.getBoundingClientRect();return y<r.top+r.height/2;});if(to<0)to=ws.length;
+  ws.forEach((w,i)=>{const i0=i>=BLD.from?i+1:i;const sh=(i0>BLD.from&&i<to)?-1:(i0<BLD.from&&i>=to)?1:0;w.style.transform=sh?`translateY(${sh*(BLD.el.offsetHeight+10)}px)`:'';});
+  BLD.to=to;BLD.raf=requestAnimationFrame(bldMove);}
+document.addEventListener('pointermove',e=>{if(!BLD.on&&BLD.t&&Math.abs(e.clientY-BLD.y0)>8){clearTimeout(BLD.t);BLD.t=null;}if(!BLD.on||!BLD.el)return;e.preventDefault();BLD.ly=e.clientY;if(!BLD.raf)BLD.raf=requestAnimationFrame(bldMove);},{passive:false});
+document.addEventListener('touchmove',e=>{if(BLD.on)e.preventDefault();},{passive:false});
+document.addEventListener('pointercancel',()=>{clearTimeout(BLD.t);BLD.t=null;});
+document.addEventListener('pointerup',()=>{clearTimeout(BLD.t);BLD.t=null;if(!BLD.on)return;BLD.on=false;cancelAnimationFrame(BLD.raf);BLD.raf=0;BLD.el=null;
+  DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},300);const to=BLD.to==null?BLD.from:BLD.to;BLD.to=null;
+  const l=myBinders().slice();if(to!==BLD.from&&to>=0&&to<l.length){const [b]=l.splice(BLD.from,1);l.splice(to,0,b);ACC.p.binders=l;render();
+    SB.rpc('binder_order',{p_ids:l.map(x=>x.id)}).then(({data,error})=>{if(error){toast('Ordre non enregistré');return loadProfile().then(render);}if(data)setProfile(data);});}else render();});
 // déplacer une page : appui long sur son en-tête puis glisser
 const BDD={t:null,on:false,el:null,y0:0,from:-1};
 document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.bdpgh');if(!h||!UI.bd||e.target.closest('button'))return;
@@ -5845,7 +5887,7 @@ Object.assign(H,{
   frtab(k){UI.frTab=k;ACC.err='';render();if(k==='add')setTimeout(()=>{const i=$('#frname');if(i)i.focus();},50);},
   fraddn(n){accRun(async()=>{const d=await frRpc('friend_add',{p_name:n});frSet(d);toast(d.friends.some(f=>f.name===n)?`${n} et toi êtes amis !`:`Demande envoyée à ${n}`);frSearch();});},
   mmstart(){if(noDeck())return;saveNames();NET.myDeck=resolveDeck(0);NET.err='';MM.on=true;MM.t0=Date.now();render();mmJoin();},
-  bdnew(){if(myBinders().length>=BD_MAX)return;const id=(rid().toLowerCase().replace(/[^a-z0-9]/g,'')+'0000').slice(0,10);UI.bd={id,name:'CLASSEUR '+(myBinders().length+1),lay:null,pub:true,cos:null,pages:[],fresh:true};H.go('amis','classeur',id);},
+  bdnew(){if(myBinders().length>=bdMax())return;const id=(rid().toLowerCase().replace(/[^a-z0-9]/g,'')+'0000').slice(0,10);UI.bd={id,name:'CLASSEUR '+(myBinders().length+1),lay:null,pub:true,cos:null,pages:[],fresh:true};H.go('amis','classeur',id);},
   bdlay(k){const E=UI.bd;if(!E)return;E.lay=k==='4x3'?'4x3':'3x3';E.pages=[Array(bdPer(E)).fill(null)];render();},
   bdedit(id){const b=myBinders().find(x=>x.id===id);if(!b)return;UI.bd=JSON.parse(JSON.stringify(b));ACC.err='';window.scrollTo(0,0);render();},
   bdcancel(){const E=UI.bd;UI.bd=null;UI.bdVer=null;if(E&&E.fresh)UI.nav.amis=['classeur'];window.scrollTo(0,0);render();},
