@@ -1865,6 +1865,19 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .pbw.r .pbtx>.nm,.pbw.r .pbtx>.st{padding:2px 16px 2px 9px!important}
 .pbw .pbtx>.st{padding-top:1px!important;padding-bottom:1px!important}
 .pbw.on .pbtx>.nm{border-color:var(--accent)}
+
+.pbw .pbtx>.st.stars6{display:flex!important;gap:1.5px;align-items:center;background:#3a4252;padding:2px 7px 2px 16px!important;line-height:0;border-radius:7px}
+.pbw.r .pbtx>.st.stars6{padding:2px 16px 2px 7px!important}
+.stars6 svg{width:10px;height:10px;fill:none;stroke:#9aa3b2;stroke-width:2;stroke-linejoin:round}.stars6 svg.on{fill:#ffd45c;stroke:#ffd45c}
+
+.pbw .pbtx>.st.stars6{gap:0!important;background:#232935!important;padding:0 4px 0 14px!important;border-radius:6px;height:12px;line-height:12px!important;align-self:flex-start}
+.pbw.r .pbtx>.st.stars6{padding:0 14px 0 4px!important;align-self:flex-end}
+.stars6 i{font-style:normal;font-size:10.5px;line-height:13px;width:11px;text-align:center;color:transparent;-webkit-text-stroke:.8px #7b8496}
+.stars6 i.on{color:#ffd45c;-webkit-text-stroke:0}
+
+.stars6 i{display:inline-flex!important;width:9.5px;height:12px;align-items:center;justify-content:center;-webkit-text-stroke:0!important}
+.stars6 i .ast{width:8.5px;height:8.5px;fill:none;stroke:#7b8496;stroke-width:2.4;stroke-linejoin:round;vertical-align:0}
+.stars6 i.on .ast{fill:#ffd45c;stroke:#ffd45c}
 </style>
 </head>
 <body class="booting">
@@ -1890,7 +1903,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.98.5';
+const APP_VERSION = 'v1.98.7';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4724,11 +4737,13 @@ function handOwner(){
   if(isOver()) return 0;
   return actingPlayer();
 }
+function starsRow(n,w){const S=f=>`<i class="${f?'on':''}">${ASTAR}</i>`;
+  return Array.from({length:Math.max(1,w||6)},(_,i)=>S(i<n)).join('');}
 function barAv(p){const k=G.avatars&&G.avatars[p],a=AVATARS.find(x=>x.k===k);
   return `<span class="pbav">${a?`<i class="avc" style="background:${a.bg}">${a.e}</i>`:'<i class="avimg nr"></i>'}</span>`;}
 function mBar(p,right){
   const P=PL(p),k=G.decks[p],on=G.cur===p&&!isOver()&&G.phase!=='setup';
-  return `<div class="pbw ${right?'r':''} ${on?'on':''}">${barAv(p)}<div class="pbar ${on?'on':''} ${right?'avr':''}"><span class="pbtx"><span class="nm">${esc(G.names[p])}</span><span class="st">✯ ${P.trophies}<small>/${G.win}</small></span></span>
+  return `<div class="pbw ${right?'r':''} ${on?'on':''}">${barAv(p)}<div class="pbar ${on?'on':''} ${right?'avr':''}"><span class="pbtx"><span class="nm">${esc(G.names[p])}</span><span class="st stars6" title="${P.trophies}/${G.win} étoiles">${starsRow(P.trophies,G.win)}</span></span>
     ${G.target>1?`<span class="wins" title="Manches gagnées">${'●'.repeat(G.wins[p])}${'○'.repeat(Math.max(0,G.target-G.wins[p]))}</span>`:''}</div></div>${P.piedFerme?`<div class="flags">${P.piedFerme?'<span class="flag">Pied ferme</span>':''}</div>`:''}`;
 }
 // Le joueur p peut-il agir maintenant sur cet appareil (son tour, phase d'actions, rien en attente) ?
