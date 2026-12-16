@@ -1852,6 +1852,10 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 @keyframes trgt2{0%{transform:translateY(-150vh) scale(.8,1.3);filter:blur(3px)}70%{filter:blur(0)}100%{transform:none;filter:blur(0)}}
 .trfxfl2{animation-delay:3.15s!important}
 .trfx .trfxt{animation-delay:3.4s!important}
+
+.mi-p{padding:16px 22px!important;gap:18px!important}
+.pbtx{display:flex;flex-direction:column;min-width:0;line-height:1.1}.pbw.r .pbtx{align-items:flex-end}
+.pbar .pbtx .st,.board .pbar .pbtx .st{font-size:10.5px!important;font-weight:800;color:var(--muted)}.pbar .pbtx .st small{font-size:9px!important}
 </style>
 </head>
 <body class="booting">
@@ -1877,7 +1881,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.98.1';
+const APP_VERSION = 'v1.98.2';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -2562,7 +2566,7 @@ function stRoundCur(w){const S=G.st,r=S.r0||{dmg:[0,0],stars:[0,0],pt:[0,0]},d=k
 function stRound(w){if(!G.st)return;G.st.rounds=G.st.rounds||[];if(G.st.rounds.some(x=>x.n===G.round))return;G.st.rounds.push(stRoundCur(w));}
 function stRounds(){if(!G.st)return [];const a=(G.st.rounds||[]).slice();if(!a.some(x=>x.n===G.round)&&G.st.r0)a.push(stRoundCur(G.lastWinner));return a;}
 function startRound(){
-  G.round++; G.turn=0; G.pturns=[0,0]; G.phase='setup'; G.mull=[0,0]; G.evoCount=0; G.start=Date.now();
+  G.round++; G.turn=0; G.pturns=[0,0]; G.phase='setup'; G.mull=[0,0]; G.evoCount=0; G.start=Date.now(); G.sAt=Date.now()+(G.round===1?6000:1500); G.tAt=null;
   G.pending=[]; G.after=null; G.revealed=false; G.setupSel=[[],[]];
   log(`Manche ${G.round} · premier joueur : ${G.names[G.first]}`,'head');
   if(G.st){G.st.r0={dmg:G.st.dmg.slice(),stars:G.st.stars.slice(),pt:G.st.pt.slice()};G.st.rfirst=G.first;}
@@ -2606,7 +2610,7 @@ function setupConfirm(seat){
   P.ready=true;
   const nb=1+P.bench.length;
   log(`${G.names[seat]} pose ${nb} combattant${s_(nb)} face cachée.`,'sys');
-  if(!PL(1-seat).ready){ if(!G.online){G.cur=1-seat;G.handoff=G.hide;} return; }
+  if(!PL(1-seat).ready){ if(!G.online){G.cur=1-seat;G.handoff=G.hide;if(!G.ai)G.sAt=Date.now();} return; }
   G.revealed=true;
   [0,1].forEach(p=>{const P=PL(p);log(`Révélation · ${G.names[p]} : champion ${nm(P.champion)}${P.bench.length?`, banc ${P.bench.map(nm).join(' et ')}`:', banc vide'}.`);});
   G.cur=G.first; startTurn();
@@ -3115,8 +3119,14 @@ function aiSetup(seat,level){
 }
 // Chrono de tour : 90 s par joueur, puis le tour passe à l'adversaire
 const TURN_MS=90000;
-function turnLeft(){return G&&G.tAt?Math.max(0,TURN_MS-(Date.now()-G.tAt)):TURN_MS;}
-function turnTimerOn(){return !!G&&G.phase==='actions'&&!isOver()&&!!G.tAt&&!(G.ai&&G.cur===G.ai.seat);}
+function tStart(){return G?(G.phase==='setup'?G.sAt:G.tAt):null;}
+function turnLeft(){const t=tStart();return t?Math.max(0,Math.min(TURN_MS,TURN_MS-(Date.now()-t))):TURN_MS;}
+// joueur humain concerné par la pose du champion sur ce téléphone
+function setupSeat(){if(!G)return null;if(G.online)return MY_SEAT;if(G.ai)return 1-G.ai.seat;return G.handoff?null:G.cur;}
+function turnTimerOn(){if(!G||isOver())return false;if(G.phase==='setup'){const s=setupSeat();return !!G.sAt&&s!=null&&!!PL(s)&&!PL(s).ready&&Date.now()>=G.sAt-500&&!document.getElementById('mintro')&&!document.getElementById('coinflip');}
+  return G.phase==='actions'&&!!G.tAt&&!(G.ai&&G.cur===G.ai.seat);}
+// 90 s écoulées sans champion : un champion de la main est posé au hasard
+function setupAuto(seat){const P=PL(seat);if(!P||P.ready)return;if(!P.champion&&!(G.setupSel[seat]||[]).length){const l=P.hand.filter(h=>C(h.id).cat==='creature'&&C(h.id).size==='P'),c=l.length?l:P.hand.filter(h=>C(h.id).cat==='creature');if(!c.length)return;G.setupSel[seat]=[pick(c).uid];}setupConfirm(seat);}
 function turnTimerHTML(){if(!turnTimerOn())return '';const n=Math.ceil(turnLeft()/1000);
   return `<div class="ttimer ${n<=15?'low':''} ${G.cur===MY_SEAT||!(G.ai||G.online)?'me':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><b id="ttime">${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}</b></div>`;}
 setInterval(()=>{if(!turnTimerOn()){const t=document.querySelector('.ttimer');if(t)t.remove();return;}
@@ -3124,6 +3134,8 @@ setInterval(()=>{if(!turnTimerOn()){const t=document.querySelector('.ttimer');if
   if(!el){const box=document.createElement('div');box.innerHTML=turnTimerHTML();el=box.firstChild;if(el)document.body.appendChild(el);}
   else{const b=el.querySelector('#ttime');if(b)b.textContent=`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;el.classList.toggle('low',n<=15);}
   if(n>0)return;
+  if(G.phase==='setup'){const key='s'+G.round+':'+(G.online?'':G.cur);if(G.sFired===key)return;if(G.online&&!G.ai&&NET.role!=='host')return;G.sFired=key;UI.sheet=null;UI.pend=null;
+    try{const seats=G.online&&!G.ai?[0,1]:[setupSeat()];seats.forEach(s=>{if(s==null||PL(s).ready)return;ACT_SEAT=s;try{UNDO.push(JSON.stringify(G));setupAuto(s);}finally{ACT_SEAT=null;}});render();toast('Temps écoulé : un champion a été posé au hasard');}catch(e){}return;}
   const key=G.turn+':'+G.cur;if(G.tFired===key)return;
   // seul celui qui fait tourner la partie passe le tour (hôte en ligne, ou ce téléphone contre l'IA / en local)
   if(G.online&&!G.ai&&NET.role!=='host')return;
@@ -4707,9 +4719,8 @@ function barAv(p){const k=G.avatars&&G.avatars[p],a=AVATARS.find(x=>x.k===k);
   return `<span class="pbav">${a?`<i class="avc" style="background:${a.bg}">${a.e}</i>`:'<i class="avimg nr"></i>'}</span>`;}
 function mBar(p,right){
   const P=PL(p),k=G.decks[p],on=G.cur===p&&!isOver()&&G.phase!=='setup';
-  return `<div class="pbw ${right?'r':''} ${on?'on':''}">${barAv(p)}<div class="pbar ${on?'on':''} ${right?'avr':''}"><span class="nm">${esc(G.names[p])}</span>
-    ${G.target>1?`<span class="wins" title="Manches gagnées">${'●'.repeat(G.wins[p])}${'○'.repeat(Math.max(0,G.target-G.wins[p]))}</span>`:''}
-    <span class="st">✯ ${P.trophies}<small>/${G.win}</small></span></div></div>${P.piedFerme?`<div class="flags">${P.piedFerme?'<span class="flag">Pied ferme</span>':''}</div>`:''}`;
+  return `<div class="pbw ${right?'r':''} ${on?'on':''}">${barAv(p)}<div class="pbar ${on?'on':''} ${right?'avr':''}"><span class="pbtx"><span class="nm">${esc(G.names[p])}</span><span class="st">✯ ${P.trophies}<small>/${G.win}</small></span></span>
+    ${G.target>1?`<span class="wins" title="Manches gagnées">${'●'.repeat(G.wins[p])}${'○'.repeat(Math.max(0,G.target-G.wins[p]))}</span>`:''}</div></div>${P.piedFerme?`<div class="flags">${P.piedFerme?'<span class="flag">Pied ferme</span>':''}</div>`:''}`;
 }
 // Le joueur p peut-il agir maintenant sur cet appareil (son tour, phase d'actions, rien en attente) ?
 function canPlayNow(p){return !!G&&G.phase==='actions'&&!G.pending.length&&!G.handoff&&p===G.cur&&mine_(p);}
@@ -5153,7 +5164,7 @@ const H = {
   set(key,val){saveNames();UI[key]=val;render();},
   start(){if(noDeck())return;saveNames();UI.confirmQuit=false;fixPicks();const o=ownedDecks(),rnd=()=>o[Math.floor(Math.random()*o.length)];
     newMatch({decks:UI.pick.map((k,i)=>UI.rand[i]?rnd():k),names:UI.names,mode:UI.mode,variant:'std',hideHands:UI.hideHands});render();},
-  ready(){G.handoff=false;render();},
+  ready(){G.handoff=false;if(G.phase==='setup'&&!G.online&&!G.ai)G.sAt=Date.now();render();},
   aiplay(k){const i=AI_LEVELS.findIndex(x=>x.k===k);if(!ACC.p||i<0||aiLocked(k)||noDeck())return;fixPicks();if(NET.role)netLeave();
     MY_SEAT=0;UI.confirmQuit=false;UI.flipSeen=null;
     newMatch({ai:{level:k,seat:1},decks:[resolveDeck(0),aiDeckOfDay(i)],names:[ACC.p.name,'IA '+AI_LEVELS[i].n],avatars:[ACC.p.avatar||'',''],mode:'blitz',variant:'std',hideHands:false,online:true});
