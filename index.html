@@ -1828,6 +1828,30 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .trfx .trfxt{animation-delay:2.3s!important}
 .mi-tx,.mi-p.top .mi-tx{align-items:center!important;text-align:center}
 .mi-bd{gap:6px!important;margin-top:6px!important}.mi-bd .abadge2,.mi-bd .abadge2.img{width:54px!important;height:54px!important}.mi-bd .abadge2 img{width:54px!important;height:54px!important}.mi-bd .abadge2 svg{width:32px!important;height:32px!important}
+
+/* v1.98.1 échange : départ à toute vitesse, croisement au ralenti, arrivée */
+.trfx2.give{animation:trgv2 1.05s both!important}
+@keyframes trgv2{0%{transform:scale(.6);opacity:0;filter:blur(0);animation-timing-function:cubic-bezier(.2,1.4,.4,1)}22%{transform:scale(1);opacity:1}55%{transform:translateY(0) scale(1);filter:blur(0)}
+  70%{transform:translateY(7%) scale(1.04,.94);filter:blur(0);animation-timing-function:cubic-bezier(.7,0,1,.4)}100%{transform:translateY(-160vh) scale(.8,1.35);filter:blur(3px);opacity:1}}
+.trfx2.xg,.trfx2.xt{opacity:0;animation:1.6s 1.05s both linear}
+.trfx2.xg{animation-name:trxg;z-index:2}.trfx2.xt{animation-name:trxt;z-index:1}
+@keyframes trxg{0%{opacity:1;transform:translate(-26%,140vh) rotate(-10deg) scale(.82,1.25);filter:blur(3px)}
+  34%{transform:translate(-24%,16%) rotate(-9deg) scale(.86);filter:blur(1px)}38%{filter:blur(0)}
+  68%{transform:translate(-22%,-16%) rotate(-7deg) scale(.86);filter:blur(0)}72%{filter:blur(1px)}
+  99%{opacity:1}100%{opacity:1;transform:translate(-20%,-150vh) rotate(-6deg) scale(.8,1.25);filter:blur(3px)}}
+@keyframes trxt{0%{opacity:1;transform:translate(26%,-140vh) rotate(10deg) scale(.82,1.25);filter:blur(3px)}
+  34%{transform:translate(24%,-16%) rotate(9deg) scale(.86);filter:blur(1px)}38%{filter:blur(0)}
+  68%{transform:translate(22%,16%) rotate(7deg) scale(.86);filter:blur(0)}72%{filter:blur(1px)}
+  99%{opacity:1}100%{opacity:1;transform:translate(20%,150vh) rotate(6deg) scale(.8,1.25);filter:blur(3px)}}
+.trspd{position:absolute;left:50%;top:50%;width:200vw;height:200vh;margin:-100vh -100vw;pointer-events:none;opacity:0;
+  background:repeating-linear-gradient(90deg,transparent 0 22px,#ffffff10 22px 24px,transparent 24px 61px,#ffe9a814 61px 62px);animation:trspd 1.6s 1.05s linear both}
+@keyframes trspd{0%{opacity:0;background-position-y:0}10%{opacity:1}34%{opacity:.5}68%{opacity:.5}90%{opacity:1}100%{opacity:0}}
+.trxfl{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:radial-gradient(circle,#fff,#ffe9a8 30%,#ffd45c00 70%);opacity:0;pointer-events:none;z-index:3;animation:trxfl 1.6s 1.05s both}
+@keyframes trxfl{0%,40%{opacity:0;transform:scale(.4)}52%{opacity:.85;transform:scale(2.4)}68%{opacity:0;transform:scale(4)}100%{opacity:0}}
+.trfx2.get{animation:trgt2 .6s 2.75s cubic-bezier(.25,1.3,.4,1) both!important}
+@keyframes trgt2{0%{transform:translateY(-150vh) scale(.8,1.3);filter:blur(3px)}70%{filter:blur(0)}100%{transform:none;filter:blur(0)}}
+.trfxfl2{animation-delay:3.15s!important}
+.trfx .trfxt{animation-delay:3.4s!important}
 </style>
 </head>
 <body class="booting">
@@ -1853,7 +1877,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.98.0';
+const APP_VERSION = 'v1.98.1';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5535,7 +5559,7 @@ function trAskHTML(){const t=FR.st&&(FR.st.trades||[]).find(x=>x.id===UI.trAsk);
 // animation d'échange : les 2 cartes se croisent
 function trFxHTML(){const F=UI.trFx,it=F&&F.list[F.i];if(!it)return '';const art=x=>cardArt(x.c,{rev:x.r,cls:x.r||rarOf(x.c)===3?'holo':''});
   return `<div class="efx trfx" data-a="trfxnext"><div class="trfxin"><h2 class="eft xo">Échange réussi !</h2>
-    <div class="trfxst2"><div class="trfx2 give">${art(it.give)}</div><div class="trfx2 get">${art(it.get)}</div><i class="trfxfl2"></i></div>
+    <div class="trfxst2"><i class="trspd"></i><div class="trfx2 give">${art(it.give)}</div><div class="trfx2 xg">${art(it.give)}</div><div class="trfx2 xt">${art(it.get)}</div><i class="trxfl"></i><div class="trfx2 get">${art(it.get)}</div><i class="trfxfl2"></i></div>
     <p class="trfxt">Avec <b>${esc(it.name)}</b><br>Tu reçois <b>${esc(C(it.get.c).name)}</b>${it.get.r?' <span class="trv in">Reverse</span>':''}</p></div>
     <div class="eftap xo">${F.i<F.list.length-1?'Cliquez pour continuer':'Cliquez pour fermer'}</div></div>`;}
 
