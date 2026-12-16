@@ -1899,6 +1899,15 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .mhand.fan .mcard.dragging{opacity:.25}
 @media (max-height:760px){.mhand.fan{--ch:118px}}
 @media (max-height:700px){.mhand.fan{--ch:108px}}
+
+/* v1.99.1 */
+.mintro{align-items:stretch}.mi-p{width:min(80%,320px);box-sizing:border-box}.mi-p.top{align-self:flex-end}.mi-p.bot{align-self:flex-start}
+.stars6 i{display:inline-flex!important;width:10px!important;height:12px;align-items:center;justify-content:center;color:inherit!important;-webkit-text-fill-color:initial!important;-webkit-text-stroke:0!important}
+.stars6 i svg{width:9.5px;height:9.5px;overflow:visible}.stars6 i .so{fill:none;stroke:#8a93a5;stroke-width:1.8;stroke-linejoin:round}.stars6 i .ss{display:none}
+.stars6 i.on .so{fill:#ffd45c;stroke:#ffd45c}.stars6 i.on .ss{display:block;fill:#d9a21f}
+.mhand.fan{z-index:4}
+.mhand.fan .mcard{border:0!important;padding:0!important;background:none!important;overflow:visible!important;border-radius:6px!important}
+.mhand.fan .mcard>.card{width:100%!important;height:100%!important;margin:0!important;border-radius:6px}
 </style>
 </head>
 <body class="booting">
@@ -1924,7 +1933,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.99.0';
+const APP_VERSION = 'v1.99.1';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4758,7 +4767,7 @@ function handOwner(){
   if(isOver()) return 0;
   return actingPlayer();
 }
-function starsRow(n,w){const S=f=>`<i class="${f?'on':''}">✯</i>`;
+function starsRow(n,w){const S=f=>`<i class="${f?'on':''}"><svg viewBox="0 0 24 24"><path class="so" d="M12.00 1.00 L14.70 8.28 L22.46 8.60 L16.37 13.42 L18.47 20.90 L12.00 16.60 L5.53 20.90 L7.63 13.42 L1.54 8.60 L9.30 8.28Z"/><path class="ss" d="M12 12 L12.00 1.00 L14.70 8.28ZM12 12 L22.46 8.60 L16.37 13.42ZM12 12 L18.47 20.90 L12.00 16.60ZM12 12 L5.53 20.90 L7.63 13.42ZM12 12 L1.54 8.60 L9.30 8.28Z"/></svg></i>`;
   return Array.from({length:Math.max(1,w||6)},(_,i)=>S(i<n)).join('');}
 function barAv(p){const k=G.avatars&&G.avatars[p],a=AVATARS.find(x=>x.k===k);
   return `<span class="pbav">${a?`<i class="avc" style="background:${a.bg}">${a.e}</i>`:'<i class="avimg nr"></i>'}</span>`;}
@@ -6135,7 +6144,9 @@ document.addEventListener('pointerup',e=>{
 document.addEventListener('pointercancel',e=>{ if(DRAG.src&&e.pointerId===DRAG.id){ DRAG.scroll=null; dragEnd(); } });
 // Main en éventail : on glisse le doigt le long de la main pour soulever une carte ; on la lâche pour voir ses actions,
 // on la tire vers le haut pour la jouer
-const HF={on:false,id:null,x0:0,y0:0,f:-1,moved:false,cs:[],el:null};
+const HF={on:false,id:null,x0:0,y0:0,f:-1,moved:false,cs:[],el:null,hold:null,opened:false};
+function hfHold(){clearTimeout(HF.hold);HF.hold=setTimeout(()=>{if(!HF.on||DRAG.on||document.body.classList.contains('dragmode'))return;const el=HF.el&&HF.el.querySelectorAll('.mcard')[HF.f];
+  if(!el||!el.dataset.a)return;HF.opened=true;DRAG.src=null;try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}const [a,...args]=el.dataset.a.split(':');dispatch(a,args.map(String),null,el);},550);}
 function hfFocus(f){const h=HF.el;if(!h)return;const cards=[...h.querySelectorAll('.mcard')];HF.f=f;h.classList.toggle('hasf',f>=0);
   const cw=cards[0]?cards[0].offsetWidth:0,step=cards.length>1?(HF.cs[1]-HF.cs[0]):cw,push=Math.max(0,cw*.62-step);
   cards.forEach((c,i)=>{c.classList.toggle('foc',i===f);c.style.setProperty('--push',f<0||i===f?'0px':(i<f?-push:push).toFixed(1)+'px');});}
@@ -6144,15 +6155,17 @@ document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.c
   const h=c.closest('.mhand');HF.on=true;HF.el=h;HF.id=e.pointerId;HF.x0=e.clientX;HF.y0=e.clientY;HF.moved=false;
   h.querySelectorAll('.mcard').forEach(x=>x.style.setProperty('--push','0px'));
   HF.cs=[...h.querySelectorAll('.mcard')].map(x=>{const st=getComputedStyle(x);const r=x.getBoundingClientRect();return r.left+r.width/2;});
-  hfFocus([...h.querySelectorAll('.mcard')].indexOf(c));try{navigator.vibrate&&navigator.vibrate(8);}catch(_){}});
+  HF.opened=false;hfFocus([...h.querySelectorAll('.mcard')].indexOf(c));hfHold();try{navigator.vibrate&&navigator.vibrate(8);}catch(_){}});
 document.addEventListener('pointermove',e=>{if(!HF.on||e.pointerId!==HF.id||DRAG.on)return;
   if(Math.abs(e.clientX-HF.x0)>7)HF.moved=true;if(!HF.moved)return;
-  const f=hfPick(e.clientX);if(f!==HF.f&&f>=0){hfFocus(f);const el=HF.el.querySelectorAll('.mcard')[f];try{navigator.vibrate&&navigator.vibrate(5);}catch(_){}
+  if(HF.opened)return;const f=hfPick(e.clientX);if(f!==HF.f&&f>=0){hfFocus(f);hfHold();const el=HF.el.querySelectorAll('.mcard')[f];try{navigator.vibrate&&navigator.vibrate(5);}catch(_){}
     if(el&&el.dataset.drag){DRAG.src=el;DRAG.id=e.pointerId;DRAG.x0=e.clientX;DRAG.y0=e.clientY;DRAG.on=false;DRAG.scroll=null;}else if(DRAG.src&&DRAG.src.closest('.mhand.fan'))DRAG.src=null;}});
-['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(!HF.on||e.pointerId!==HF.id)return;HF.on=false;
-  const el=HF.f>=0&&HF.el?HF.el.querySelectorAll('.mcard')[HF.f]:null,dragged=DRAG.on||document.body.classList.contains('dragmode');
-  if(t==='pointerup'&&HF.moved&&el&&!dragged&&el.dataset.a){DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);const [a,...args]=el.dataset.a.split(':');dispatch(a,args.map(String),e,el);return;}
-  if(!(t==='pointerup'&&!HF.moved)||dragged)hfFocus(-1);},true));
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(!HF.on||e.pointerId!==HF.id)return;HF.on=false;clearTimeout(HF.hold);
+  const dragged=DRAG.on||document.body.classList.contains('dragmode');
+  if(HF.opened){HF.opened=false;DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);return;}   // ouverte par appui long
+  if(t==='pointerup'&&!HF.moved&&!dragged)return;   // simple toucher : le clic ouvre la carte
+  if(HF.moved&&!dragged){DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);}   // glissé puis lâché : on dézoome seulement
+  hfFocus(-1);},true));
 // Zoom désactivé sur toutes les pages : pincement bloqué ici (iOS ignore user-scalable=no) ; le double tap est bloqué par touch-action:manipulation
 // Carte qui bouge sous le doigt (ou la souris) avec un reflet de lumière, sur la fiche d'une carte
 function tiltMove(el,x,y){
