@@ -1878,6 +1878,27 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .stars6 i{display:inline-flex!important;width:9.5px;height:12px;align-items:center;justify-content:center;-webkit-text-stroke:0!important}
 .stars6 i .ast{width:8.5px;height:8.5px;fill:none;stroke:#7b8496;stroke-width:2.4;stroke-linejoin:round;vertical-align:0}
 .stars6 i.on .ast{fill:#ffd45c;stroke:#ffd45c}
+
+.stars6 i{font-style:normal;font-size:11px!important;line-height:12px!important;width:10px!important;font-weight:400;font-variant-emoji:text;color:transparent!important;-webkit-text-fill-color:transparent;-webkit-text-stroke:.9px #8a93a5!important}
+.stars6 i.on{color:#ffd45c!important;-webkit-text-fill-color:#ffd45c;-webkit-text-stroke:0!important}
+
+/* v1.99 : main en éventail */
+.mhand.fan{--ch:150px;--cw:calc(var(--ch) * .7248);--step:min(calc(var(--cw) * .9),calc((100% - var(--cw) - 28px) / max(1,var(--n) - 1)));
+  position:relative;display:block!important;overflow:visible!important;height:calc(var(--ch) + 16px);padding:0!important;margin-top:4px;touch-action:none}
+.mhand.fan .mcard{position:absolute!important;bottom:4px;left:calc(50% - (var(--cw) + var(--step) * (var(--n) - 1)) / 2 + var(--step) * var(--i));
+  height:var(--ch)!important;width:var(--cw)!important;aspect-ratio:auto!important;flex:none!important;margin:0!important;transform-origin:50% 120%;
+  transform:translateX(var(--push,0px)) translateY(calc(var(--ay,0px) + var(--lift,0px))) rotate(var(--rr,0deg)) scale(var(--sc,1));
+  transition:transform .16s cubic-bezier(.2,.8,.3,1),filter .16s,box-shadow .16s;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:7px}
+.mhand.fan .mcard:not(.back){box-shadow:0 4px 12px #000a}
+.mhand.fan .mcard.play{--lift:-7px;box-shadow:0 0 0 2px #ffd45c,0 0 14px #ffd45c66,0 4px 12px #000a}
+.mhand.fan .mcard.target{--lift:-7px}
+.mhand.fan .mcard.dim{opacity:1;filter:brightness(.5) saturate(.6)}
+.mhand.fan.hasf .mcard:not(.foc){filter:brightness(.72)}.mhand.fan.hasf .mcard.dim:not(.foc){filter:brightness(.42) saturate(.6)}
+.mhand.fan .mcard.foc{--lift:calc(var(--ch) * -.32);--sc:1.22;--rr:0deg!important;--ay:0px!important;z-index:60!important;filter:none!important;transform:translateX(var(--push,0px)) translateY(var(--lift)) scale(var(--sc))}
+.mhand.fan .mcard.foc.dim{filter:brightness(.8) saturate(.8)!important}
+.mhand.fan .mcard.dragging{opacity:.25}
+@media (max-height:760px){.mhand.fan{--ch:118px}}
+@media (max-height:700px){.mhand.fan{--ch:108px}}
 </style>
 </head>
 <body class="booting">
@@ -1903,7 +1924,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.98.7';
+const APP_VERSION = 'v1.99.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4737,7 +4758,7 @@ function handOwner(){
   if(isOver()) return 0;
   return actingPlayer();
 }
-function starsRow(n,w){const S=f=>`<i class="${f?'on':''}">${ASTAR}</i>`;
+function starsRow(n,w){const S=f=>`<i class="${f?'on':''}">✯</i>`;
   return Array.from({length:Math.max(1,w||6)},(_,i)=>S(i<n)).join('');}
 function barAv(p){const k=G.avatars&&G.avatars[p],a=AVATARS.find(x=>x.k===k);
   return `<span class="pbav">${a?`<i class="avc" style="background:${a.bg}">${a.e}</i>`:'<i class="avimg nr"></i>'}</span>`;}
@@ -4804,14 +4825,18 @@ function mHandCard(p,h){
     ?`${card.ab?`<div class="mab">✦ ${abLabel(card)}</div>`:''}<div class="msp">⚔ ${speLabel(card)} (${speCost(card.id)}${ASTAR})</div>${badge}<div class="mst"><span class="atk">⚔${card.atk}</span><span class="def">🛡${card.def}</span></div>`
     :`<div class="mtxt">${esc(card.text)}</div>`;
   const drag=setupDrag?`data-drag="s:${h.uid}"`:canPlayNow(p)&&handActions(h).some(a=>a.ok)?`data-drag="h:${h.uid}"`:'';
-  return `<div class="mcard pv ${cls}" style="--tc:${cardColor(card)}" data-a="${act}" data-card="${h.id}" ${drag}>${cardArt(h.id,{cls:'mpv',rev:revCard(p,h)})}</div>`;
+  const play=drag&&!setupDrag&&!/dim/.test(cls)?'play':'';
+  return `<div class="mcard pv ${cls} ${play} ${UI.sheet===h.uid?'foc':''}" style="--tc:${cardColor(card)};${fanVars(P.hand.indexOf(h),P.hand.length)}" data-a="${act}" data-card="${h.id}" data-uid="${h.uid}" ${drag}>${cardArt(h.id,{cls:'mpv',rev:revCard(p,h)})}</div>`;
 }
+// Main en éventail : toutes les cartes visibles, légèrement inclinées en arc
+function fanVars(i,n){const c=i-(n-1)/2,rot=Math.min(3,14/Math.max(1,n));return `--i:${i};--rr:${(c*rot).toFixed(2)}deg;--ay:${(c*c*rot*.5).toFixed(1)}px;z-index:${10+i}`;}
 function mHand(p){
   const P=PL(p);
   const lbl=`<div class="mhandlbl">${G.online?'Votre main':'Main de '+esc(G.names[p])} · ${P.hand.length} carte${s_(P.hand.length)}</div>`;
   if(!P.hand.length) return lbl+'<div class="mhand hempty"><div class="mcard ghost" aria-hidden="true"></div><span class="empty muted">Main vide</span></div>';
-  if(!handVisible(p)) return lbl+`<div class="mhand">${P.hand.map(()=>backHTML(p,'mcard')).join('')}</div>`;
-  return lbl+`<div class="mhand">${P.hand.map(h=>mHandCard(p,h)).join('')}</div>`;
+  const n=P.hand.length;
+  if(!handVisible(p)) return lbl+`<div class="mhand fan" style="--n:${n}">${P.hand.map((_,i)=>backHTML(p,'mcard',`style="${sleeveCSS(G.decks[p]).replace(/"/g,"'")};${fanVars(i,n)}"`)).join('')}</div>`;
+  return lbl+`<div class="mhand fan ${P.hand.some(h=>UI.sheet===h.uid)?'hasf':''}" style="--n:${n}">${P.hand.map(h=>mHandCard(p,h)).join('')}</div>`;
 }
 function midParts(){
   const n=esc(G.names[G.cur]); let main='',btns='',info='';
@@ -6082,7 +6107,7 @@ document.addEventListener('pointermove',e=>{
     const d=Math.hypot(dx,dy);
     const go=inHand?(d>9&&dy<-6&&-dy>=Math.abs(dx)*0.55):(d>10);
     if(!go){
-      if(inHand&&d>9){ const h=DRAG.src.closest('.mhand'); if(h){ DRAG.scroll={el:h,s0:h.scrollLeft,lx:e.clientX,v:0}; try{DRAG.src.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault(); h.scrollLeft=DRAG.scroll.s0-dx; } }
+      if(inHand&&d>9&&!DRAG.src.closest('.mhand.fan')){ const h=DRAG.src.closest('.mhand'); if(h){ DRAG.scroll={el:h,s0:h.scrollLeft,lx:e.clientX,v:0}; try{DRAG.src.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault(); h.scrollLeft=DRAG.scroll.s0-dx; } }
       return;
     }
     DRAG.on=true; hidePop();
@@ -6108,6 +6133,26 @@ document.addEventListener('pointerup',e=>{
   if(hit) dispatch(hit.a,hit.args);
 });
 document.addEventListener('pointercancel',e=>{ if(DRAG.src&&e.pointerId===DRAG.id){ DRAG.scroll=null; dragEnd(); } });
+// Main en éventail : on glisse le doigt le long de la main pour soulever une carte ; on la lâche pour voir ses actions,
+// on la tire vers le haut pour la jouer
+const HF={on:false,id:null,x0:0,y0:0,f:-1,moved:false,cs:[],el:null};
+function hfFocus(f){const h=HF.el;if(!h)return;const cards=[...h.querySelectorAll('.mcard')];HF.f=f;h.classList.toggle('hasf',f>=0);
+  const cw=cards[0]?cards[0].offsetWidth:0,step=cards.length>1?(HF.cs[1]-HF.cs[0]):cw,push=Math.max(0,cw*.62-step);
+  cards.forEach((c,i)=>{c.classList.toggle('foc',i===f);c.style.setProperty('--push',f<0||i===f?'0px':(i<f?-push:push).toFixed(1)+'px');});}
+function hfPick(x){let b=-1,d=1e9;HF.cs.forEach((c,i)=>{const k=Math.abs(c-x);if(k<d){d=k;b=i;}});return b;}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.mhand.fan .mcard');if(!c||!G||c.classList.contains('back'))return;
+  const h=c.closest('.mhand');HF.on=true;HF.el=h;HF.id=e.pointerId;HF.x0=e.clientX;HF.y0=e.clientY;HF.moved=false;
+  h.querySelectorAll('.mcard').forEach(x=>x.style.setProperty('--push','0px'));
+  HF.cs=[...h.querySelectorAll('.mcard')].map(x=>{const st=getComputedStyle(x);const r=x.getBoundingClientRect();return r.left+r.width/2;});
+  hfFocus([...h.querySelectorAll('.mcard')].indexOf(c));try{navigator.vibrate&&navigator.vibrate(8);}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!HF.on||e.pointerId!==HF.id||DRAG.on)return;
+  if(Math.abs(e.clientX-HF.x0)>7)HF.moved=true;if(!HF.moved)return;
+  const f=hfPick(e.clientX);if(f!==HF.f&&f>=0){hfFocus(f);const el=HF.el.querySelectorAll('.mcard')[f];try{navigator.vibrate&&navigator.vibrate(5);}catch(_){}
+    if(el&&el.dataset.drag){DRAG.src=el;DRAG.id=e.pointerId;DRAG.x0=e.clientX;DRAG.y0=e.clientY;DRAG.on=false;DRAG.scroll=null;}else if(DRAG.src&&DRAG.src.closest('.mhand.fan'))DRAG.src=null;}});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(!HF.on||e.pointerId!==HF.id)return;HF.on=false;
+  const el=HF.f>=0&&HF.el?HF.el.querySelectorAll('.mcard')[HF.f]:null,dragged=DRAG.on||document.body.classList.contains('dragmode');
+  if(t==='pointerup'&&HF.moved&&el&&!dragged&&el.dataset.a){DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);const [a,...args]=el.dataset.a.split(':');dispatch(a,args.map(String),e,el);return;}
+  if(!(t==='pointerup'&&!HF.moved)||dragged)hfFocus(-1);},true));
 // Zoom désactivé sur toutes les pages : pincement bloqué ici (iOS ignore user-scalable=no) ; le double tap est bloqué par touch-action:manipulation
 // Carte qui bouge sous le doigt (ou la souris) avec un reflet de lumière, sur la fiche d'une carte
 function tiltMove(el,x,y){
