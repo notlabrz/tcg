@@ -1857,6 +1857,14 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .pbtx{display:flex;flex-direction:column;min-width:0;line-height:1.1}.pbw.r .pbtx{align-items:flex-end}
 .pbar .pbtx .st,.board .pbar .pbtx .st{font-size:10.5px!important;font-weight:800;color:var(--muted)}.pbar .pbtx .st small{font-size:9px!important}
 .pbtx{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start;white-space:nowrap}.pbtx>*{display:block!important}.pinfo .pbtx .st{font-size:11px;color:var(--muted)}
+
+/* nom et étoiles : une box par ligne */
+.pbw .pbar{background:none!important;border:0!important;padding:0!important;margin-left:-12px}.pbw.r .pbar{margin:0 -12px 0 0!important;padding:0!important}
+.pbw .pbtx{gap:1px!important}
+.pbw .pbtx>.nm,.pbw .pbtx>.st{background:var(--panel);border:1px solid transparent;border-radius:9px;padding:2px 9px 2px 16px!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+.pbw.r .pbtx>.nm,.pbw.r .pbtx>.st{padding:2px 16px 2px 9px!important}
+.pbw .pbtx>.st{padding-top:1px!important;padding-bottom:1px!important}
+.pbw.on .pbtx>.nm{border-color:var(--accent)}
 </style>
 </head>
 <body class="booting">
@@ -1882,7 +1890,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.98.3';
+const APP_VERSION = 'v1.98.5';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
