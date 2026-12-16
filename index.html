@@ -1853,9 +1853,10 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .trfxfl2{animation-delay:3.15s!important}
 .trfx .trfxt{animation-delay:3.4s!important}
 
-.mi-p{padding:16px 22px!important;gap:18px!important}
+.mi-p{padding:18px 34px!important;gap:20px!important}
 .pbtx{display:flex;flex-direction:column;min-width:0;line-height:1.1}.pbw.r .pbtx{align-items:flex-end}
 .pbar .pbtx .st,.board .pbar .pbtx .st{font-size:10.5px!important;font-weight:800;color:var(--muted)}.pbar .pbtx .st small{font-size:9px!important}
+.pbtx{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start;white-space:nowrap}.pbtx>*{display:block!important}.pinfo .pbtx .st{font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body class="booting">
@@ -1881,7 +1882,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.98.2';
+const APP_VERSION = 'v1.98.3';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4920,10 +4921,9 @@ function renderMatchModal(){
 function playerPanel(p,top){
   const P=PL(p),k=G.decks[p],active=G.cur===p&&!isOver();
   const info=`<div class="pinfo">
-    <span class="pname">${esc(G.names[p])}${G.online&&p===MY_SEAT?' <span class="muted">(vous)</span>':''}</span>
+    <span class="pbtx"><span class="pname">${esc(G.names[p])}${G.online&&p===MY_SEAT?' <span class="muted">(vous)</span>':''}</span><span class="troph st" title="Étoiles">✯ ${P.trophies}<small> / ${G.win}</small></span></span>
     <span class="chip" style="--tc:${deckColor(k)}">${deckLabel(k)}</span>
     ${G.target>1?`<span class="wins" title="Manches gagnées">${'●'.repeat(G.wins[p])}${'○'.repeat(Math.max(0,G.target-G.wins[p]))}</span>`:''}
-    <span class="troph" title="Étoiles">✯ ${P.trophies}<small> / ${G.win}</small></span>
     ${P.piedFerme?'<span class="flag">Pied ferme −2</span>':''}${P.garde?`<span class="flag">Garde −${P.garde}</span>`:''}${P.elan?'<span class="flag">Élan +2</span>':''}
     <span class="muted">Deck ${P.deck.length} · Main ${P.hand.length} · Défausse ${P.discard.length}</span></div>`;
   const hidden=G.phase==='setup'&&!G.revealed;
