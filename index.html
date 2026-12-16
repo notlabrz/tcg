@@ -1908,6 +1908,23 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .mhand.fan{z-index:4}
 .mhand.fan .mcard{border:0!important;padding:0!important;background:none!important;overflow:visible!important;border-radius:6px!important}
 .mhand.fan .mcard>.card{width:100%!important;height:100%!important;margin:0!important;border-radius:6px}
+
+/* v1.99.2 présentation : joueur à droite, adversaire à gauche, box qui s'adapte aux badges */
+.mi-p{width:auto!important;min-width:min(64%,260px);max-width:94%;padding:16px 22px!important;gap:16px!important}
+.mi-p.top{align-self:flex-start!important;flex-direction:row!important;animation-name:mi-bot!important}
+.mi-p.bot{align-self:flex-end!important;flex-direction:row-reverse!important;animation-name:mi-top!important}
+.mi-av{width:64px!important;height:64px!important}
+.mi-bd{flex-wrap:nowrap}.mi-bd .abadge2,.mi-bd .abadge2.img{width:46px!important;height:46px!important}.mi-bd .abadge2 img{width:46px!important;height:46px!important}
+/* main : le contour suit le vrai bord de la carte (les images ont un bord transparent) */
+.mhand.fan .mcard,.mhand.fan .mcard:not(.back){box-shadow:none!important;filter:drop-shadow(0 3px 5px #000c)}
+.mhand.fan .mcard.play,.mhand.fan .mcard.target{box-shadow:none!important;filter:drop-shadow(0 0 .8px #ffd45c) drop-shadow(0 0 .8px #ffd45c) drop-shadow(0 0 .6px #ffd45c) drop-shadow(0 0 4px #ffd45c55)}
+.mhand.fan .mcard.dim{filter:brightness(.5) saturate(.6) drop-shadow(0 3px 5px #000c)}
+.mhand.fan.hasf .mcard:not(.foc){filter:brightness(.72) drop-shadow(0 3px 5px #000c)}
+.mhand.fan.hasf .mcard.play:not(.foc){filter:brightness(.72) drop-shadow(0 0 .8px #ffd45c) drop-shadow(0 0 .8px #ffd45c)}
+.mhand.fan.hasf .mcard.dim:not(.foc){filter:brightness(.42) saturate(.6)}
+.mhand.fan .mcard.foc{filter:drop-shadow(0 8px 14px #000d)!important}
+.mhand.fan .mcard.foc.play{filter:drop-shadow(0 0 .8px #ffd45c) drop-shadow(0 0 .8px #ffd45c) drop-shadow(0 0 .6px #ffd45c) drop-shadow(0 8px 14px #000d)!important}
+.mhand.fan .mcard.foc.dim{filter:brightness(.8) saturate(.8) drop-shadow(0 8px 14px #000d)!important}
 </style>
 </head>
 <body class="booting">
@@ -1933,7 +1950,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.99.1';
+const APP_VERSION = 'v1.99.2';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -6146,7 +6163,7 @@ document.addEventListener('pointercancel',e=>{ if(DRAG.src&&e.pointerId===DRAG.i
 // on la tire vers le haut pour la jouer
 const HF={on:false,id:null,x0:0,y0:0,f:-1,moved:false,cs:[],el:null,hold:null,opened:false};
 function hfHold(){clearTimeout(HF.hold);HF.hold=setTimeout(()=>{if(!HF.on||DRAG.on||document.body.classList.contains('dragmode'))return;const el=HF.el&&HF.el.querySelectorAll('.mcard')[HF.f];
-  if(!el||!el.dataset.a)return;HF.opened=true;DRAG.src=null;try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}const [a,...args]=el.dataset.a.split(':');dispatch(a,args.map(String),null,el);},550);}
+  if(!el||!el.dataset.a)return;HF.opened=true;DRAG.src=null;try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}const [a,...args]=el.dataset.a.split(':');dispatch(a,args.map(String),null,el);},950);}
 function hfFocus(f){const h=HF.el;if(!h)return;const cards=[...h.querySelectorAll('.mcard')];HF.f=f;h.classList.toggle('hasf',f>=0);
   const cw=cards[0]?cards[0].offsetWidth:0,step=cards.length>1?(HF.cs[1]-HF.cs[0]):cw,push=Math.max(0,cw*.62-step);
   cards.forEach((c,i)=>{c.classList.toggle('foc',i===f);c.style.setProperty('--push',f<0||i===f?'0px':(i<f?-push:push).toFixed(1)+'px');});}
