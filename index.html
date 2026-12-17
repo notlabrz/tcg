@@ -1931,6 +1931,16 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .mhand.fan .mcard>.card{position:absolute!important;left:-2.43%!important;top:-1.6%!important;width:104.67%!important;height:103.34%!important;max-width:none!important}
 
 .mhand.fan .mcard .card.art{box-shadow:none!important;border:0!important;outline:0!important}
+
+/* v1.99.7 main : contour jaune et ombre en box-shadow (net sur iPhone, sans retard) */
+.mhand.fan .mcard{transition:transform .16s cubic-bezier(.2,.8,.3,1)!important;border-radius:5px!important;filter:none!important;box-shadow:0 3px 8px #000b!important}
+.mhand.fan .mcard.play,.mhand.fan .mcard.target{box-shadow:0 0 0 2px #ffd45c,0 0 10px #ffd45c88,0 3px 8px #000b!important}
+.mhand.fan .mcard.dim{filter:brightness(.5) saturate(.6)!important}
+.mhand.fan.hasf .mcard:not(.foc){filter:brightness(.72)!important}
+.mhand.fan.hasf .mcard.dim:not(.foc){filter:brightness(.42) saturate(.6)!important}
+.mhand.fan .mcard.foc{filter:none!important;box-shadow:0 10px 18px #000d!important}
+.mhand.fan .mcard.foc.play,.mhand.fan .mcard.foc.target{box-shadow:0 0 0 2px #ffd45c,0 0 10px #ffd45c88,0 10px 18px #000d!important}
+.mhand.fan .mcard.foc.dim{filter:brightness(.8) saturate(.8)!important}
 </style>
 </head>
 <body class="booting">
@@ -1956,7 +1966,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.99.6';
+const APP_VERSION = 'v1.99.7';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
