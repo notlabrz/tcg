@@ -1929,6 +1929,8 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .stars6 i img{width:10px;height:10px;display:block}
 /* main : l'image de carte remplit tout l'emplacement (son bord transparent dépasse) */
 .mhand.fan .mcard>.card{position:absolute!important;left:-2.43%!important;top:-1.6%!important;width:104.67%!important;height:103.34%!important;max-width:none!important}
+
+.mhand.fan .mcard .card.art{box-shadow:none!important;border:0!important;outline:0!important}
 </style>
 </head>
 <body class="booting">
@@ -1948,13 +1950,13 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 <div id="modal"></div>
 <div id="endfx"></div>
 <div id="toast"></div>
-<div id="pop" class="pop" hidden></div>
+
 
 <script>
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.99.4';
+const APP_VERSION = 'v1.99.6';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5177,22 +5179,15 @@ function popHTML(id,uid){
   return h+'</dl>';
 }
 const POP={el:null,timer:null,x:0,y:0};
-function hidePop(){clearTimeout(POP.timer);POP.timer=null;POP.el=null;const p=$('#pop');if(p)p.hidden=true;}
-function showPop(el){
+function hidePop(){clearTimeout(POP.timer);POP.timer=null;POP.el=null;}
+function showPop(el){return;
   const p=$('#pop'); p.innerHTML=popHTML(el.dataset.card,el.dataset.uid?+el.dataset.uid:null); p.hidden=false;
   const r=el.getBoundingClientRect(), w=290, h=p.offsetHeight;
   let x=r.right+10; if(x+w>innerWidth-8) x=Math.max(8,r.left-w-10);
   let y=Math.min(Math.max(8,r.top),innerHeight-h-8);
   p.style.left=x+'px'; p.style.top=y+'px';
 }
-document.addEventListener('mouseover',e=>{
-  const el=e.target.closest('[data-card]');
-  if(el===POP.el) return;
-  hidePop();
-  if(!el||el.classList.contains('back')||el.classList.contains('big')) return;
-  if(UI.tab==='cartes'||UI.tab==='combat') return; // pas de détail au survol (Collection, Combat)
-  POP.el=el; POP.timer=setTimeout(()=>{if(POP.el===el&&document.body.contains(el))showPop(el);},1000);
-});
+// (ancienne fenêtre de détail au survol supprimée)
 document.addEventListener('mousedown',hidePop);
 // Match sur ordinateur : souris immobile 1,3 s sur une carte (plateau ou main) → carte en grand
 const HOV={el:null,t:null};
