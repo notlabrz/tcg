@@ -1966,7 +1966,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v1.99.7';
+const APP_VERSION = 'v1.99.8';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -6140,7 +6140,8 @@ document.addEventListener('pointermove',e=>{
     // Main : on prend la carte dès que le doigt monte (même en diagonale, jusqu'à ~60° de l'horizontale) ;
     // un geste plutôt horizontal fait défiler la main
     const d=Math.hypot(dx,dy);
-    const go=inHand?(d>9&&dy<-6&&-dy>=Math.abs(dx)*0.55):(d>10);
+    const fan=inHand&&DRAG.src.closest('.mhand.fan');
+    const go=fan?(e.clientY<fan.getBoundingClientRect().top+10):inHand?(d>9&&dy<-6&&-dy>=Math.abs(dx)*0.55):(d>10);
     if(!go){
       if(inHand&&d>9&&!DRAG.src.closest('.mhand.fan')){ const h=DRAG.src.closest('.mhand'); if(h){ DRAG.scroll={el:h,s0:h.scrollLeft,lx:e.clientX,v:0}; try{DRAG.src.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault(); h.scrollLeft=DRAG.scroll.s0-dx; } }
       return;
@@ -6181,7 +6182,7 @@ document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.c
   const h=c.closest('.mhand');HF.on=true;HF.el=h;HF.id=e.pointerId;HF.x0=e.clientX;HF.y0=e.clientY;HF.moved=false;
   h.querySelectorAll('.mcard').forEach(x=>x.style.setProperty('--push','0px'));
   HF.cs=[...h.querySelectorAll('.mcard')].map(x=>{const st=getComputedStyle(x);const r=x.getBoundingClientRect();return r.left+r.width/2;});
-  HF.opened=false;hfFocus([...h.querySelectorAll('.mcard')].indexOf(c));hfHold();try{navigator.vibrate&&navigator.vibrate(8);}catch(_){}});
+  HF.opened=false;HF.t0=Date.now();hfFocus([...h.querySelectorAll('.mcard')].indexOf(c));hfHold();try{navigator.vibrate&&navigator.vibrate(8);}catch(_){}});
 document.addEventListener('pointermove',e=>{if(!HF.on||e.pointerId!==HF.id||DRAG.on)return;
   if(Math.abs(e.clientX-HF.x0)>7)HF.moved=true;if(!HF.moved)return;
   if(HF.opened)return;const f=hfPick(e.clientX);if(f!==HF.f&&f>=0){hfFocus(f);hfHold();const el=HF.el.querySelectorAll('.mcard')[f];try{navigator.vibrate&&navigator.vibrate(5);}catch(_){}
@@ -6189,7 +6190,8 @@ document.addEventListener('pointermove',e=>{if(!HF.on||e.pointerId!==HF.id||DRAG
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(!HF.on||e.pointerId!==HF.id)return;HF.on=false;clearTimeout(HF.hold);
   const dragged=DRAG.on||document.body.classList.contains('dragmode');
   if(HF.opened){HF.opened=false;DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);return;}   // ouverte par appui long
-  if(t==='pointerup'&&!HF.moved&&!dragged)return;   // simple toucher : le clic ouvre la carte
+  if(t==='pointerup'&&!HF.moved&&!dragged&&Date.now()-HF.t0<350)return;   // simple toucher : le clic ouvre la carte
+  if(!HF.moved&&!dragged){DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);}
   if(HF.moved&&!dragged){DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);}   // glissé puis lâché : on dézoome seulement
   hfFocus(-1);},true));
 // Zoom désactivé sur toutes les pages : pincement bloqué ici (iOS ignore user-scalable=no) ; le double tap est bloqué par touch-action:manipulation
