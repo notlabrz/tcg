@@ -2061,6 +2061,12 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .pack.p10.gold>.pklight{animation:pkbeam .45s .12s cubic-bezier(.2,.8,.3,1) both!important}
 .pack.p10.gone>.pklight{animation:pkbeamout .18s ease-out forwards!important}
 @keyframes pkbeamout{from{transform:translateX(-50%) scaleY(1);opacity:.8}to{transform:translateX(-50%) scaleY(1);opacity:0}}
+
+/* v2.2.7 : le faisceau ✯✯✯ apparaît en fondu */
+.pkanim.gold>.pklight{animation:pkbeam2 .6s .26s ease-in-out both!important}
+.pack.p10.gold>.pklight{animation:pkbeam2 .5s .1s ease-in-out both!important}
+.pack.p10.gone>.pklight{animation:pkbeamout .18s ease-out forwards!important}
+@keyframes pkbeam2{0%{transform:translateX(-50%) scaleY(.35);opacity:0}45%{transform:translateX(-50%) scaleY(1);opacity:.95}70%{opacity:.85}100%{transform:translateX(-50%) scaleY(1.03);opacity:0}}
 </style>
 </head>
 <body class="booting">
@@ -2086,7 +2092,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.2.6';
+const APP_VERSION = 'v2.2.7';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
