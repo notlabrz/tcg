@@ -2055,6 +2055,12 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
   -webkit-mask:radial-gradient(ellipse 52% 100% at 50% 100%,#000 22%,#0007 50%,transparent 82%)!important;mask:radial-gradient(ellipse 52% 100% at 50% 100%,#000 22%,#0007 50%,transparent 82%)!important}
 .pkanim.gold>.pklight::before,.pack.p10.gold>.pklight::before{opacity:.6}
 .pack.p10{transition:transform .26s cubic-bezier(.3,.7,.3,1),opacity .26s,filter .26s!important}.pack.p10.gone{transition:transform .3s cubic-bezier(.45,0,.8,.4),opacity .3s!important}
+
+/* v2.2.6 : faisceau ✯✯✯ plus court */
+.pkanim.gold>.pklight{animation:pkbeam .55s .28s cubic-bezier(.2,.8,.3,1) both!important}
+.pack.p10.gold>.pklight{animation:pkbeam .45s .12s cubic-bezier(.2,.8,.3,1) both!important}
+.pack.p10.gone>.pklight{animation:pkbeamout .18s ease-out forwards!important}
+@keyframes pkbeamout{from{transform:translateX(-50%) scaleY(1);opacity:.8}to{transform:translateX(-50%) scaleY(1);opacity:0}}
 </style>
 </head>
 <body class="booting">
@@ -2080,7 +2086,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.2.5';
+const APP_VERSION = 'v2.2.6';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5501,7 +5507,7 @@ const H = {
     for(let i=0;i<10;i++){const d=await D[i].p;if(!d)break;prof=d.profile;
       const cards=d.cards,isNew=cards.map(id=>{const n=!ownsCard(id)&&!seen.has(id);seen.add(id);return n;}),w=cards.some(isWow);packs.push({cards,isNew});
       const c=document.getElementById('pk10p'+i);if(c){c.classList.add('torn');if(w)c.classList.add('gold');}try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}
-      await wait(w?560:270);
+      await wait(270);
       // le booster part pendant que le suivant avance et commence déjà à s'ouvrir
       if(i<9){if(c)c.classList.add('gone');for(let j=i+1;j<10;j++){const e=document.getElementById('pk10p'+j);if(e)e.style.setProperty('--p',j-i-1);}await wait(95);}
     }
