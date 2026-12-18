@@ -2033,6 +2033,17 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .pk10sec{margin:0!important;padding:14px!important}.pk10sec>b{display:block;font-size:14px;color:#ffd45c;margin:0 0 8px;text-align:left}
 .pk10btns{display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:4px}
 .pkask.arrive .pack::before{display:none!important}.pkask.arrive .pimg{clip-path:inset(7% 0 0 0)}.pkask.arrive .pshine{display:none}
+
+/* v2.2.3 */
+.pkask.opening .pack .pkspark,.pack.p10.torn .pkspark{animation:pkspark .55s .17s ease-out both!important}
+.pack.p10.torn .pkspark{display:block!important;position:absolute;left:90%!important;top:3.5%;width:70%;aspect-ratio:1;z-index:6;pointer-events:none;transform:translate(-50%,-50%) scale(0);
+  background:radial-gradient(circle,#fff 0 6%,#fffbe8cc 10%,#ffe9a855 18%,transparent 30%),linear-gradient(0deg,transparent 48.5%,#fffbe8 50%,transparent 51.5%),linear-gradient(90deg,transparent 47%,#fffbe8 50%,transparent 53%);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%)}
+@keyframes pkspark{0%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:0}10%{opacity:1;transform:translate(-50%,-50%) scale(1.2) rotate(20deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7) rotate(60deg)}}
+.pkanim.gold>.pklight,.pack.p10.gold>.pklight{bottom:92.6%!important}
+.pk10wrap{gap:12px;padding:18px 14px!important}.pk10wrap>h3{margin:0 0 4px}
+.pk10sec{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 10px!important}
+.pk10sec>b{text-align:center!important;font-size:17px!important;margin:0 0 10px!important}
 </style>
 </head>
 <body class="booting">
@@ -2058,7 +2069,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.2.2';
+const APP_VERSION = 'v2.2.3';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4718,8 +4729,8 @@ pkSize();addEventListener('resize',()=>{if(!UI.pack&&!UI.packOpening)pkSize();})
 function renderPackOpen(){
   const P=UI.pack; if(!P) return '';
   if(P.i>=P.cards.length&&UI.packs&&UI.packs.length>1){if(UI.pkZoom&&CARDS[UI.pkZoom])return cardView(UI.pkZoom,'','pkzoomx');const L=UI.packs;
-    return `<div class="modal-bg pkbg pk10scroll"><div class="pk10wrap"><h3 class="xo pk10h">Résumé d'ouverture</h3>
-    ${L.map((Q,k)=>`<div class="pkend pk10sec"><b class="xo">Booster ${k+1}</b><div class="pkgrid">${Q.cards.map((id,j)=>`<div class="pkmini" data-a="pkzoom:${id}">${cardPrev(id,{cls:'click'})}${Q.isNew[j]?'<span class="pnew">Nouveau</span>':''}</div>`).join('')}</div></div>`).join('')}
+    return `<div class="modal-bg pkbg pk10scroll"><div class="pkend pk10wrap"><h3 class="xo">Résumé d'ouverture</h3>
+    ${L.map((Q,k)=>`<div class="pk10sec"><b class="xo">Booster ${k+1}</b><div class="pkgrid">${Q.cards.map((id,j)=>`<div class="pkmini" data-a="pkzoom:${id}">${cardPrev(id,{cls:'click'})}${Q.isNew[j]?'<span class="pnew">Nouveau</span>':''}</div>`).join('')}</div></div>`).join('')}
     <div class="pkendb pk10btns">${canOpen()?'<button class="primary xo" data-a="pkagain">Ouvrir d\'autres boosters</button>':''}<button class="${canOpen()?'ghost':'primary xo'}" data-a="packdone">Retour à home</button></div></div></div>`;}
   if(P.i>=P.cards.length){if(UI.pkZoom&&CARDS[UI.pkZoom])return cardView(UI.pkZoom,'','pkzoomx');
     return `<div class="modal-bg pkbg"><div class="pkend"><h3 class="xo">Résumé d'ouverture</h3>
