@@ -1983,6 +1983,30 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 #dklist+.bdnew{margin-top:14px}
 .pkask.opening .pack.mini{animation:none!important;transform:none!important}
 .bdcnt0+.muted.cap+.bdnew{margin-top:16px}
+
+/* v2.2.1 */
+.pkask.opening .pack .pkspark,.pack.p10.torn .pkspark{left:90%!important}
+.pkask.notear .pack::before{display:none!important}.pkask.notear .pkspark{display:none!important}
+.pkanim.gold .pklight,.pk10c .pklight,.pkanim .pklight{display:none}
+.pkanim.gold>.pklight,.pack.p10.gold>.pklight{display:block!important;position:absolute;left:50%;top:3%;bottom:auto!important;width:190%;height:auto!important;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);z-index:3;pointer-events:none;mix-blend-mode:screen;clip-path:none!important;filter:none!important;
+  background:radial-gradient(circle,#fffbe8 0 3%,#fff1c2dd 7%,#ffd45c88 16%,#ffb80033 32%,transparent 58%);animation:pkglow 1.5s .3s ease-out both}
+.pkanim.gold>.pklight::before,.pack.p10.gold>.pklight::before{content:'';position:absolute;inset:0;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,#fff1c200 0deg 8deg,#fff1c2bb 10deg,#fff1c200 12deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 6%,#0009 26%,transparent 56%);mask:radial-gradient(circle,#000 6%,#0009 26%,transparent 56%);animation:pkrays 4s linear infinite}
+.pkanim.gold>.pklight::after,.pack.p10.gold>.pklight::after{content:'';position:absolute;inset:20%;border-radius:50%;
+  background:radial-gradient(circle at 30% 40%,#fff 0 1.2%,transparent 1.8%),radial-gradient(circle at 68% 30%,#fff 0 1%,transparent 1.6%),radial-gradient(circle at 55% 70%,#fffbe8 0 1.3%,transparent 2%),radial-gradient(circle at 22% 66%,#fff 0 .9%,transparent 1.5%),radial-gradient(circle at 80% 58%,#fff 0 1.1%,transparent 1.7%);animation:pkrays 7s linear infinite reverse}
+@keyframes pkglow{0%{transform:translate(-50%,-50%) scale(0);opacity:0}22%{transform:translate(-50%,-50%) scale(1);opacity:1}70%{opacity:.95}100%{transform:translate(-50%,-50%) scale(1.2);opacity:0}}
+@keyframes pkrays{to{transform:rotate(360deg)}}
+.pack.p10.gold>.pklight{animation-delay:.3s;width:200%}
+.pk10st .pimg{transform:translateY(calc(var(--k) * -7px)) scale(calc(1 - var(--k) * .015))!important;animation:pk10in2 .35s calc((9 - var(--k)) * .035s) cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pk10in2{from{opacity:0;transform:translateY(0) scale(1)}}
+.pk10seq{position:relative;width:min(210px,54vw);aspect-ratio:.5732;margin-top:70px}
+.pack.p10{position:absolute!important;inset:0;width:100%!important;animation:none!important;transform:translateY(calc(var(--p) * -7px)) scale(calc(1 - var(--p) * .015))!important;z-index:calc(30 - var(--p));
+  filter:brightness(calc(1 - var(--p) * .05)) drop-shadow(0 10px 18px #000b);transition:transform .3s ease,opacity .3s,filter .3s}
+.pack.p10.torn::before{animation:pktear .35s ease-in forwards}.pack.p10.torn .pimg{clip-path:inset(7% 0 0 0)}
+.pack.p10.torn .pkspark{display:block!important;animation-delay:.25s}
+.pack.p10.gone{transform:translateY(75vh) scale(.92)!important;opacity:0;transition:transform .32s cubic-bezier(.5,0,.9,.5),opacity .32s}
+.pk10scroll{overflow-y:auto!important;align-items:flex-start!important;-webkit-overflow-scrolling:touch;padding:calc(20px + env(safe-area-inset-top)) 0 30px}
+.pk10end{margin:auto}.pk10sec{margin-bottom:14px}.pk10sec>b{display:block;font-size:14px;color:#ffd45c;margin:0 0 6px 2px}
 </style>
 </head>
 <body class="booting">
@@ -2008,7 +2032,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.2.0';
+const APP_VERSION = 'v2.2.1';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4555,7 +4579,11 @@ function infoPopHTML(){const x=INFOS[UI.infoPop];if(!x)return '';return `<div cl
 function packVisual(ser,cls){return `<div class="pack ${cls||''}" ${cls?'':`style="animation-delay:-${(Date.now()%2400)/1000}s"`} role="img" aria-label="Booster ${esc(ser.name)}"><i class="pimg"></i><i class="pshine" ${cls?'':`style="animation-delay:-${(Date.now()%4800)/1000}s"`}></i>${cls==='ask'?'<i class="pkspark"></i>':''}</div>`;}
 const canOpenN=n=>{const st=packState();return !!st&&st.avail+Math.floor((ACC.p.tokens||0)/PACK.tokens)>=n;};
 const isWow=id=>C(id).cat==='creature'&&C(id).size==='G';
-function pk10HTML(){return `<div class="pkaskin pk10in"><div class="pk10grid">${Array.from({length:10},(_,i)=>`<div class="pk10c" id="pk10c${i}" style="--d:${i}"><i class="pklight"></i><div class="pack mini"><i class="pimg"></i><i class="pkspark"></i></div></div>`).join('')}</div><p class="pk10t xo">Ouverture des 10 boosters…</p></div>`;}
+function pk10HTML(){return `<div class="pkaskin pk10in"><div class="pk10seq">${Array.from({length:10},(_,i)=>`<div class="pack p10" id="pk10p${i}" style="--p:${i}"><i class="pimg"></i><i class="pkspark"></i><i class="pklight"></i></div>`).join('')}</div><p class="pk10t xo" id="pk10n">Booster 1 / 10</p></div>`;}
+// les cartes d'un booster déjà ouvert sortent (sans ruban ni étincelle), puis on swipe ses 5 cartes
+async function pkOut(k){const L=UI.packs;if(!L||!L[k])return;UI.packAsk=true;UI.packOpening=true;UI.pkNoTear=true;UI.pkGold=L[k].cards.some(isWow);UI.pack=null;UI.packIdx=k;render();
+  {const f=document.querySelector('.pkfly.f1'),a=document.querySelector('.pkanim');if(f&&a){const tw=pkSize()*.959;a.style.setProperty('--fs',(tw/f.offsetWidth).toFixed(3));}}
+  await new Promise(r=>setTimeout(r,2500));UI.pack=Object.assign({},L[k],{i:0,fl:Date.now(),stepAt:Date.now()});UI.packOpening=false;UI.packAsk=false;UI.pkNoTear=false;UI.pkGold=false;render();}
 /* ---- Missions ---- */
 const DM_LIST=[{t:'Se connecter au jeu',k:'login'},{t:'Ouvrir un booster',k:'p',n:1},{t:'Ouvrir 2 boosters',k:'p',n:2},{t:'Ouvrir 3 boosters',k:'p',n:3},
   {t:'Gagner un combat',k:'w',n:1},{t:'Gagner 2 combats',k:'w',n:2},{t:'Gagner 3 combats',k:'w',n:3}];
@@ -4650,19 +4678,18 @@ function serModalHTML(){const cur=(SERIES.find(x=>x.k===UI.series)||SERIES[0]).k
 function renderPackAsk(){const ser=SERIES.find(x=>x.k===UI.series)||SERIES[0],op=UI.packOpening;
   if(UI.pack10&&!(ACC.p&&canOpenN(10)))UI.pack10=false;
   if(op&&UI.p10)return `<div class="modal-bg pkbg pkask opening pk10ask">${pk10HTML()}</div>`;
-  const ten=UI.pack10,st=ACC.p&&packState(),fr=st?Math.min(10,st.avail):0;
-  return `<div class="modal-bg pkbg pkask ${op?'opening':''} ${ten?'ten':''}" ${op?'':'data-a="packcancel"'}><div class="pkaskin"><div class="pkanim">${op?'<i class="pklight"></i><i class="pkfly bk" style="--o:4"></i><i class="pkfly bk" style="--o:3"></i><i class="pkfly bk" style="--o:2"></i><i class="pkfly bk" style="--o:1"></i><i class="pkfly f1"></i>':''}${ten&&!op?`<div class="pk10st">${Array.from({length:9},(_,k)=>`<i class="pimg" style="--k:${9-k}"></i>`).join('')}</div>`:''}${packVisual(ser,'ask')}</div>
-    <div class="pkgorow">${ACC.p&&canOpenN(10)&&!op?`<button class="pk10b xo ${ten?'on':''}" data-a="pack10" aria-pressed="${ten?'true':'false'}">10</button>`:''}<button class="primary xo pkgo" data-a="openpack" ${op?'disabled':''} ${ACC.p?'style="line-height:1.15;padding:9px 26px"':''}>${ten?`Ouvrir 10 boosters<small class="pkgosub">${fr?`${fr} gratuit${s_(fr)}`:''}${fr&&fr<10?' + ':''}${fr<10?`${(10-fr)*PACK.tokens} jetons`:''}</small>`:ACC.p&&!packState().avail?`Ouvrir<small class="pkgosub">pour ${PACK.tokens} jetons (${ACC.p.tokens||0})</small>`:ACC.p?`Ouvrir<small class="pkgosub">un booster gratuit (${packState().avail}/${PACK.max})</small>`:'Ouvrir'}</button></div></div></div>`;}
+  const ten=UI.pack10,st=ACC.p&&packState(),fr=st?Math.min(10,st.avail):0,nt=op&&UI.pkNoTear;
+  return `<div class="modal-bg pkbg pkask ${op?'opening':''} ${nt?'notear':''} ${ten?'ten':''}" ${op?'':'data-a="packcancel"'}>${nt&&UI.packs?`<div class="pk10lab xo">Booster ${UI.packIdx+1} / ${UI.packs.length}</div>`:''}<div class="pkaskin"><div class="pkanim ${nt&&UI.pkGold?'gold':''}">${op?'<i class="pklight"></i><i class="pkfly bk" style="--o:4"></i><i class="pkfly bk" style="--o:3"></i><i class="pkfly bk" style="--o:2"></i><i class="pkfly bk" style="--o:1"></i><i class="pkfly f1"></i>':''}${ten&&!op?`<div class="pk10st">${Array.from({length:9},(_,k)=>`<i class="pimg" style="--k:${9-k}"></i>`).join('')}</div>`:''}${packVisual(ser,'ask')}</div>
+    <div class="pkgorow">${ACC.p&&canOpenN(10)&&!op?`<button class="pk10b xo ${ten?'on':''}" data-a="pack10" aria-pressed="${ten?'true':'false'}">x10</button>`:''}<button class="primary xo pkgo" data-a="openpack" ${op?'disabled':''} ${ACC.p?'style="line-height:1.15;padding:9px 26px"':''}>${ten?`Ouvrir 10 boosters<small class="pkgosub">${fr?`${fr} gratuit${s_(fr)}`:''}${fr&&fr<10?' + ':''}${fr<10?`${(10-fr)*PACK.tokens} jetons`:''}</small>`:ACC.p&&!packState().avail?`Ouvrir<small class="pkgosub">pour ${PACK.tokens} jetons (${ACC.p.tokens||0})</small>`:ACC.p?`Ouvrir<small class="pkgosub">un booster gratuit (${packState().avail}/${PACK.max})</small>`:'Ouvrir'}</button></div></div></div>`;}
 // Taille unique des cartes de l'ouverture (carte révélée, cartes de dos, fin de l'animation), mesurée sur l'écran réel
 function pkSize(){const w=Math.round(Math.min(290,innerWidth*.66,(innerHeight-200)*.725));document.documentElement.style.setProperty('--pkw',w+'px');return w;}
 pkSize();addEventListener('resize',()=>{if(!UI.pack&&!UI.packOpening)pkSize();});
 // Fenêtre d'ouverture : 5 cartes empilées, on touche pour révéler la suivante
 function renderPackOpen(){
   const P=UI.pack; if(!P) return '';
-  if(P.i>=P.cards.length&&UI.packs&&UI.packs.length>1){if(UI.pkZoom&&CARDS[UI.pkZoom])return cardView(UI.pkZoom,'','pkzoomx');const L=UI.packs,k=Math.max(0,Math.min(L.length-1,UI.recI||0)),Q=L[k];
-    return `<div class="modal-bg pkbg"><div class="pkend pk10end"><h3 class="xo">Résumé d'ouverture</h3><div class="pk10nav"><button class="ghost pk10ar" data-a="recgo:-1" ${k?'':'disabled'}>‹</button><b class="xo">Booster ${k+1} / ${L.length}</b><button class="ghost pk10ar" data-a="recgo:1" ${k<L.length-1?'':'disabled'}>›</button></div>
-    <div class="pkgrid pk10sw" style="--sw:${UI.recDir||0}">${Q.cards.map((id,j)=>`<div class="pkmini" data-a="pkzoom:${id}">${cardPrev(id,{cls:'click'})}${Q.isNew[j]?'<span class="pnew">Nouveau</span>':''}</div>`).join('')}</div>
-    <div class="pk10dots">${L.map((_,j)=>`<i class="${j===k?'on':''}" data-a="recgo:${j-k}"></i>`).join('')}</div>
+  if(P.i>=P.cards.length&&UI.packs&&UI.packs.length>1){if(UI.pkZoom&&CARDS[UI.pkZoom])return cardView(UI.pkZoom,'','pkzoomx');const L=UI.packs;
+    return `<div class="modal-bg pkbg pk10scroll"><div class="pkend pk10end"><h3 class="xo">Résumé d'ouverture</h3>
+    ${L.map((Q,k)=>`<div class="pk10sec"><b class="xo">Booster ${k+1}</b><div class="pkgrid">${Q.cards.map((id,j)=>`<div class="pkmini" data-a="pkzoom:${id}">${cardPrev(id,{cls:'click'})}${Q.isNew[j]?'<span class="pnew">Nouveau</span>':''}</div>`).join('')}</div></div>`).join('')}
     <div class="pkendb">${canOpen()?'<button class="primary xo" data-a="pkagain">Ouvrir d\'autres boosters</button>':''}<button class="${canOpen()?'ghost':'primary xo'}" data-a="packdone">Retour à home</button></div></div></div>`;}
   if(P.i>=P.cards.length){if(UI.pkZoom&&CARDS[UI.pkZoom])return cardView(UI.pkZoom,'','pkzoomx');
     return `<div class="modal-bg pkbg"><div class="pkend"><h3 class="xo">Résumé d'ouverture</h3>
@@ -4686,7 +4713,7 @@ document.addEventListener('pointermove',e=>{if(TEAR.x0==null)return;
 document.addEventListener('pointerup',()=>{if(TEAR.x0==null)return;if(TEAR.el){['--tx','--ta'].forEach(v=>TEAR.el.style.removeProperty(v));TEAR.el.classList.remove('tearing','tear-l','tear-r');DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},300);}TEAR.x0=null;},true);
 const PSW={x:null,y:null,t:null,peek:false};
 function pkPeekEnd(){const st=$('.pkstack');if(st){st.style.removeProperty('--spx');st.classList.remove('peek');}}
-document.addEventListener('pointerdown',e=>{PSW.x=UI.pack&&e.target.closest&&e.target.closest('.pkbg')?e.clientX:null;PSW.y=e.clientY;PSW.peek=false;clearTimeout(PSW.t);
+document.addEventListener('pointerdown',e=>{PSW.x=UI.pack&&UI.pack.i<UI.pack.cards.length&&e.target.closest&&e.target.closest('.pkbg')?e.clientX:null;PSW.y=e.clientY;PSW.peek=false;clearTimeout(PSW.t);
   if(PSW.x!=null&&UI.pack&&UI.pack.i<UI.pack.cards.length)PSW.t=setTimeout(()=>{PSW.peek=true;const st=$('.pkstack');if(st)st.classList.add('peek');try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}},380);},true);
 document.addEventListener('pointermove',e=>{if(PSW.x==null||!UI.pack)return;const dx=e.clientX-PSW.x;
   if(PSW.peek){const st=$('.pkstack');if(st)st.style.setProperty('--spx',(Math.max(-1,Math.min(1,-dx/240))*34).toFixed(1)+'px');return;}
@@ -4695,13 +4722,13 @@ document.addEventListener('pointermove',e=>{if(PSW.x==null||!UI.pack)return;cons
 // la dernière carte reste affichée au moins 1 seconde
 function pkCanNext(){const P=UI.pack;return !(P&&((P.i===P.cards.length-1&&Date.now()-(P.lastAt||0)<1000)||Date.now()-(P.stepAt||0)<350));}
 function pkStep(){const P=UI.pack;P.i++;P.stepAt=Date.now();if(P.i===P.cards.length-1)P.lastAt=Date.now();
-  if(P.i>=P.cards.length&&UI.packs&&UI.packIdx<UI.packs.length-1){UI.packIdx++;UI.pack=Object.assign({},UI.packs[UI.packIdx],{i:0,fl:Date.now(),stepAt:Date.now()});}}
+  if(P.i>=P.cards.length&&UI.packs&&UI.packIdx<UI.packs.length-1){const k=UI.packIdx+1;UI.pack=null;setTimeout(()=>pkOut(k),0);}}
 document.addEventListener('pointerup',e=>{clearTimeout(PSW.t);if(PSW.x==null||!UI.pack)return;const dx=e.clientX-PSW.x;PSW.x=null;const c=$('.pkcur');
   if(PSW.peek){PSW.peek=false;pkPeekEnd();if(c)c.style.transform='';DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);return;}
-  if(UI.pack.i>=UI.pack.cards.length){if(UI.packs&&Math.abs(dx)>45){DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);H.recgo(dx<0?1:-1);}return;}
+  if(UI.pack.i>=UI.pack.cards.length)return;
   if(Math.abs(dx)>45&&!pkCanNext()){if(c)c.style.transform='';DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);return;}
   if(Math.abs(dx)>45){DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);if(c){c.style.transition='transform .18s ease-in,opacity .18s';c.style.transform=`translateX(${dx>0?120:-120}vw) rotate(${dx>0?20:-20}deg)`;c.style.opacity='0';}
-    setTimeout(()=>{if(UI.pack){pkStep();render();}},170);}
+    setTimeout(()=>{if(UI.pack){pkStep();if(UI.pack)render();}},170);}
   else if(c)c.style.transform='';},true);
 setInterval(()=>{if(UI.tab==='home'&&ACC.p&&!UI.pack){const t=$('#ptimer');if(t){const was=t.dataset.av,st=packState();t.innerHTML=packTimerHTML();if(was!==undefined&&+was!==st.avail)render();t.dataset.av=st.avail;}}},1000);
 /* ---- Combat : menus ---- */
@@ -5417,14 +5444,17 @@ const H = {
     UI.packOpening=true;UI.p10=true;render();const st=packState(),free=Math.min(10,st.avail),packs=[],seen=new Set();let prof=null,last=Date.now();
     for(let i=0;i<10;i++){try{const r=await SB.rpc('open_pack',{p_series:UI.series});if(r.error)throw r.error;prof=r.data.profile;
         const cards=r.data.cards,isNew=cards.map(id=>{const n=!ownsCard(id)&&!seen.has(id);seen.add(id);return n;});packs.push({cards,isNew});
-        await new Promise(res=>setTimeout(res,Math.max(0,(i?380:500)-(Date.now()-last))));last=Date.now();
-        const c=document.getElementById('pk10c'+i);if(c){c.classList.add('torn');if(cards.some(isWow))c.classList.add('gold');}try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}
+        await new Promise(res=>setTimeout(res,Math.max(0,(i?120:300)-(Date.now()-last))));
+        const c=document.getElementById('pk10p'+i);if(c){c.classList.add('torn');if(cards.some(isWow))c.classList.add('gold');}try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}
+        await new Promise(res=>setTimeout(res,cards.some(isWow)?1150:750));
+        if(i<9){if(c)c.classList.add('gone');for(let j=i+1;j<10;j++){const e=document.getElementById('pk10p'+j);if(e)e.style.setProperty('--p',j-i-1);}const n=document.getElementById('pk10n');if(n)n.textContent=`Booster ${i+2} / 10`;await new Promise(res=>setTimeout(res,330));}
+        last=Date.now();
       }catch(e){toast(accErr(e));break;}}
-    if(packs.length)await new Promise(res=>setTimeout(res,1100));
+    if(packs.length)await new Promise(res=>setTimeout(res,350));
     if(prof)setProfile(prof);
     packs.forEach(()=>misBump('pack'));if(packs.length){npCount('pack',packs.length);const tk=Math.max(0,packs.length-free);if(tk){npCount('packtok',tk);misCount('packtok',tk);}}FR.misAt=0;
     UI.packOpening=false;UI.p10=false;UI.packAsk=false;UI.pack10=false;
-    if(packs.length){UI.packs=packs;UI.packIdx=0;UI.recI=0;UI.pack=Object.assign({},packs[0],{i:0,fl:Date.now()});}
+    if(packs.length){UI.packs=packs;UI.packIdx=0;return pkOut(0);}
     render();},
   async openpack(){
     if(!ACC.p){UI.packAsk=false;UI.nav.params=['compte'];UI.tab='params';return render();}
@@ -5440,7 +5470,7 @@ const H = {
       setProfile(r.data.profile);UI.pack={cards,isNew,i:0,fl:Date.now()};misBump('pack');npCount('pack');if(usedTok){npCount('packtok');misCount('packtok');}FR.misAt=0;
     }catch(e){toast(accErr(e));}
     UI.packOpening=false;UI.packAsk=false;render();},
-  packnext(_,e){if(!UI.pack||!pkCanNext())return;pkStep();render();},
+  packnext(_,e){if(!UI.pack||!pkCanNext())return;pkStep();if(UI.pack)render();},
   pkzoom(id){UI.pkZoom=id;render();},pkzoomx(){UI.pkZoom=null;render();},
   pkagain(){UI.pack=null;UI.packs=null;UI.pkZoom=null;H.packask();},
   packdone(){UI.pack=null;UI.packs=null;UI.pkZoom=null;render();},
