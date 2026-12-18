@@ -1946,6 +1946,43 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 #bdgslots .bdgslot{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #bdgslots .bdgslot.drag{position:relative;z-index:5;box-shadow:0 10px 24px #000a;border-color:var(--accent)!important;transition:none}
 #bdgslots .bdgslot.dropto{border-color:var(--accent)!important;border-style:dashed!important;background:#ffd45c14}
+
+/* v2.2 booster : étincelle, lumière ✯✯✯, ouverture x10 */
+.pack .pkspark{display:none}
+.pkask.opening .pack .pkspark,.pk10c.torn .pkspark{display:block;position:absolute;left:50%;top:3.5%;width:70%;aspect-ratio:1;z-index:6;pointer-events:none;transform:translate(-50%,-50%) scale(0);
+  background:radial-gradient(circle,#fff 0 6%,#fffbe8cc 10%,#ffe9a855 18%,transparent 30%),linear-gradient(0deg,transparent 48.5%,#fffbe8 50%,transparent 51.5%),linear-gradient(90deg,transparent 47%,#fffbe8 50%,transparent 53%);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:pkspark .5s .26s ease-out both}
+.pk10c.torn .pkspark{animation-delay:.22s}
+@keyframes pkspark{0%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:0}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(25deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7) rotate(60deg)}}
+.pkanim .pklight,.pk10c .pklight{display:none}
+.pkanim.gold .pklight{display:block;position:absolute;left:50%;bottom:calc(100% - 4%);width:110%;height:min(75vh,560px);transform:translateX(-50%) scaleY(0);transform-origin:50% 100%;z-index:3;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(to top,#fff6d6 0%,#ffd45ccc 18%,#ffd45c44 55%,transparent 100%);clip-path:polygon(38% 100%,62% 100%,100% 0,0 0);filter:blur(2px);animation:pklight 1.3s ease-out both}
+@keyframes pklight{0%{transform:translateX(-50%) scaleY(0);opacity:0}25%{transform:translateX(-50%) scaleY(1);opacity:1}70%{opacity:.85}100%{transform:translateX(-50%) scaleY(1);opacity:0}}
+.pkgorow{display:flex;align-items:center;gap:12px}
+.pk10b{width:52px;height:52px;border-radius:50%;background:var(--panel2);border:2px solid var(--line);color:var(--muted);font-size:19px;padding:0;flex:none}
+.pk10b.on{background:#ffd45c22;border-color:#ffd45c;color:#ffd45c;box-shadow:0 0 14px #ffd45c55}
+.pkask .pkanim .pk10st{position:absolute;inset:0;z-index:0;pointer-events:none}
+.pk10st .pimg{position:absolute;inset:0;transform:translate(calc(var(--k) * 5px),calc(var(--k) * -4px)) rotate(calc(var(--k) * 1.2deg));filter:brightness(calc(1 - var(--k) * .06)) drop-shadow(0 4px 8px #0008);animation:pk10in .35s calc((9 - var(--k)) * .03s) cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pk10in{from{opacity:0;transform:translate(0,0) rotate(0)}}
+.pk10in{gap:18px!important}
+.pk10grid{display:grid;grid-template-columns:repeat(5,1fr);gap:22px 10px;width:min(92vw,440px);transform:perspective(900px) rotateX(34deg);padding-top:40px}
+.pk10c{position:relative;animation:pk10c .4s calc(var(--d) * .05s) cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pk10c{from{opacity:0;transform:translateY(-30px) scale(.7)}}
+.pack.mini{width:100%!important;filter:drop-shadow(0 6px 8px #000b)}
+.pk10c.torn .pack.mini::before{animation:pktear .35s ease-in forwards}.pk10c.torn .pack.mini .pimg{clip-path:inset(7% 0 0 0)}
+.pk10c.gold .pklight{display:block;position:absolute;left:50%;bottom:92%;width:140%;height:150px;transform:translateX(-50%) scaleY(0);transform-origin:50% 100%;z-index:3;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(to top,#fff6d6,#ffd45ccc 20%,#ffd45c33 60%,transparent);clip-path:polygon(36% 100%,64% 100%,100% 0,0 0);animation:pk10l 1.1s .25s ease-out both}
+@keyframes pk10l{0%{transform:translateX(-50%) scaleY(0);opacity:0}30%{transform:translateX(-50%) scaleY(1);opacity:1}100%{transform:translateX(-50%) scaleY(1);opacity:.55}}
+.pk10t{color:var(--muted);font-size:14px;margin:0}
+.pk10lab{position:absolute;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#0009;border:1px solid var(--line);border-radius:20px;padding:5px 14px;font-size:13px;color:#ffd45c;z-index:5}
+.pk10nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:-4px 0 10px}.pk10nav b{font-size:16px;color:#ffd45c;min-width:120px;text-align:center}
+.pk10ar{width:40px;height:40px;padding:0;border-radius:50%;font-size:24px;line-height:1}.pk10ar:disabled{opacity:.25}
+.pk10sw{animation:pk10sw .25s ease-out}@keyframes pk10sw{from{opacity:0;transform:translateX(calc(var(--sw) * 40px))}}
+.pk10dots{display:flex;justify-content:center;gap:7px;margin:12px 0 4px}.pk10dots i{width:8px;height:8px;border-radius:50%;background:#4a5262;cursor:pointer}.pk10dots i.on{background:#ffd45c;transform:scale(1.25)}
+#dklist .mydk{transition:transform .15s;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}#dklist .mydk.drag{transition:none;position:relative;z-index:5;box-shadow:0 10px 26px #000a;scale:1.03}
+#dklist+.bdnew{margin-top:14px}
+.pkask.opening .pack.mini{animation:none!important;transform:none!important}
+.bdcnt0+.muted.cap+.bdnew{margin-top:16px}
 </style>
 </head>
 <body class="booting">
@@ -1971,7 +2008,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.1.0';
+const APP_VERSION = 'v2.2.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -3449,10 +3486,10 @@ function renderMesDecks(){
   if(!ACC.p) return `<div class="page ctr">${navHead('cartes','Mes decks')}<div class="box sbox"><p class="muted cap">Connecte-toi à ton compte (Paramètres › Compte) pour créer tes propres decks avec les cartes de ta collection.</p></div></div>`;
   const ks=myCustomKeys(), n=ks.length;
   const tiles=ks.map(k=>{const d=DECKS[k],sz=deckSize(k),ok=deckPlayable(k);
-    return `<button class="dtile mydk" style="--tc:${deckColor(k)}" data-a="go:cartes:decks:mes:${k.slice(2)}"><span class="mydkbx">${deckIcon(k)}</span><span class="mydkt"><span class="dt-name xo">${esc(d.name)}</span></span>${ok?'':'<b class="mydkwarn">Indisponible</b>'}</button>`;}).join('');
+    return `<button class="dtile mydk" style="--tc:${deckColor(k)}" data-a="go:cartes:decks:mes:${k.slice(2)}" data-did="${esc(k.slice(2))}"><span class="mydkbx">${deckIcon(k)}</span><span class="mydkt"><span class="dt-name xo">${esc(d.name)}</span></span>${ok?'':'<b class="mydkwarn">Indisponible</b>'}</button>`;}).join('');
   return `<div class="page ctr">${navHead('cartes','Mes decks')}
-    <div class="box sbox mydkbox"><div class="mydkhead"><span class="muted">${n} / ${dkMax()} decks</span></div>
-    ${n?`<div class="dtiles mydks">${tiles}</div>`:'<p class="muted cap">Crée ton premier deck avec les cartes de ta collection.</p>'}</div>
+    <p class="mcap bdcnt0"><span class="muted">${n} / ${dkMax()} decks</span></p>
+    ${n?`<div class="dtiles mydks" id="dklist">${tiles}</div>`:'<p class="muted cap">Crée ton premier deck avec les cartes de ta collection.</p>'}
     <button class="primary xo bdnew" data-a="newdeck" ${n>=dkMax()?'disabled':''}>+ Créer un deck</button></div>`;
 }
 function renderDeckEditor(id){
@@ -4081,11 +4118,11 @@ function achRaw(k,p){const t=ACHIEVEMENTS.find(a=>a.k===k);return t?achVal(t,p):
 function achHTML(p){achLoad();if(!UI.achSt)return '<p class="muted cap">Chargement…</p>';
   // un seul défi par famille : le premier palier non obtenu (ou le dernier s'ils le sont tous)
   const shown=[...new Set(ACHIEVEMENTS.map(a=>a.k))].map(k=>{const t=ACHIEVEMENTS.filter(a=>a.k===k);return t.find(a=>achVal(a,p)<a.n)||t[t.length-1];});
-  return `<div class="achs">${xbList(p).map(x=>`<div class="ach ok xbrow" data-a="achopen:${x.k}">${achBadge(x.k,1)}<span class="ainfo"><span class="atit">${XB[x.k].t}</span><span class="abar"><i style="width:100%"></i></span></span><span class="aval">Obtenu</span></div>`).join('')}${shown.map(a=>{const v=Math.min(achVal(a,p),a.n),ok=v>=a.n;
+  return `<div class="achs">${xbList(p).map(x=>`<div class="ach ok xbrow" data-a="achopen:${x.k}">${achBadge(x.k,1)}<span class="ainfo" aria-label="${esc(XB[x.k].t)}"><span class="abar"><i style="width:100%"></i></span></span><span class="aval">Obtenu</span></div>`).join('')}${shown.map(a=>{const v=Math.min(achVal(a,p),a.n),ok=v>=a.n;
   const done=ACHIEVEMENTS.filter(x=>x.k===a.k&&achVal(x,p)>=x.n).length;
   const tiers=ACHIEVEMENTS.filter(x=>x.k===a.k), open=UI.achOpen===a.k;
   const list=false?`<div class="achlist">${tiers.slice(0,Math.min(tiers.length,done+1)).map((x,ti)=>{const v=Math.min(achVal(x,p),x.n),o=v>=x.n;return `<div class="achl ${o?'ok':''}"><span class="lbadge">${achBadge(a.k,ti+1)}</span><span class="ltit">${x.t}${o?'':`<small class="lrew">Récompense : ${achReward(ti,a.k)} ${COIN}</small>`}</span><span class="lval">${o?'Obtenu':`${v}/${x.n}`}</span></div>`;}).join('')}</div>`:'';
-  return `<div class="ach ${ok?'ok':''} ${open?'open':''}" data-a="achopen:${a.k}">${achBadge(a.k,done)}<span class="ainfo"><span class="atit">${achName(a.k)}</span><span class="abar"><i style="width:${Math.round(v/a.n*100)}%"></i></span></span><span class="aval">${ok?achRaw(a.k,p):`${v}/${a.n}`}</span></div>${list}`;}).join('')}</div>`;}
+  return `<div class="ach ${ok?'ok':''} ${open?'open':''}" data-a="achopen:${a.k}">${achBadge(a.k,done)}<span class="ainfo" aria-label="${esc(achName(a.k))}"><span class="abar"><i style="width:${Math.round(v/a.n*100)}%"></i></span></span><span class="aval">${ok?achRaw(a.k,p):`${v}/${a.n}`}</span></div>${list}`;}).join('')}</div>`;}
 const COIN='<span class="coin" aria-hidden="true">🪙</span>';
 const XPI='<i class="xpi xo" aria-hidden="true">XP</i>';
 function accField(key,label,type){const v=UI.af[key]||'',pw=type==='password',show=pw&&UI.af.show;
@@ -4515,7 +4552,10 @@ function packTimerHTML(){
 const INFOS={packs:['Boosters gratuits','Tu reçois un booster gratuit toutes les heures, jusqu\'à 5 en réserve. Les boosters grisés sont ceux déjà utilisés : ils se rechargent un par un, le chrono indique le prochain. Pense à revenir les ouvrir pour ne pas en perdre quand la réserve est pleine !'],
   jetons:['Jetons booster','Les jetons booster permettent d\'ouvrir des boosters en plus des boosters gratuits : 20 jetons = 1 booster. Tu en gagnes avec les missions, les cadeaux et les événements, et tu peux en acheter dans la Boutique.']};
 function infoPopHTML(){const x=INFOS[UI.infoPop];if(!x)return '';return `<div class="modal-bg" data-a="infoclose"><div class="modal infopop" data-a="nop"><h3 class="xo">${x[0]}</h3><p>${x[1]}</p><button class="primary xo" data-a="infoclose">Fermer</button></div></div>`;}
-function packVisual(ser,cls){return `<div class="pack ${cls||''}" ${cls?'':`style="animation-delay:-${(Date.now()%2400)/1000}s"`} role="img" aria-label="Booster ${esc(ser.name)}"><i class="pimg"></i><i class="pshine" ${cls?'':`style="animation-delay:-${(Date.now()%4800)/1000}s"`}></i></div>`;}
+function packVisual(ser,cls){return `<div class="pack ${cls||''}" ${cls?'':`style="animation-delay:-${(Date.now()%2400)/1000}s"`} role="img" aria-label="Booster ${esc(ser.name)}"><i class="pimg"></i><i class="pshine" ${cls?'':`style="animation-delay:-${(Date.now()%4800)/1000}s"`}></i>${cls==='ask'?'<i class="pkspark"></i>':''}</div>`;}
+const canOpenN=n=>{const st=packState();return !!st&&st.avail+Math.floor((ACC.p.tokens||0)/PACK.tokens)>=n;};
+const isWow=id=>C(id).cat==='creature'&&C(id).size==='G';
+function pk10HTML(){return `<div class="pkaskin pk10in"><div class="pk10grid">${Array.from({length:10},(_,i)=>`<div class="pk10c" id="pk10c${i}" style="--d:${i}"><i class="pklight"></i><div class="pack mini"><i class="pimg"></i><i class="pkspark"></i></div></div>`).join('')}</div><p class="pk10t xo">Ouverture des 10 boosters…</p></div>`;}
 /* ---- Missions ---- */
 const DM_LIST=[{t:'Se connecter au jeu',k:'login'},{t:'Ouvrir un booster',k:'p',n:1},{t:'Ouvrir 2 boosters',k:'p',n:2},{t:'Ouvrir 3 boosters',k:'p',n:3},
   {t:'Gagner un combat',k:'w',n:1},{t:'Gagner 2 combats',k:'w',n:2},{t:'Gagner 3 combats',k:'w',n:3}];
@@ -4608,20 +4648,28 @@ function serModalHTML(){const cur=(SERIES.find(x=>x.k===UI.series)||SERIES[0]).k
       ${x.k===cur?'<button class="ghost sersel" disabled>Extension sélectionnée</button>':`<button class="primary xo sersel" data-a="setser:${x.k}">Sélectionner l'extension</button>`}</div></div>`;}).join('')}
     <button class="serx xo serxr" data-a="sermenu">Fermer</button></div></div>`;}
 function renderPackAsk(){const ser=SERIES.find(x=>x.k===UI.series)||SERIES[0],op=UI.packOpening;
-  return `<div class="modal-bg pkbg pkask ${op?'opening':''}" ${op?'':'data-a="packcancel"'}><div class="pkaskin"><div class="pkanim">${op?'<i class="pkfly bk" style="--o:4"></i><i class="pkfly bk" style="--o:3"></i><i class="pkfly bk" style="--o:2"></i><i class="pkfly bk" style="--o:1"></i><i class="pkfly f1"></i>':''}${packVisual(ser,'ask')}</div>
-    <button class="primary xo pkgo" data-a="openpack" ${op?'disabled':''} ${ACC.p?'style="line-height:1.15;padding:9px 26px"':''}>${ACC.p&&!packState().avail?`Ouvrir<small class="pkgosub">pour ${PACK.tokens} jetons (${ACC.p.tokens||0})</small>`:ACC.p?`Ouvrir<small class="pkgosub">un booster gratuit (${packState().avail}/${PACK.max})</small>`:'Ouvrir'}</button></div></div>`;}
+  if(UI.pack10&&!(ACC.p&&canOpenN(10)))UI.pack10=false;
+  if(op&&UI.p10)return `<div class="modal-bg pkbg pkask opening pk10ask">${pk10HTML()}</div>`;
+  const ten=UI.pack10,st=ACC.p&&packState(),fr=st?Math.min(10,st.avail):0;
+  return `<div class="modal-bg pkbg pkask ${op?'opening':''} ${ten?'ten':''}" ${op?'':'data-a="packcancel"'}><div class="pkaskin"><div class="pkanim">${op?'<i class="pklight"></i><i class="pkfly bk" style="--o:4"></i><i class="pkfly bk" style="--o:3"></i><i class="pkfly bk" style="--o:2"></i><i class="pkfly bk" style="--o:1"></i><i class="pkfly f1"></i>':''}${ten&&!op?`<div class="pk10st">${Array.from({length:9},(_,k)=>`<i class="pimg" style="--k:${9-k}"></i>`).join('')}</div>`:''}${packVisual(ser,'ask')}</div>
+    <div class="pkgorow">${ACC.p&&canOpenN(10)&&!op?`<button class="pk10b xo ${ten?'on':''}" data-a="pack10" aria-pressed="${ten?'true':'false'}">10</button>`:''}<button class="primary xo pkgo" data-a="openpack" ${op?'disabled':''} ${ACC.p?'style="line-height:1.15;padding:9px 26px"':''}>${ten?`Ouvrir 10 boosters<small class="pkgosub">${fr?`${fr} gratuit${s_(fr)}`:''}${fr&&fr<10?' + ':''}${fr<10?`${(10-fr)*PACK.tokens} jetons`:''}</small>`:ACC.p&&!packState().avail?`Ouvrir<small class="pkgosub">pour ${PACK.tokens} jetons (${ACC.p.tokens||0})</small>`:ACC.p?`Ouvrir<small class="pkgosub">un booster gratuit (${packState().avail}/${PACK.max})</small>`:'Ouvrir'}</button></div></div></div>`;}
 // Taille unique des cartes de l'ouverture (carte révélée, cartes de dos, fin de l'animation), mesurée sur l'écran réel
 function pkSize(){const w=Math.round(Math.min(290,innerWidth*.66,(innerHeight-200)*.725));document.documentElement.style.setProperty('--pkw',w+'px');return w;}
 pkSize();addEventListener('resize',()=>{if(!UI.pack&&!UI.packOpening)pkSize();});
 // Fenêtre d'ouverture : 5 cartes empilées, on touche pour révéler la suivante
 function renderPackOpen(){
   const P=UI.pack; if(!P) return '';
+  if(P.i>=P.cards.length&&UI.packs&&UI.packs.length>1){if(UI.pkZoom&&CARDS[UI.pkZoom])return cardView(UI.pkZoom,'','pkzoomx');const L=UI.packs,k=Math.max(0,Math.min(L.length-1,UI.recI||0)),Q=L[k];
+    return `<div class="modal-bg pkbg"><div class="pkend pk10end"><h3 class="xo">Résumé d'ouverture</h3><div class="pk10nav"><button class="ghost pk10ar" data-a="recgo:-1" ${k?'':'disabled'}>‹</button><b class="xo">Booster ${k+1} / ${L.length}</b><button class="ghost pk10ar" data-a="recgo:1" ${k<L.length-1?'':'disabled'}>›</button></div>
+    <div class="pkgrid pk10sw" style="--sw:${UI.recDir||0}">${Q.cards.map((id,j)=>`<div class="pkmini" data-a="pkzoom:${id}">${cardPrev(id,{cls:'click'})}${Q.isNew[j]?'<span class="pnew">Nouveau</span>':''}</div>`).join('')}</div>
+    <div class="pk10dots">${L.map((_,j)=>`<i class="${j===k?'on':''}" data-a="recgo:${j-k}"></i>`).join('')}</div>
+    <div class="pkendb">${canOpen()?'<button class="primary xo" data-a="pkagain">Ouvrir d\'autres boosters</button>':''}<button class="${canOpen()?'ghost':'primary xo'}" data-a="packdone">Retour à home</button></div></div></div>`;}
   if(P.i>=P.cards.length){if(UI.pkZoom&&CARDS[UI.pkZoom])return cardView(UI.pkZoom,'','pkzoomx');
     return `<div class="modal-bg pkbg"><div class="pkend"><h3 class="xo">Résumé d'ouverture</h3>
     <div class="pkgrid">${P.cards.map((id,j)=>`<div class="pkmini" data-a="pkzoom:${id}">${cardPrev(id,{cls:'click'})}${P.isNew[j]?'<span class="pnew">Nouveau</span>':''}</div>`).join('')}</div>
     <div class="pkendb">${canOpen()?'<button class="primary xo" data-a="pkagain">Ouvrir un autre booster</button>':''}<button class="${canOpen()?'ghost':'primary xo'}" data-a="packdone">Retour à home</button></div></div></div>`;}
   const left=P.cards.length-P.i, id=P.cards[P.i], wow=left===1&&C(id).cat==='creature'&&C(id).size==='G';
-  return `<div class="modal-bg pkbg ${wow?'pkwow':''}" data-a="packnext">${wow?'<div class="wowbg"></div><div class="wowrays"></div><div class="wowsp"></div>':''}<div class="pkstack">
+  return `<div class="modal-bg pkbg ${wow?'pkwow':''}" data-a="packnext">${wow?'<div class="wowbg"></div><div class="wowrays"></div><div class="wowsp"></div>':''}${UI.packs&&UI.packs.length>1?`<div class="pk10lab xo">Booster ${UI.packIdx+1} / ${UI.packs.length}</div>`:''}<div class="pkstack">
     ${Array.from({length:Math.min(left-1,4)},(_,j)=>`<div class="pkbh" style="--o:${j+1}"><span class="pnewtag off">Nouveau</span>${cardArt(P.cards[P.i+j+1],{})}</div>`).reverse().join('')}
     <div class="pkcur ${P.i===0&&P.fl&&Date.now()-P.fl<200?'pkflipin':''}" data-a="packnext"><span class="pnewtag ${P.isNew[P.i]?'':'off'}">Nouveau</span>${cardArt(id,{})}</div></div></div>`;
 }
@@ -4646,9 +4694,11 @@ document.addEventListener('pointermove',e=>{if(PSW.x==null||!UI.pack)return;cons
   const c=$('.pkcur');if(c)c.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`;},true);
 // la dernière carte reste affichée au moins 1 seconde
 function pkCanNext(){const P=UI.pack;return !(P&&((P.i===P.cards.length-1&&Date.now()-(P.lastAt||0)<1000)||Date.now()-(P.stepAt||0)<350));}
-function pkStep(){const P=UI.pack;P.i++;P.stepAt=Date.now();if(P.i===P.cards.length-1)P.lastAt=Date.now();}
+function pkStep(){const P=UI.pack;P.i++;P.stepAt=Date.now();if(P.i===P.cards.length-1)P.lastAt=Date.now();
+  if(P.i>=P.cards.length&&UI.packs&&UI.packIdx<UI.packs.length-1){UI.packIdx++;UI.pack=Object.assign({},UI.packs[UI.packIdx],{i:0,fl:Date.now(),stepAt:Date.now()});}}
 document.addEventListener('pointerup',e=>{clearTimeout(PSW.t);if(PSW.x==null||!UI.pack)return;const dx=e.clientX-PSW.x;PSW.x=null;const c=$('.pkcur');
   if(PSW.peek){PSW.peek=false;pkPeekEnd();if(c)c.style.transform='';DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);return;}
+  if(UI.pack.i>=UI.pack.cards.length){if(UI.packs&&Math.abs(dx)>45){DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);H.recgo(dx<0?1:-1);}return;}
   if(Math.abs(dx)>45&&!pkCanNext()){if(c)c.style.transform='';DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);return;}
   if(Math.abs(dx)>45){DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},350);if(c){c.style.transition='transform .18s ease-in,opacity .18s';c.style.transform=`translateX(${dx>0?120:-120}vw) rotate(${dx>0?20:-20}deg)`;c.style.opacity='0';}
     setTimeout(()=>{if(UI.pack){pkStep();render();}},170);}
@@ -5362,22 +5412,39 @@ const H = {
   packask(){if(!ACC.p){UI.nav.params=['compte'];UI.tab='params';return render();}
     if(!canOpen()){const st=packState();toast(st.next?'Prochain pack dans '+fmtLeft(st.next-Date.now()):'Aucun pack disponible');return;}UI.packAsk=true;render();},
   packcancel(_,e,el){if(e.target.closest('.pkgo'))return;UI.packAsk=false;render();},
+  pack10(){if(!ACC.p||!canOpenN(10))return;UI.pack10=!UI.pack10;render();},
+  async openpack10(){
+    UI.packOpening=true;UI.p10=true;render();const st=packState(),free=Math.min(10,st.avail),packs=[],seen=new Set();let prof=null,last=Date.now();
+    for(let i=0;i<10;i++){try{const r=await SB.rpc('open_pack',{p_series:UI.series});if(r.error)throw r.error;prof=r.data.profile;
+        const cards=r.data.cards,isNew=cards.map(id=>{const n=!ownsCard(id)&&!seen.has(id);seen.add(id);return n;});packs.push({cards,isNew});
+        await new Promise(res=>setTimeout(res,Math.max(0,(i?380:500)-(Date.now()-last))));last=Date.now();
+        const c=document.getElementById('pk10c'+i);if(c){c.classList.add('torn');if(cards.some(isWow))c.classList.add('gold');}try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}
+      }catch(e){toast(accErr(e));break;}}
+    if(packs.length)await new Promise(res=>setTimeout(res,1100));
+    if(prof)setProfile(prof);
+    packs.forEach(()=>misBump('pack'));if(packs.length){npCount('pack',packs.length);const tk=Math.max(0,packs.length-free);if(tk){npCount('packtok',tk);misCount('packtok',tk);}}FR.misAt=0;
+    UI.packOpening=false;UI.p10=false;UI.packAsk=false;UI.pack10=false;
+    if(packs.length){UI.packs=packs;UI.packIdx=0;UI.recI=0;UI.pack=Object.assign({},packs[0],{i:0,fl:Date.now()});}
+    render();},
   async openpack(){
     if(!ACC.p){UI.packAsk=false;UI.nav.params=['compte'];UI.tab='params';return render();}
+    if(UI.pack10&&canOpenN(10)&&!UI.packOpening)return H.openpack10();
     if(!canOpen()||UI.packOpening){UI.packAsk=false;render();return;}
     UI.packOpening=true;render();const t0=Date.now();
     {const f=document.querySelector('.pkfly.f1'),a=document.querySelector('.pkanim');if(f&&a){const tw=pkSize()*.959;a.style.setProperty('--fs',(tw/f.offsetWidth).toFixed(3));}}
     const usedTok=!(packState()||{}).avail;
     try{const r=await SB.rpc('open_pack',{p_series:UI.series});if(r.error)throw r.error;
       const cards=r.data.cards, seen=new Set(), isNew=cards.map(id=>{const n=!ownsCard(id)&&!seen.has(id);seen.add(id);return n;});
+      if(cards.some(isWow)){const a=document.querySelector('.pkanim'),l=a&&a.querySelector('.pklight');if(a){a.classList.add('gold');if(l)l.style.animationDelay=Math.max(0,.35-(Date.now()-t0)/1000).toFixed(2)+'s';}}
       await new Promise(res=>setTimeout(res,Math.max(0,2500-(Date.now()-t0)))); // laisse l'animation se jouer
       setProfile(r.data.profile);UI.pack={cards,isNew,i:0,fl:Date.now()};misBump('pack');npCount('pack');if(usedTok){npCount('packtok');misCount('packtok');}FR.misAt=0;
     }catch(e){toast(accErr(e));}
     UI.packOpening=false;UI.packAsk=false;render();},
   packnext(_,e){if(!UI.pack||!pkCanNext())return;pkStep();render();},
   pkzoom(id){UI.pkZoom=id;render();},pkzoomx(){UI.pkZoom=null;render();},
-  pkagain(){UI.pack=null;UI.pkZoom=null;H.packask();},
-  packdone(){UI.pack=null;UI.pkZoom=null;render();},
+  pkagain(){UI.pack=null;UI.packs=null;UI.pkZoom=null;H.packask();},
+  packdone(){UI.pack=null;UI.packs=null;UI.pkZoom=null;render();},
+  recgo(d){if(!UI.packs)return;const k=Math.max(0,Math.min(UI.packs.length-1,(UI.recI||0)+(+d)));if(k===UI.recI)return;UI.recDir=k>UI.recI?1:-1;UI.recI=k;render();},
   avpick(){UI.avPick=true;UI.avSel=null;render();},
   avsel(k){UI.avSel=k==='base'?'':k;render();},
   avclose(_,e,el){if(e.target!==el)return;UI.avPick=false;render();},
@@ -5999,6 +6066,22 @@ document.addEventListener('pointercancel',()=>{clearTimeout(BGD.t);BGD.t=null;})
 document.addEventListener('pointerup',()=>{clearTimeout(BGD.t);BGD.t=null;if(!BGD.on)return;BGD.on=false;BGD.el=null;DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},300);
   const to=BGD.to==null?BGD.from:BGD.to;BGD.to=null;const l=[0,1,2].map(j=>(ACC.p.badges||[])[j]||null);
   if(to!==BGD.from){const x=l[BGD.from];l[BGD.from]=l[to];l[to]=x;ACC.p.badges=l;render();SB.rpc('set_badges',{p_b:l}).then(({data,error})=>{if(error){toast('Ordre non enregistré');return loadProfile().then(render);}if(data)setProfile(data);});}else render();});
+// réordonner les decks (Mes decks) : appui long sur un deck puis glisser
+const DKD={t:null,on:false,el:null,y0:0,from:-1};
+document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('#dklist .mydk');if(!h||((ACC.p&&ACC.p.custom_decks)||[]).length<2)return;
+  DKD.y0=e.clientY;DKD.x0=e.clientX;DKD.from=[...h.parentNode.children].indexOf(h);clearTimeout(DKD.t);DKD.t=setTimeout(()=>{DKD.on=true;DKD.el=h;DKD.ly=DKD.y0;DKD.yd=DKD.y0+scrollY;DKD.raf=0;h.classList.add('drag');try{navigator.vibrate&&navigator.vibrate(15);}catch(_){}},400);});
+function dkdMove(){if(!DKD.on||!DKD.el)return;const y=DKD.ly,Hh=innerHeight;let d=0;if(y<110)d=-Math.ceil((110-y)/8);else if(y>Hh-190)d=Math.ceil((y-(Hh-190))/8);if(d)window.scrollBy(0,d);
+  DKD.el.style.transform=`translateY(${y+scrollY-DKD.yd}px)`;
+  const ws=[...document.querySelectorAll('#dklist .mydk')].filter(w=>w!==DKD.el);let to=ws.findIndex(w=>{const r=w.getBoundingClientRect();return y<r.top+r.height/2;});if(to<0)to=ws.length;
+  ws.forEach((w,i)=>{const i0=i>=DKD.from?i+1:i;const sh=(i0>DKD.from&&i<to)?-1:(i0<DKD.from&&i>=to)?1:0;w.style.transform=sh?`translateY(${sh*(DKD.el.offsetHeight+10)}px)`:'';});
+  DKD.to=to;DKD.raf=requestAnimationFrame(dkdMove);}
+document.addEventListener('pointermove',e=>{if(!DKD.on&&DKD.t&&Math.hypot(e.clientX-DKD.x0,e.clientY-DKD.y0)>8){clearTimeout(DKD.t);DKD.t=null;}if(!DKD.on||!DKD.el)return;e.preventDefault();DKD.ly=e.clientY;if(!DKD.raf)DKD.raf=requestAnimationFrame(dkdMove);},{passive:false});
+document.addEventListener('touchmove',e=>{if(DKD.on)e.preventDefault();},{passive:false});
+document.addEventListener('pointercancel',()=>{clearTimeout(DKD.t);DKD.t=null;});
+document.addEventListener('pointerup',()=>{clearTimeout(DKD.t);DKD.t=null;if(!DKD.on)return;DKD.on=false;cancelAnimationFrame(DKD.raf);DKD.raf=0;DKD.el=null;
+  DRAG.suppress=true;setTimeout(()=>{DRAG.suppress=false;},300);const to=DKD.to==null?DKD.from:DKD.to;DKD.to=null;
+  const l=(ACC.p.custom_decks||[]).slice();if(to!==DKD.from&&to>=0&&to<l.length){const [b]=l.splice(DKD.from,1);l.splice(to,0,b);ACC.p.custom_decks=l;render();
+    SB.rpc('deck_order',{p_ids:l.map(x=>x.id)}).then(({data,error})=>{if(error){toast('Ordre non enregistré');return loadProfile().then(render);}if(data)setProfile(data);});}else render();});
 // réordonner les classeurs : appui long sur un classeur puis glisser
 const BLD={t:null,on:false,el:null,y0:0,from:-1};
 document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('#bdlist .bditem');if(!h||UI.bd||myBinders().length<2)return;
