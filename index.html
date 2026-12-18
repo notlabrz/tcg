@@ -2044,6 +2044,9 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .pk10wrap{gap:12px;padding:18px 14px!important}.pk10wrap>h3{margin:0 0 4px}
 .pk10sec{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 10px!important}
 .pk10sec>b{text-align:center!important;font-size:17px!important;margin:0 0 10px!important}
+
+.pkanim.gold>.pklight,.pack.p10.gold>.pklight{animation:pkbeam .9s .3s cubic-bezier(.2,.8,.3,1) both!important}
+.pack.p10{transition:transform .2s ease,opacity .2s,filter .2s!important}.pack.p10.gone{transition:transform .22s cubic-bezier(.5,0,.9,.5),opacity .22s!important}
 </style>
 </head>
 <body class="booting">
@@ -2069,7 +2072,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.2.3';
+const APP_VERSION = 'v2.2.4';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4621,7 +4624,7 @@ function pk10HTML(){return `<div class="pkaskin"><div class="pkanim"><div class=
 // les cartes d'un booster déjà ouvert sortent (sans ruban ni étincelle), puis on swipe ses 5 cartes
 async function pkOut(k){const L=UI.packs;if(!L||!L[k])return;
   if(k>0){UI.packAsk=true;UI.packOpening=false;UI.pkArrive=true;UI.pack=null;UI.packIdx=k;render();await new Promise(r=>setTimeout(r,520));UI.pkArrive=false;}
-  UI.packAsk=true;UI.packOpening=true;UI.pkNoTear=true;UI.pkGold=L[k].cards.some(isWow);UI.pack=null;UI.packIdx=k;render();
+  UI.packAsk=true;UI.packOpening=true;UI.pkNoTear=true;UI.pkGold=false;UI.pack=null;UI.packIdx=k;render();
   {const f=document.querySelector('.pkfly.f1'),a=document.querySelector('.pkanim');if(f&&a){const tw=pkSize()*.959;a.style.setProperty('--fs',(tw/f.offsetWidth).toFixed(3));}}
   await new Promise(r=>setTimeout(r,2500));UI.pack=Object.assign({},L[k],{i:0,fl:Date.now(),stepAt:Date.now()});UI.packOpening=false;UI.packAsk=false;UI.pkNoTear=false;UI.pkGold=false;render();}
 /* ---- Missions ---- */
@@ -5487,8 +5490,8 @@ const H = {
         const cards=r.data.cards,isNew=cards.map(id=>{const n=!ownsCard(id)&&!seen.has(id);seen.add(id);return n;});packs.push({cards,isNew});
         await new Promise(res=>setTimeout(res,Math.max(0,(i?60:250)-(Date.now()-last))));
         const c=document.getElementById('pk10p'+i);if(c){c.classList.add('torn');if(cards.some(isWow))c.classList.add('gold');}try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}
-        await new Promise(res=>setTimeout(res,cards.some(isWow)?900:480));
-        if(i<9){if(c)c.classList.add('gone');for(let j=i+1;j<10;j++){const e=document.getElementById('pk10p'+j);if(e)e.style.setProperty('--p',j-i-1);}await new Promise(res=>setTimeout(res,230));}
+        await new Promise(res=>setTimeout(res,cards.some(isWow)?620:330));
+        if(i<9){if(c)c.classList.add('gone');for(let j=i+1;j<10;j++){const e=document.getElementById('pk10p'+j);if(e)e.style.setProperty('--p',j-i-1);}await new Promise(res=>setTimeout(res,160));}
         last=Date.now();
       }catch(e){toast(accErr(e));break;}}
     if(packs.length)await new Promise(res=>setTimeout(res,60));
