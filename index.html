@@ -2117,7 +2117,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.3.3';
+const APP_VERSION = 'v2.3.4';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5539,7 +5539,7 @@ const H = {
     const P=[...document.querySelectorAll('.pack.p10')],PH=P[0]?P[0].offsetHeight:360;
     const cam=c=>P.forEach((e,p)=>{const d=p-c;let tf,br=1,op=1;
       if(d>=0){const k=1/(1+.13*d);tf=`translateY(${(-14*d*k).toFixed(2)}px) scale(${k.toFixed(4)})`;br=1-.08*d;}
-      else{const u=-d;tf=`translateY(${(u*PH*1.75).toFixed(2)}px) scale(${(1+.7*u).toFixed(4)})`;if(u>1.8)op=0;}
+      else{const u=-d;const q=1-Math.pow(.72,u);tf=`translateY(${(PH*.62*q).toFixed(2)}px) scale(${(1+.12*q).toFixed(4)})`;}
       e.style.setProperty('--tf',tf);e.style.setProperty('--br',br.toFixed(3));e.style.setProperty('--op',op);e.style.zIndex=50-p;});
     const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
     const move=(a,b,ms)=>new Promise(res=>{const t0=performance.now();const f=now=>{const t=Math.min(1,(now-t0)/ms);cam(a+(b-a)*ease(t));t<1?requestAnimationFrame(f):res();};requestAnimationFrame(f);});
@@ -5552,7 +5552,7 @@ const H = {
       // puis la « caméra » avance d'un cran : tout le bloc bouge ensemble, et on attend la fin du mouvement avant d'ouvrir le suivant
       if(i<9){move(i,i+1,700);await wait(460);}
     }
-    if(packs.length)await new Promise(res=>setTimeout(res,60));
+    if(packs.length){const t0=performance.now();await new Promise(res=>{const f=now=>{const t=Math.min(1,(now-t0)/320);P.forEach((e,p)=>{if(p<packs.length-1)e.style.setProperty('--op',(1-t).toFixed(3));});t<1?requestAnimationFrame(f):res();};requestAnimationFrame(f);});}
     if(prof)setProfile(prof);
     packs.forEach(()=>misBump('pack'));if(packs.length){npCount('pack',packs.length);const tk=Math.max(0,packs.length-free);if(tk){npCount('packtok',tk);misCount('packtok',tk);}}FR.misAt=0;
     UI.packOpening=false;UI.p10=false;UI.packAsk=false;UI.pack10=false;
