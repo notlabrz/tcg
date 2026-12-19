@@ -2117,7 +2117,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.3.4';
+const APP_VERSION = 'v2.3.5';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5539,7 +5539,7 @@ const H = {
     const P=[...document.querySelectorAll('.pack.p10')],PH=P[0]?P[0].offsetHeight:360;
     const cam=c=>P.forEach((e,p)=>{const d=p-c;let tf,br=1,op=1;
       if(d>=0){const k=1/(1+.13*d);tf=`translateY(${(-14*d*k).toFixed(2)}px) scale(${k.toFixed(4)})`;br=1-.08*d;}
-      else{const u=-d;const q=1-Math.pow(.72,u);tf=`translateY(${(PH*.62*q).toFixed(2)}px) scale(${(1+.12*q).toFixed(4)})`;}
+      else{const u=-d;const k=1+.9*(1-Math.pow(.8,u));tf=`translateY(${(14*(k-1)/.13).toFixed(2)}px) scale(${k.toFixed(4)})`;}
       e.style.setProperty('--tf',tf);e.style.setProperty('--br',br.toFixed(3));e.style.setProperty('--op',op);e.style.zIndex=50-p;});
     const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
     const move=(a,b,ms)=>new Promise(res=>{const t0=performance.now();const f=now=>{const t=Math.min(1,(now-t0)/ms);cam(a+(b-a)*ease(t));t<1?requestAnimationFrame(f):res();};requestAnimationFrame(f);});
