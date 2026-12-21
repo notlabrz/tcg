@@ -2087,7 +2087,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 .pack.p10,.pack.p10.gone{transform:translate3d(0,calc(var(--p) * -14px),calc(var(--p) * -90px))!important;transition:opacity .3s .12s ease-in,filter .55s!important;
   filter:brightness(calc(1 - max(0,var(--p) - var(--c,0)) * .08));opacity:1}
 .pack.p10.past{opacity:0!important}
-.pk10st .pimg{transform-origin:50% 0!important;transform:translateY(calc(var(--k) * -17px * var(--s))) scale(var(--s))!important;filter:brightness(calc(1 - var(--k) * .08)) drop-shadow(0 4px 8px #0008)!important}
+.pk10st .pimg{transform-origin:50% 0!important;transform:translateY(calc(var(--k) * -11px * var(--s))) scale(var(--s))!important;filter:brightness(calc(1 - var(--k) * .08)) drop-shadow(0 4px 8px #0008)!important}
 
 /* v2.3.3 : caméra pilotée en JS (mouvement continu), les boosters passés viennent vers nous */
 .pk10cam{transform:none!important;transition:none!important}
@@ -2117,7 +2117,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.3.8';
+const APP_VERSION = 'v2.3.9';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4768,7 +4768,7 @@ function renderPackAsk(){const ser=SERIES.find(x=>x.k===UI.series)||SERIES[0],op
   if(op&&UI.p10)return `<div class="modal-bg pkbg pkask pk10ask">${pk10HTML()}</div>`;
   if(UI.pkArrive)return `<div class="modal-bg pkbg pkask arrive">${UI.packs?`<div class="pk10lab xo">Booster ${UI.packIdx+1} / ${UI.packs.length}</div>`:''}<div class="pkaskin"><div class="pkanim">${packVisual(ser,'ask')}</div><div class="pkgorow" style="visibility:hidden"><button class="primary xo pkgo" style="line-height:1.15;padding:9px 26px">Ouvrir<small class="pkgosub">-</small></button></div></div></div>`;
   const ten=UI.pack10,st=ACC.p&&packState(),fr=st?Math.min(10,st.avail):0,nt=op&&UI.pkNoTear;
-  return `<div class="modal-bg pkbg pkask ${op?'opening':''} ${nt?'notear':''} ${ten?'ten':''}" ${op?'':'data-a="packcancel"'}>${nt&&UI.packs?`<div class="pk10lab xo">Booster ${UI.packIdx+1} / ${UI.packs.length}</div>`:''}<div class="pkaskin"><div class="pkanim ${nt&&UI.pkGold?'gold':''}">${op?'<i class="pklight"></i><i class="pkfly bk" style="--o:4"></i><i class="pkfly bk" style="--o:3"></i><i class="pkfly bk" style="--o:2"></i><i class="pkfly bk" style="--o:1"></i><i class="pkfly f1"></i>':''}${ten&&!op?`<div class="pk10st">${Array.from({length:9},(_,k)=>`<i class="pimg" style="--k:${9-k};--s:${(1/(1+.2*(9-k))).toFixed(4)}"></i>`).join('')}</div>`:''}${packVisual(ser,'ask')}</div>
+  return `<div class="modal-bg pkbg pkask ${op?'opening':''} ${nt?'notear':''} ${ten?'ten':''}" ${op?'':'data-a="packcancel"'}>${nt&&UI.packs?`<div class="pk10lab xo">Booster ${UI.packIdx+1} / ${UI.packs.length}</div>`:''}<div class="pkaskin"><div class="pkanim ${nt&&UI.pkGold?'gold':''}">${op?'<i class="pklight"></i><i class="pkfly bk" style="--o:4"></i><i class="pkfly bk" style="--o:3"></i><i class="pkfly bk" style="--o:2"></i><i class="pkfly bk" style="--o:1"></i><i class="pkfly f1"></i>':''}${ten&&!op?`<div class="pk10st">${Array.from({length:9},(_,k)=>`<i class="pimg" style="--k:${9-k};--s:${(1/(1+.12*(9-k))).toFixed(4)}"></i>`).join('')}</div>`:''}${packVisual(ser,'ask')}</div>
     <div class="pkgorow">${ACC.p&&canOpenN(10)&&!op?`<button class="pk10b xo ${ten?'on':''}" data-a="pack10" aria-pressed="${ten?'true':'false'}">x10</button>`:''}<button class="primary xo pkgo" data-a="openpack" ${op?'disabled':''} ${ACC.p?'style="line-height:1.15;padding:9px 26px"':''}>${ten?`Ouvrir 10 boosters<small class="pkgosub">${fr?`${fr} gratuit${s_(fr)}`:''}${fr&&fr<10?' + ':''}${fr<10?`${(10-fr)*PACK.tokens} jetons`:''}</small>`:ACC.p&&!packState().avail?`Ouvrir<small class="pkgosub">pour ${PACK.tokens} jetons (${ACC.p.tokens||0})</small>`:ACC.p?`Ouvrir<small class="pkgosub">un booster gratuit (${packState().avail}/${PACK.max})</small>`:'Ouvrir'}</button></div></div></div>`;}
 // Taille unique des cartes de l'ouverture (carte révélée, cartes de dos, fin de l'animation), mesurée sur l'écran réel
 function pkSize(){const w=Math.round(Math.min(290,innerWidth*.66,(innerHeight-200)*.725));document.documentElement.style.setProperty('--pkw',w+'px');return w;}
@@ -5538,8 +5538,8 @@ const H = {
     // caméra : une position continue c ; chaque booster est placé selon d = p - c (devant : pile qui recule ; derrière : il vient vers nous et sort par le bas)
     const P=[...document.querySelectorAll('.pack.p10')],PH=P[0]?P[0].offsetHeight:360;
     const cam=c=>P.forEach((e,p)=>{const d=p-c;let tf,br=1,op=1;
-      if(d>=0){const k=1/(1+.2*d);tf=`translateY(${(-17*d*k).toFixed(2)}px) scale(${k.toFixed(4)})`;br=1-.08*d;}
-      else{const u=-d;if(u>=4.4){tf='translateY(4000px) scale(12)';op=0;}else{const k=1/(1-.2*u);tf=`translateY(${(17*u*k).toFixed(2)}px) scale(${k.toFixed(4)})`;if(u>3.7)op=((4.4-u)/.7).toFixed(3);}}
+      if(d>=0){const k=1/(1+.12*d);tf=`translateY(${(-11*d*k).toFixed(2)}px) scale(${k.toFixed(4)})`;br=1-.08*d;}
+      else{const u=-d;if(u>=7.4){tf='translateY(4000px) scale(12)';op=0;}else{const k=1/(1-.12*u);tf=`translateY(${(11*u*k).toFixed(2)}px) scale(${k.toFixed(4)})`;if(u>6.4)op=((7.4-u)/1).toFixed(3);}}
       e.style.setProperty('--tf',tf);e.style.setProperty('--br',br.toFixed(3));e.style.setProperty('--op',op);e.style.zIndex=50-p;});
     const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
     const move=(a,b,ms)=>new Promise(res=>{const t0=performance.now();const f=now=>{const t=Math.min(1,(now-t0)/ms);cam(a+(b-a)*ease(t));t<1?requestAnimationFrame(f):res();};requestAnimationFrame(f);});
