@@ -2106,6 +2106,8 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 
 /* v2.5.2 : bouton Récupérer en bas des actus */
 .nwrw.nwrwb{text-align:center;background:none;border:0;padding:8px 0 0}.nwrwb .nwgo{display:inline-flex;align-items:center;gap:6px;justify-content:center;min-width:200px}.nwrwb .nwgo .rwi{display:inline-flex;width:18px;height:18px}.nwrwb .nwgo.off{opacity:1;background:#3a3f4b;color:#aab2c0;border-color:#3a3f4b}
+
+.nwtxt .nwc{text-align:center}
 </style>
 </head>
 <body class="booting">
@@ -2131,7 +2133,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.5.3';
+const APP_VERSION = 'v2.5.5';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4583,6 +4585,7 @@ function newsMarkSeen(id){const l=newsSeen();if(l.includes(id))return;l.push(id)
 function newsN(){if(!NEWS.list)return 0;const l=newsSeen();return NEWS.list.filter(n=>!l.includes(n.id)).length;}
 function newsDate(at){try{return new Date(at).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});}catch(_){return '';}}
 function newsTxt(t){return esc(t||'').split(/\n{2,}/).map(p=>{const ls=p.split('\n').filter(x=>x.trim());if(!ls.length)return '';
+    if(/^::/.test(ls[0]))return '<p class="nwc">'+ls.map(l=>l.replace(/^::\s*/,'')).join('<br>')+'</p>'; // « :: » = paragraphe centré
     // dans un paragraphe, les lignes « - » qui se suivent forment une liste, les autres lignes du texte
     let h='',txt=[],li=[];const fl=()=>{if(txt.length){h+='<p>'+txt.join('<br>')+'</p>';txt=[];}if(li.length){h+='<ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>';li=[];}};
     ls.forEach(l=>{if(/^\s*[-•]\s/.test(l)){if(txt.length){h+='<p>'+txt.join('<br>')+'</p>';txt=[];}li.push(l.replace(/^\s*[-•]\s/,''));}else{if(li.length){h+='<ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>';li=[];}txt.push(l);}});fl();return h;}).join('')
@@ -4590,6 +4593,15 @@ function newsTxt(t){return esc(t||'').split(/\n{2,}/).map(p=>{const ls=p.split('
 function newsExc(t){const p=String(t||'').split(/\n{2,}/)[0].replace(/\*\*/g,'').replace(/\n/g,' ');return esc(p.length>120?p.slice(0,117).replace(/\s+\S*$/,'')+'…':p);}
 function newsRw(n){return [n.c?[COIN,n.c,'pièce'+s_(n.c)]:null,n.t?[JETON,n.t,'jeton'+s_(n.t)+' booster']:null,n.x?[XPI,n.x,'points d\'expérience']:null].filter(Boolean);}
 const NEWS_BAN={
+  // refonte v1.25 : les 8 decks en éventail
+  v125:()=>{const cols=[['#3fb4ff','wave'],['#4fbf5a','sprout'],['#e5484d','flame'],['#1f6fd6','drop'],['#f2c230','bolt'],['#a07850','rock'],['#2e9e4f','leaf'],['#9aa3b2','eye']];
+    return `<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="nbvg" cx="70%" cy="60%" r="85%"><stop offset="0" stop-color="#1f3b5c"/><stop offset=".55" stop-color="#0e1a2e"/><stop offset="1" stop-color="#060a14"/></radialGradient><linearGradient id="nbvo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset="1" stop-color="#7fd0ff"/></linearGradient></defs>
+    <rect width="360" height="150" fill="url(#nbvg)"/>
+    <g stroke="#7fd0ff" stroke-opacity=".08">${[0,1,2,3,4,5,6,7,8].map(i=>`<line x1="${i*45}" y1="0" x2="${i*45-60}" y2="150"/>`).join('')}</g>
+    ${cols.map(([c,ic],i)=>{const a=-38+i*11,cx=282,cy=160;return `<g transform="translate(${cx} ${cy}) rotate(${a}) translate(0 -86)"><rect x="-17" y="-25" width="34" height="50" rx="5" fill="#0c1220" stroke="${c}" stroke-width="2"/><rect x="-13" y="-21" width="26" height="25" rx="3" fill="${c}" opacity=".85"/><g transform="translate(-7 -15.5) scale(.58)" fill="#fff" opacity=".95">${COIN_IC[ic]}</g><rect x="-13" y="9" width="26" height="3" rx="1.5" fill="#ffffff55"/><rect x="-13" y="15" width="18" height="3" rx="1.5" fill="#ffffff33"/></g>`;}).join('')}
+    <text x="22" y="52" font-family="'Exo 2',sans-serif" font-weight="900" font-style="italic" font-size="15" fill="#bfeaff" letter-spacing="1.5">LA REFONTE</text>
+    <text x="20" y="90" font-family="'Exo 2',sans-serif" font-weight="900" font-style="italic" font-size="38" fill="url(#nbvo)">V 1.25</text>
+    <text x="22" y="114" font-family="'Exo 2',sans-serif" font-weight="800" font-style="italic" font-size="11" fill="#fff" opacity=".85" letter-spacing=".3">8 DECKS · NOUVELLES CARTES</text></svg>`;},
   launch:()=>`<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="nb1g" cx="72%" cy="45%" r="85%"><stop offset="0" stop-color="#43308a"/><stop offset=".55" stop-color="#17123d"/><stop offset="1" stop-color="#080716"/></radialGradient><linearGradient id="nb1o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#e0a020"/></linearGradient></defs>
     <rect width="360" height="150" fill="url(#nb1g)"/><g fill="#ffd45c" opacity=".1">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<path d="M270 78 L${270+260*Math.cos(i*Math.PI/6)} ${78+260*Math.sin(i*Math.PI/6)} L${270+260*Math.cos(i*Math.PI/6+.18)} ${78+260*Math.sin(i*Math.PI/6+.18)}z"/>`).join('')}</g>
     <g fill="#fff">${[[24,22,1.2],[150,30,1],[200,120,1.3],[340,20,1],[330,130,1.2],[120,128,.9],[60,118,1]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
@@ -4621,8 +4633,7 @@ function renderActu(id){newsLoad();
     const lbl=rw.map(([ic,v])=>`<span class="rwi">${ic}</span>${v}`).join(' ');
     const st=!rw.length?'':!ACC.p?'<p class="nwst">Connecte-toi à ton compte pour recevoir cette récompense.</p>'
       :n.st==='claim'?`<button class="primary xo nwgo" data-a="newsclaim:${esc(n.id)}" ${ACC.busy?'disabled':''}>Récupérer ${lbl}</button>`
-      :n.st==='gift'?`<button class="off xo nwgo" disabled>Envoyé dans Cadeaux ✓</button>`
-      :n.st==='got'?`<button class="off xo nwgo" disabled>Récupéré ✓</button>`:'<p class="nwst">Cette récompense n\'est plus disponible.</p>';
+      :n.st==='gift'||n.st==='got'?`<button class="off xo nwgo" disabled>Récupérer ${lbl}</button>`:'<p class="nwst">Cette récompense n\'est plus disponible.</p>';
     return `<div class="page ctr nwpage">${navHead('params','Actualités')}<article class="box sbox nwart"><div class="nwban big">${newsBanner(n)}</div>
       <div class="nwbody"><div class="nwdt">${newsDate(n.at)}</div><h3 class="xo nwt">${esc(n.title)}</h3><div class="nwtxt">${newsTxt(n.body)}</div>
       ${rw.length?`<div class="nwrw nwrwb">${st}</div>`:''}</div></article>${accMsg()}</div>`;}
@@ -4630,7 +4641,7 @@ function renderActu(id){newsLoad();
   return `<div class="page ctr nwpage">${navHead('params','Actualités')}${L.length?`<div class="nwlist">${L.map(n=>{const rw=newsRw(n),rd=seen.includes(n.id),nw=!rd||Date.now()-new Date(n.at).getTime()<7*864e5;
     return `<button class="nwit box" data-a="go:params:actu:${esc(n.id)}"><div class="nwban">${newsBanner(n)}</div>${nw?`<i class="nwnew xo ${rd?'read':''}">Nouveau</i>`:''}
       <div class="nwbody"><div class="nwdt">${newsDate(n.at)}</div><b class="xo nwt">${esc(n.title)}</b><p class="nwex">${newsExc(n.body)}</p>
-      ${rw.length?`<div class="nwchips">${rw.map(([ic,v])=>`<span><span class="rwi">${ic}</span><b>${v}</b></span>`).join('')}${n.st==='claim'||n.st==='gift'?'<em>À récupérer</em>':n.st==='got'?'<em class="ok">Récupéré</em>':''}</div>`:''}</div></button>`;}).join('')}</div>`
+</div></button>`;}).join('')}</div>`
     :'<div class="box sbox"><p class="muted cap">Aucune actualité pour le moment.</p></div>'}</div>`;}
 /* ---- Événements du Shop ---- */
 const EVENTS=[{k:'aqua',ic:'wave',box:['#2f8fe0','#0b2f5e','#5fb8ff','#1f6fb8','#9fe3ff','#bfeaff'],name:'Semaine aquatique',start:Date.UTC(2026,11,5,23,0,0),days:7, // 6 déc. 2026 00:00 (Paris) → 13 déc.
