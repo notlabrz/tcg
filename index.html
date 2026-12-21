@@ -2099,6 +2099,10 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
   -webkit-mask-composite:source-in!important;
   mask:conic-gradient(from -31deg at 50% 172%,transparent 0deg,#000 7deg,#000 55deg,transparent 62deg),radial-gradient(ellipse 50% 100% at 50% 100%,#000 25%,#0007 52%,transparent 80%)!important;
   mask-composite:intersect!important}
+
+/* v2.5.1 : le résumé de 10 boosters défile au doigt (le fond du booster bloque les gestes) */
+.pkbg.pk10scroll,.pk10scroll *{touch-action:pan-y!important}
+.pkbg.pk10scroll{overscroll-behavior:contain}
 </style>
 </head>
 <body class="booting">
@@ -2124,7 +2128,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.5.0';
+const APP_VERSION = 'v2.5.1';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
