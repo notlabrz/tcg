@@ -2103,6 +2103,9 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* v2.5.1 : le résumé de 10 boosters défile au doigt (le fond du booster bloque les gestes) */
 .pkbg.pk10scroll,.pk10scroll *{touch-action:pan-y!important}
 .pkbg.pk10scroll{overscroll-behavior:contain}
+
+/* v2.5.2 : bouton Récupérer en bas des actus */
+.nwrw.nwrwb{text-align:center;background:none;border:0;padding:8px 0 0}.nwrwb .nwgo{display:inline-flex;align-items:center;gap:6px;justify-content:center;min-width:200px}.nwrwb .nwgo .rwi{display:inline-flex;width:18px;height:18px}.nwrwb .nwgo.off{opacity:1;background:#3a3f4b;color:#aab2c0;border-color:#3a3f4b}
 </style>
 </head>
 <body class="booting">
@@ -2128,7 +2131,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.5.1';
+const APP_VERSION = 'v2.5.3';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4566,6 +4569,7 @@ function goUrl(q){const m=/[?&]go=([^&#]+)/.exec(q||'');if(!m)return false;
 (function(){let uid=null;setInterval(()=>{const u=ACC.p&&ACC.user?ACC.user.id:null;if(u!==uid&&swReg){uid=u;if(u)pushRefresh();else{PUSH.sub=null;PUSH.prefs=null;}}},1000);})();
 /* ---- Actualités : la newsletter du jeu (table news côté serveur, récompenses envoyées dans Cadeaux) ---- */
 var NEWS={list:null,at:0,busy:false,uid:null};
+
 async function newsLoad(force){if(!SB||NEWS.busy)return;const uid=(ACC.user&&ACC.user.id)||'';
   if(!force&&NEWS.list&&NEWS.uid===uid&&Date.now()-NEWS.at<120000)return;NEWS.busy=true;
   try{const r=await SB.rpc('news_state');if(r.error)throw r.error;const d=r.data||{},old=JSON.stringify(NEWS.list);
@@ -4579,10 +4583,12 @@ function newsMarkSeen(id){const l=newsSeen();if(l.includes(id))return;l.push(id)
 function newsN(){if(!NEWS.list)return 0;const l=newsSeen();return NEWS.list.filter(n=>!l.includes(n.id)).length;}
 function newsDate(at){try{return new Date(at).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});}catch(_){return '';}}
 function newsTxt(t){return esc(t||'').split(/\n{2,}/).map(p=>{const ls=p.split('\n').filter(x=>x.trim());if(!ls.length)return '';
-    if(ls.every(l=>/^\s*[-•]\s/.test(l)))return '<ul>'+ls.map(l=>'<li>'+l.replace(/^\s*[-•]\s/,'')+'</li>').join('')+'</ul>';return '<p>'+ls.join('<br>')+'</p>';}).join('')
+    // dans un paragraphe, les lignes « - » qui se suivent forment une liste, les autres lignes du texte
+    let h='',txt=[],li=[];const fl=()=>{if(txt.length){h+='<p>'+txt.join('<br>')+'</p>';txt=[];}if(li.length){h+='<ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>';li=[];}};
+    ls.forEach(l=>{if(/^\s*[-•]\s/.test(l)){if(txt.length){h+='<p>'+txt.join('<br>')+'</p>';txt=[];}li.push(l.replace(/^\s*[-•]\s/,''));}else{if(li.length){h+='<ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>';li=[];}txt.push(l);}});fl();return h;}).join('')
   .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');}
 function newsExc(t){const p=String(t||'').split(/\n{2,}/)[0].replace(/\*\*/g,'').replace(/\n/g,' ');return esc(p.length>120?p.slice(0,117).replace(/\s+\S*$/,'')+'…':p);}
-function newsRw(n){return [];return [n.c?[COIN,n.c,'pièce'+s_(n.c)]:null,n.t?[JETON,n.t,'jeton'+s_(n.t)+' booster']:null,n.x?[XPI,n.x,'points d\'expérience']:null].filter(Boolean);}
+function newsRw(n){return [n.c?[COIN,n.c,'pièce'+s_(n.c)]:null,n.t?[JETON,n.t,'jeton'+s_(n.t)+' booster']:null,n.x?[XPI,n.x,'points d\'expérience']:null].filter(Boolean);}
 const NEWS_BAN={
   launch:()=>`<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="nb1g" cx="72%" cy="45%" r="85%"><stop offset="0" stop-color="#43308a"/><stop offset=".55" stop-color="#17123d"/><stop offset="1" stop-color="#080716"/></radialGradient><linearGradient id="nb1o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#e0a020"/></linearGradient></defs>
     <rect width="360" height="150" fill="url(#nb1g)"/><g fill="#ffd45c" opacity=".1">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<path d="M270 78 L${270+260*Math.cos(i*Math.PI/6)} ${78+260*Math.sin(i*Math.PI/6)} L${270+260*Math.cos(i*Math.PI/6+.18)} ${78+260*Math.sin(i*Math.PI/6+.18)}z"/>`).join('')}</g>
@@ -4611,13 +4617,15 @@ function renderActu(id){newsLoad();
   if(!L) return `<div class="page ctr">${navHead('params','Actualités')}<p class="muted cap">Chargement…</p></div>`;
   const n=id&&L.find(x=>x.id===id);
   if(n){newsMarkSeen(n.id);const rw=newsRw(n);
-    const st=!rw.length?'':!ACC.p?'<p class="nwst">Connecte-toi à ton compte pour recevoir cette récompense dans l\'onglet Cadeaux.</p>'
-      :n.st==='claim'?`<button class="primary xo nwgo" data-a="newsclaim:${esc(n.id)}" ${ACC.busy?'disabled':''}>Récupérer</button><p class="nwst">La récompense sera envoyée dans l'onglet Cadeaux.</p>`
-      :n.st==='gift'?'<p class="nwst">Ta récompense t\'attend dans l\'onglet Cadeaux.</p><button class="primary xo nwgo" data-a="go:params:cadeaux">Voir mes cadeaux</button>'
-      :n.st==='got'?'<p class="nwst ok">Récompense récupérée ✓</p>':'<p class="nwst">Cette récompense n\'est plus disponible.</p>';
+    // bouton en bas de l'actu : gris une fois la récompense envoyée dans Cadeaux
+    const lbl=rw.map(([ic,v])=>`<span class="rwi">${ic}</span>${v}`).join(' ');
+    const st=!rw.length?'':!ACC.p?'<p class="nwst">Connecte-toi à ton compte pour recevoir cette récompense.</p>'
+      :n.st==='claim'?`<button class="primary xo nwgo" data-a="newsclaim:${esc(n.id)}" ${ACC.busy?'disabled':''}>Récupérer ${lbl}</button>`
+      :n.st==='gift'?`<button class="off xo nwgo" disabled>Envoyé dans Cadeaux ✓</button>`
+      :n.st==='got'?`<button class="off xo nwgo" disabled>Récupéré ✓</button>`:'<p class="nwst">Cette récompense n\'est plus disponible.</p>';
     return `<div class="page ctr nwpage">${navHead('params','Actualités')}<article class="box sbox nwart"><div class="nwban big">${newsBanner(n)}</div>
       <div class="nwbody"><div class="nwdt">${newsDate(n.at)}</div><h3 class="xo nwt">${esc(n.title)}</h3><div class="nwtxt">${newsTxt(n.body)}</div>
-      ${rw.length?`<div class="nwrw"><div class="nwrwt xo">Récompenses</div><div class="nwrwl">${rw.map(([ic,v,t])=>`<div class="evrw"><span class="rwi">${ic}</span><span><b>${v}</b> ${t}</span></div>`).join('')}</div>${st}</div>`:''}</div></article>${accMsg()}</div>`;}
+      ${rw.length?`<div class="nwrw nwrwb">${st}</div>`:''}</div></article>${accMsg()}</div>`;}
   const seen=newsSeen();
   return `<div class="page ctr nwpage">${navHead('params','Actualités')}${L.length?`<div class="nwlist">${L.map(n=>{const rw=newsRw(n),rd=seen.includes(n.id),nw=!rd||Date.now()-new Date(n.at).getTime()<7*864e5;
     return `<button class="nwit box" data-a="go:params:actu:${esc(n.id)}"><div class="nwban">${newsBanner(n)}</div>${nw?`<i class="nwnew xo ${rd?'read':''}">Nouveau</i>`:''}
