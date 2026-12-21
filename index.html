@@ -2092,6 +2092,13 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* v2.3.3 : caméra pilotée en JS (mouvement continu), les boosters passés viennent vers nous */
 .pk10cam{transform:none!important;transition:none!important}
 .pack.p10,.pack.p10.gone,.pack.p10.past{transform-origin:50% 0!important;transform:var(--tf,none)!important;transition:none!important;filter:brightness(var(--br,1))!important;opacity:var(--op,1)!important}
+
+/* v2.4.2 : bords du faisceau ✯✯✯ légèrement flous (masque conique doux au lieu d'un découpage net) */
+.pkanim.gold>.pklight,.pack.p10.gold>.pklight{clip-path:none!important;
+  -webkit-mask:conic-gradient(from -31deg at 50% 172%,transparent 0deg,#000 7deg,#000 55deg,transparent 62deg),radial-gradient(ellipse 50% 100% at 50% 100%,#000 25%,#0007 52%,transparent 80%)!important;
+  -webkit-mask-composite:source-in!important;
+  mask:conic-gradient(from -31deg at 50% 172%,transparent 0deg,#000 7deg,#000 55deg,transparent 62deg),radial-gradient(ellipse 50% 100% at 50% 100%,#000 25%,#0007 52%,transparent 80%)!important;
+  mask-composite:intersect!important}
 </style>
 </head>
 <body class="booting">
@@ -2117,7 +2124,7 @@ body.inmatch .pile{border-color:var(--mpile,#3a4050);background:var(--mslot,var(
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.4.1';
+const APP_VERSION = 'v2.4.2';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
