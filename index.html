@@ -2161,6 +2161,11 @@ html.ser-s2{--packimg:var(--pk2)}
 
 /* v2.8.1 : filtre rareté sur 4 colonnes */
 .fgroup.t4 .fchks{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:8px 14px}
+
+/* v2.8.3 : brillance FA seulement quand on bouge la carte en grand, et elle suit le doigt (les 2 zones en sens inverse) */
+.card.art.fa .fash{animation:none!important;opacity:0;transition:opacity .35s}
+.card.art.fa.tilt.live .fa1{opacity:1;background-position:calc(100% - var(--mx,50%)) 0}
+.card.art.fa.tilt.live .fa2{opacity:.8;background-position:var(--mx,50%) 0}
 </style>
 </head>
 <body class="booting">
@@ -2186,7 +2191,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.8.2';
+const APP_VERSION = 'v2.8.3';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
