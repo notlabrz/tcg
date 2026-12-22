@@ -2139,6 +2139,16 @@ html.ser-s2{--packimg:var(--pk2)}
 .card.art.rar-ssr,.card.art.rar-hr{box-shadow:none!important}
 .card.art.rar-ssr{filter:drop-shadow(0 0 1.2px #f0cf63) drop-shadow(0 0 5px #e6c25a99)}
 .card.art.rar-hr{filter:drop-shadow(0 0 1.2px #f5c542) drop-shadow(0 0 6px #f5c542aa)}
+
+/* v2.7.6 : faisceau ✯✯✯ — la base reste dans la largeur du booster, côtés en \ / légèrement flous, quelle que soit la taille d'écran */
+.pkanim.gold>.pklight,.pack.p10.gold>.pklight{clip-path:none!important;
+  -webkit-mask:radial-gradient(ellipse 50% 100% at 50% 100%,#000 25%,#0007 52%,transparent 80%),linear-gradient(to top right,transparent 46%,#000 54%) left/29.5% 100% no-repeat,linear-gradient(#000,#000) center/41.5% 100% no-repeat,linear-gradient(to top left,transparent 46%,#000 54%) right/29.5% 100% no-repeat!important;-webkit-mask-composite:source-in,source-over,source-over,source-over!important;
+  mask:radial-gradient(ellipse 50% 100% at 50% 100%,#000 25%,#0007 52%,transparent 80%),linear-gradient(to top right,transparent 46%,#000 54%) left/29.5% 100% no-repeat,linear-gradient(#000,#000) center/41.5% 100% no-repeat,linear-gradient(to top left,transparent 46%,#000 54%) right/29.5% 100% no-repeat!important;mask-composite:intersect,add,add,add!important}
+
+/* v2.7.7 : les SSR/HR non possédées restent grisées (leur halo écrasait le filtre gris) */
+.card.art.nown.rar-ssr,.card.art.nown.rar-hr{filter:grayscale(1) brightness(.55)!important}
+.dkadd.in .card.art.rar-ssr,.dkadd.in .card.art.rar-hr{filter:grayscale(.85) brightness(.55)!important}
+.bdslot.want .card.art.rar-ssr,.bdslot.want .card.art.rar-hr{filter:grayscale(1) brightness(.55)!important}
 </style>
 </head>
 <body class="booting">
@@ -2164,7 +2174,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.7.4';
+const APP_VERSION = 'v2.7.7';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5040,7 +5050,7 @@ function renderPackOpen(){
     return `<div class="modal-bg pkbg"><div class="pkend"><h3 class="xo">Résumé d'ouverture</h3>
     <div class="pkgrid">${P.cards.map((id,j)=>`<div class="pkmini" data-a="pkzoom:${id}">${cardPrev(id,{cls:'click'})}${P.isNew[j]?'<span class="pnew">Nouveau</span>':''}</div>`).join('')}</div>
     <div class="pkendb">${canOpen()?'<button class="primary xo" data-a="pkagain">Ouvrir un autre booster</button>':''}<button class="${canOpen()?'ghost':'primary xo'}" data-a="packdone">Retour à home</button></div></div></div>`;}
-  const left=P.cards.length-P.i, id=P.cards[P.i], wow=left===1&&C(id).cat==='creature'&&C(id).size==='G';
+  const left=P.cards.length-P.i, id=P.cards[P.i], wow=left===1&&isWow(id); // effet « wow » : seulement pour une RR ou mieux
   return `<div class="modal-bg pkbg ${wow?'pkwow':''}" data-a="packnext">${wow?'<div class="wowbg"></div><div class="wowrays"></div><div class="wowsp"></div>':''}${UI.packs&&UI.packs.length>1?`<div class="pk10lab xo">Booster ${UI.packIdx+1} / ${UI.packs.length}</div>`:''}<div class="pkstack">
     ${Array.from({length:Math.min(left-1,4)},(_,j)=>`<div class="pkbh" style="--o:${j+1}"><span class="pnewtag off">Nouveau</span>${cardArt(P.cards[P.i+j+1],{})}</div>`).reverse().join('')}
     <div class="pkcur ${P.i===0&&P.fl&&Date.now()-P.fl<200?'pkflipin':''}" data-a="packnext"><span class="pnewtag ${P.isNew[P.i]?'':'off'}">Nouveau</span>${cardArt(id,{})}</div></div></div>`;
@@ -5825,7 +5835,7 @@ const H = {
       await wait(lastW?650:420);}
     if(packs.length){const t0=performance.now();await new Promise(res=>{const f=now=>{const t=Math.min(1,(now-t0)/320);P.forEach((e,p)=>{if(p<packs.length-1)e.style.setProperty('--op',(1-t).toFixed(3));});t<1?requestAnimationFrame(f):res();};requestAnimationFrame(f);});}
     if(prof)setProfile(prof);
-    packs.forEach(()=>misBump('pack'));if(packs.length){npCount('pack',packs.length);const tk=Math.max(0,packs.length-free);if(tk){npCount('packtok',tk);misCount('packtok',tk);}}FR.misAt=0;
+    if(packs.length){npCount('pack',packs.length);const tk=Math.max(0,packs.length-free);if(tk){npCount('packtok',tk);misCount('packtok',tk);}}FR.misAt=0;
     UI.packOpening=false;UI.p10=false;UI.packAsk=false;UI.pack10=false;
     if(packs.length){UI.packs=packs;UI.packIdx=0;return pkOut(0);}
     render();},
@@ -5840,7 +5850,7 @@ const H = {
       const cards=r.data.cards, seen=new Set(), isNew=cards.map(id=>{const n=!ownsCard(id)&&!seen.has(id);seen.add(id);return n;});
       if(cards.some(isWow)){const a=document.querySelector('.pkanim'),l=a&&a.querySelector('.pklight');if(a){a.classList.add('gold');if(l)l.style.animationDelay=Math.max(0,.35-(Date.now()-t0)/1000).toFixed(2)+'s';}}
       await new Promise(res=>setTimeout(res,Math.max(0,2500-(Date.now()-t0)))); // laisse l'animation se jouer
-      setProfile(r.data.profile);UI.pack={cards,isNew,i:0,fl:Date.now()};misBump('pack');npCount('pack');if(usedTok){npCount('packtok');misCount('packtok');}FR.misAt=0;
+      setProfile(r.data.profile);UI.pack={cards,isNew,i:0,fl:Date.now()};npCount('pack');if(usedTok){npCount('packtok');misCount('packtok');}FR.misAt=0;
     }catch(e){toast(accErr(e));}
     UI.packOpening=false;UI.packAsk=false;render();},
   packnext(_,e){if(!UI.pack||!pkCanNext())return;pkStep();if(UI.pack)render();},
