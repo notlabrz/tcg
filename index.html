@@ -2133,6 +2133,12 @@ html.ser-s2{--packimg:var(--pk2)}
 
 .s2num{font-size:4cqw}.s2num .rarb{font-size:.95em;vertical-align:0;margin-left:.3em}
 .card.art .aser .rarb{font-size:1em;vertical-align:0}
+
+/* v2.7.3 : effets de rareté limités à la forme de la carte (pas de bordure qui dépasse) */
+.card.art .rarfx{-webkit-mask:var(--bgm) center/100% 100% no-repeat;mask:var(--bgm) center/100% 100% no-repeat;border-radius:0}
+.card.art.rar-ssr,.card.art.rar-hr{box-shadow:none!important}
+.card.art.rar-ssr{filter:drop-shadow(0 0 1.2px #f0cf63) drop-shadow(0 0 5px #e6c25a99)}
+.card.art.rar-hr{filter:drop-shadow(0 0 1.2px #f5c542) drop-shadow(0 0 6px #f5c542aa)}
 </style>
 </head>
 <body class="booting">
@@ -2158,7 +2164,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.7.2';
+const APP_VERSION = 'v2.7.3';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
