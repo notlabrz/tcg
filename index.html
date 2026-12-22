@@ -2164,7 +2164,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.7.3';
+const APP_VERSION = 'v2.7.4';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4918,7 +4918,8 @@ const INFOS={packs:['Boosters gratuits','Tu reçois un booster gratuit toutes le
 function infoPopHTML(){const x=INFOS[UI.infoPop];if(!x)return '';return `<div class="modal-bg" data-a="infoclose"><div class="modal infopop" data-a="nop"><h3 class="xo">${x[0]}</h3><p>${x[1]}</p><button class="primary xo" data-a="infoclose">Fermer</button></div></div>`;}
 function packVisual(ser,cls){return `<div class="pack ${cls||''}" ${cls?'':`style="animation-delay:-${(Date.now()%2400)/1000}s"`} role="img" aria-label="Booster ${esc(ser.name)}"><i class="pimg"></i><i class="pshine" ${cls?'':`style="animation-delay:-${(Date.now()%4800)/1000}s"`}></i>${cls==='ask'?'<i class="pkspark"></i>':''}</div>`;}
 const canOpenN=n=>{const st=packState();return !!st&&st.avail+Math.floor((ACC.p.tokens||0)/PACK.tokens)>=n;};
-const isWow=id=>(C(id).cat==='creature'&&C(id).size==='G')||!!C(id).ver;
+// lumière ✯✯✯ à l'ouverture : seulement pour une RR ou mieux (RR, SR, UR, SSR, HR)
+const isWow=id=>!!(C(id)&&C(id).ver);
 function pk10HTML(){return `<div class="pkaskin"><div class="pkanim"><div class="pk10seq"><div class="pk10cam">${Array.from({length:10},(_,i)=>`<div class="pack p10" id="pk10p${i}" style="--p:${i}"><i class="pimg"></i><i class="pkspark"></i><i class="pklight"></i></div>`).join('')}</div></div></div>
   <div class="pkgorow" style="visibility:hidden"><button class="primary xo pkgo" style="line-height:1.15;padding:9px 26px">Ouvrir<small class="pkgosub">-</small></button></div></div>`;}
 // les cartes d'un booster déjà ouvert sortent (sans ruban ni étincelle), puis on swipe ses 5 cartes
