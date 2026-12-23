@@ -2274,6 +2274,37 @@ html.ser-s2{--packimg:var(--pk2)}
 .card.art .dbar{top:16.6%;height:3cqw;min-height:4px;border-radius:999px;background:#0000004d;box-shadow:0 0 0 .4cqw #ffffff40;overflow:hidden;clip-path:inset(0 round 999px)}
 .card.art.sm2 .dbar{top:20.2%;height:4.6cqw;min-height:5px}
 .card.art .dbar b{border-radius:999px}
+
+/* v2.9.6 : chiffre de DEF centré dans le rond quelle que soit la police (boîte = rond, texte rogné à la hauteur des chiffres) */
+.card.art.sm2 .s2d{width:21.8cqw;height:21.8cqw;display:flex;align-items:center;justify-content:center;line-height:1;text-box:trim-both cap alphabetic;padding-right:.6cqw;box-sizing:border-box}
+
+.cdverrow{justify-content:space-between!important;align-items:center}
+.cdverrow .cdqty{position:static}
+
+/* v2.9.7 : attaques directement sur la carte (ruban ATK = attaque de base, case du bas = attaque spéciale) */
+.dcard.haz{position:relative}
+.atz{position:absolute;z-index:6;filter:drop-shadow(0 0 0 transparent)}
+.atz button{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;cursor:pointer;min-height:0}
+.atz-b{left:71.8%;top:53.9%;width:26.1%;height:9.4%}.atz-b button{clip-path:polygon(0 0,100% 0,100% 100%,38.4% 100%)}
+.atz-s{left:8.6%;top:68.3%;width:82.6%;height:10.2%}.atz-s.ab{top:79.9%}.atz-s button{clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+.atz.ok{animation:atzg 1.6s ease-in-out infinite}
+.atz.ok button{background:linear-gradient(100deg,#fff0 20%,#ffffff55 50%,#fff0 80%) -200% 0/250% 100% no-repeat,#ffe06a2e;animation:atzs 2.4s linear infinite}
+.atz.ok button:active{background:#ffe06a80}
+.atz.off button{background:#0000004d;cursor:not-allowed}
+@keyframes atzg{0%,100%{filter:drop-shadow(0 0 2px #ffd54a) drop-shadow(0 0 5px #ffd54a99)}50%{filter:drop-shadow(0 0 5px #ffe27a) drop-shadow(0 0 12px #ffd54acc)}}
+@keyframes atzs{0%{background-position:-200% 0,0 0}60%,100%{background-position:200% 0,0 0}}
+.atzd{position:absolute;pointer-events:none;white-space:nowrap;font:800 11.5px/1 Inter,sans-serif;color:#1d1300;background:#ffd54a;border-radius:99px;padding:3px 7px;box-shadow:0 2px 6px #0007}
+.atz-b .atzd{right:2%;bottom:-11px}.atz-s .atzd{right:12%;bottom:-9px}
+.atz.off .atzd{background:#3a404d;color:#aab}
+
+/* v2.9.7b : contour lumineux au lieu d'un voile, le texte reste lisible */
+.atz.ok button,.atz.off button{background:transparent!important;animation:none!important}
+.atz.ok button:active{background:#ffe06a40!important}
+.atz{animation:none!important;filter:none!important}
+.atzf{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.atzf polygon{fill:#ffe06a12;stroke:#ffd54a;stroke-width:2.6px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.atz.ok .atzf{animation:atzg 1.6s ease-in-out infinite}
+.atz.off .atzf polygon{fill:#00000040;stroke:#6b7180;stroke-dasharray:5 4}
 </style>
 </head>
 <body class="booting">
@@ -2299,7 +2330,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.9.5';
+const APP_VERSION = 'v2.9.7';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -3027,7 +3058,7 @@ function cardSmall(c,o){if(isFA(c))return null;const key=c.type+'-'+c.size+(c.ab
   if(c.variant) h+=`<div class="aevh"></div>`;
   return `<div class="card art sm2 ${c.variant?'evv ev-'+c.variant+' ':''}${o.cls||''}${rarCls(c)}" style="background-image:url(${bg});--bgm:url(${bg})${rarSty(c)}" data-card="${c.id}">${rarFx(c)}${h}</div>`;}
 // barre de DEF sous le chiffre (cartes en jeu) : verte pleine/≥50 %, jaune < 50 %, rouge < 20 %
-function defBar(I){if(!I||!I.max)return '';const r=Math.max(0,Math.min(1,I.def/I.max)),c=r<=.25?'db-lo':r<.5?'db-mid':'db-ok';return `<i class="dbar ${c}"><b style="width:${(r*100).toFixed(1)}%"></b></i>`;}
+function defBar(I){if(!I||!I.max)return '';const r=Math.max(0,Math.min(1,I.def/I.max)),c=r<=.25?'db-lo':r<=.5?'db-mid':'db-ok';return `<i class="dbar ${c}"><b style="width:${(r*100).toFixed(1)}%"></b></i>`;}
 function cardArt(id,o={}){
   const c=C(id), cr=c.cat==='creature', key=cr?c.type+'-'+c.size:c.cat+(c.lv2?'2':''), noab=cr&&!c.ab&&CARD_BG_NOAB[key], fa=isFA(c), bgi=fa?FA_BG[faKey(c)]:(noab||CARD_BG[key]);
   if(/\b(prev|mpv)\b/.test(o.cls||'')){const sm=cr?cardSmall(c,o):cardSmallT(c,o);if(sm)return sm;}
@@ -4174,8 +4205,8 @@ function cardPageHTML(id){const c=C(id),b=baseOf(id),p=ACC.p;
   }
   const rel=cdRelated(id);
   return `<div class="page ctr cdpage"><button class="backbtn" data-a="cdetback"><span class="bchev">‹</span> Retour</button>
-    <div class="cdstage"><div class="cdqty ${ownN?'':'zero'}" title="Exemplaires possédés"><b>${ownN}</b></div><div class="cdcard">${card}</div></div>
-    <div class="cdverrow">${vsel}</div>
+    <div class="cdstage"><div class="cdcard">${card}</div></div>
+    <div class="cdverrow"><div class="cdqty ${ownN?'':'zero'}" title="Exemplaires possédés"><b>${ownN}</b></div>${vsel}</div>
     <h2 class="cdname">${esc(c.name)}</h2>
     <div class="cdrar">${rarIcon(c.rar||'C')}</div>
     <div class="box cdbox cdser"><span class="cdsn">${serIcon(c.ser)}${esc(se?se.name:'')}</span><b>${c.num||'?'}/${c.tot||'?'}</b></div>
@@ -5602,7 +5633,7 @@ function midParts(){
 }
 // Panneau du bas : détail d'une carte et actions possibles (avec la raison si impossible)
 function swapTargets(){const ch=cp().champion;if(!ch||isHeld(ch))return [];return cp().bench.filter(b=>G.actions>=swapCost(b)).map(b=>b.uid);}
-function atkButtons(){
+function atkButtons(o){
   if(!canPlayNow(G.cur)) return '';
   const ch=cp().champion; if(!ch) return '';
   const held=isHeld(ch), B=cp().bench, okSw=swapTargets().length>0;
@@ -5614,18 +5645,22 @@ function atkButtons(){
   const card=C(ch.id), sp=atkSpe(G.cur);
   const kb=attackCalc('base'), ks=sp?attackCalc('spe'):null, okS=canAttack('spe'), sc=sp?atkCostP(G.cur,sp):0;
   const dg=(k,pari)=>`${k.dmg}${pari?'?':''} Dégât${s_(k.dmg)}`;
+  if(o&&o.zones){// boutons d'attaque posés directement sur la carte (zones des calques)
+    const z=(cls,a,ok,lab,pts)=>`<div class="atz ${cls} ${ok?'ok':'off'}"><svg class="atzf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pts}"/></svg><button data-a="${a}" ${ok?'':'disabled'} aria-label="${lab}"></button><span class="atzd">${lab}</span></div>`;
+    o.zones=z('atz-b','attack:base',true,dg(kb),'0,0 100,0 100,100 38.4,100')+(sp?z('atz-s'+(card.ab?' ab':''),'attack:spe',okS,dg(ks,sp.kw==='pari'||sp.kw==='qod'),'0,0 100,0 90,100 0,100'):'');
+    return swaps+why;}
   return row('','attack:base',true,'','ATK',0,dg(kb))+(sp?row('','attack:spe',okS,'',esc(atkSpeLabel(G.cur)),sc,dg(ks,sp.kw==='pari'||sp.kw==='qod')):'')+swaps+why;
 }
-function cardView(id,btns,close,inst,p,rev,pv){
+function cardView(id,btns,close,inst,p,rev,pv,zones){
   const c=C(id); let o={cls:'tilt'+((c.cat==='creature'&&c.size==='G')||rev||pv&&C(pv).ver?' holo':''),rev:!!rev};
   // état réel en match : DEF restante, ATK avec bonus, étiquettes (objet, Étreint…)
   if(inst){const P=PL(p),atk=baseAtk(inst)+(P.champion===inst&&P.elan?CONFIG.elan:0);
     o.inst={atk,def:curDef(inst),ac:atk>c.atk?'up':'',dc:inst.dmg?'hurt':(maxDef(inst)>c.def?'up':''),tags:boardTags(inst)};}
-  return `<div class="modal-bg cview-bg" data-a="${close}"><div class="cview"><div class="dcard">${cardArt(pv||id,o)}</div>${btns?`<div class="catk">${btns}</div>`:''}</div></div>`;
+  return `<div class="modal-bg cview-bg" data-a="${close}"><div class="cview"><div class="dcard ${zones?'haz':''}">${cardArt(pv||id,zones?Object.assign(o,{cls:o.cls.replace('tilt','')}):o)}${zones||''}</div>${btns?`<div class="catk">${btns}</div>`:''}</div></div>`;
 }
 // Touche sur une carte en match : la carte en grand, rien d'autre (sauf les attaques sous notre champion)
 function renderSheet(){
-  const uid=UI.sheet; let id=null,btns='',hp=-1;
+  const uid=UI.sheet; let id=null,btns='',hp=-1,zones='';
   for(let p=0;p<2;p++){const h=PL(p).hand.find(x=>x.uid===uid);if(h&&h.id&&handVisible(p)){id=h.id;hp=p;
     if(G.phase==='setup'&&!PL(p).ready&&(G.online?p===MY_SEAT:(p===G.cur&&!G.handoff))&&C(h.id).cat==='creature'&&C(h.id).size==='P')
       btns=`<button class="primary" data-a="setdrop:${h.uid}">Poser ce champion</button>`;
@@ -5633,11 +5668,11 @@ function renderSheet(){
       return `<button class="primary" data-a="play:${h.uid}:${a.key}">${a.key==='pose'?'Poser':a.key==='evolve'?'Faire évoluer':'Utiliser'}${cost!=null?` (${cost}${ASTAR})`:''}</button>`;}).join('');}}
   let inst=null,o=-1;
   if(!id){o=ownerOf(uid);if(o<0){UI.sheet=null;return '';}inst=findC(o,uid);id=inst.id;
-    if(PL(o).champion===inst&&o===G.cur) btns=atkButtons();
+    if(PL(o).champion===inst&&o===G.cur){const Z={zones:1};btns=atkButtons(Z);zones=typeof Z.zones==='string'?Z.zones:'';}
     else if(o===G.cur&&canPlayNow(o)&&PL(o).bench.includes(inst)&&PL(o).champion){const ok=swapTargets().includes(uid);
       btns=`<button class="${ok?'primary':'off'} brow2 bmid" data-a="swap:${uid}" ${ok?'':'disabled'}><span class="bl"><span class="bi">⇄</span>Échanger <small class="bc">(${swapCost(inst)}${ASTAR})</small></span></button>${isHeld(PL(o).champion)?'<div class="why">Champion retenu par une Étreinte ce tour.</div>':''}`;}}
   const src=inst||PL(hp).hand.find(x=>x.uid===uid);
-  return cardView(id,btns,'closesheet',inst,o,revCard(o>=0?o:hp,src),src&&src.pv);
+  return cardView(id,btns,'closesheet',inst,o,revCard(o>=0?o:hp,src),src&&src.pv,zones);
 }
 // Bouton paramètres (en bas à gauche) et son menu
 function gearHTML(){
