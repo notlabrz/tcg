@@ -2305,6 +2305,11 @@ html.ser-s2{--packimg:var(--pk2)}
 .atzf polygon{fill:#ffe06a12;stroke:#ffd54a;stroke-width:2.6px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .atz.ok .atzf{animation:atzg 1.6s ease-in-out infinite}
 .atz.off .atzf polygon{fill:#00000040;stroke:#6b7180;stroke-dasharray:5 4}
+
+/* v2.9.8 : coût à droite du nom de l'attaque spéciale, dégâts en haut à droite */
+.aspc{font-size:.78em;font-weight:700;opacity:.8;white-space:nowrap}
+.aspd{font-weight:900}
+.card.art .asp .aspd{font-size:1.25em}
 </style>
 </head>
 <body class="booting">
@@ -2330,7 +2335,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.9.7';
+const APP_VERSION = 'v2.9.9';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -2443,6 +2448,10 @@ function entrB(p){return PL(p).bench.some(b=>abIs(C(b.id),'entraineur'))?1:0;}
 function atkCostP(p,sp){return Math.max(0,spCost(sp)-entrB(p));}
 function spLabel(sp){return SPE[sp.kw].name+(SPE_NOX.includes(sp.kw)?'':' '+sp.x);}
 function atkSpeLabel(p){const sp=atkSpe(p);return sp?(sp.imit?'Imitation · ':'')+spLabel(sp):'';}
+// dégâts de l'attaque spéciale affichés sur la carte (avant faiblesse / armure) ; « ? » = bonus selon pile/face ou cible déjà touchée
+function speDmgTxt(c,atk){const sp=c.spe;if(!sp)return '';if(sp.kw==='imitation')return 'X';const x=sp.x||0;
+  if(sp.kw==='charge'||sp.kw==='assaut')return String(atk+x);if(sp.kw==='pari'||sp.kw==='qod'||sp.kw==='acharnement')return `${atk+x}?`;
+  if(sp.kw==='recherche'||sp.kw==='etreinte'||sp.kw==='etourdissement')return String(Math.max(0,atk-1));return String(atk);}
 function speCostTxt(n){return n?`${n} étoile${n>1?'s':''}`:'gratuite';}
 const CARDS = {};
 const LV = {P:1,M:2,G:3};
@@ -5646,8 +5655,9 @@ function atkButtons(o){
   const kb=attackCalc('base'), ks=sp?attackCalc('spe'):null, okS=canAttack('spe'), sc=sp?atkCostP(G.cur,sp):0;
   const dg=(k,pari)=>`${k.dmg}${pari?'?':''} Dégât${s_(k.dmg)}`;
   if(o&&o.zones){// boutons d'attaque posés directement sur la carte (zones des calques)
-    const z=(cls,a,ok,lab,pts)=>`<div class="atz ${cls} ${ok?'ok':'off'}"><svg class="atzf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pts}"/></svg><button data-a="${a}" ${ok?'':'disabled'} aria-label="${lab}"></button><span class="atzd">${lab}</span></div>`;
-    o.zones=z('atz-b','attack:base',true,dg(kb),'0,0 100,0 100,100 38.4,100')+(sp?z('atz-s'+(card.ab?' ab':''),'attack:spe',okS,dg(ks,sp.kw==='pari'||sp.kw==='qod'),'0,0 100,0 90,100 0,100'):'');
+    const z=(cls,a,ok,lab,pts)=>`<div class="atz ${cls} ${ok?'ok':'off'}"><svg class="atzf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pts}"/></svg><button data-a="${a}" ${ok?'':'disabled'} aria-label="${a==='attack:base'?'Attaque de base':'Attaque spéciale'}"></button>${lab?`<span class="atzd">${lab}</span>`:''}</div>`;
+    const oc=op().champion,wk=oc&&C(oc.id).weak===card.type;
+    o.zones=z('atz-b','attack:base',true,wk?`Faiblesse +${CONFIG.weakBonus}`:'','0,0 100,0 100,100 38.4,100')+(sp?z('atz-s'+(card.ab?' ab':''),'attack:spe',okS,'','0,0 100,0 90,100 0,100'):'');
     return swaps+why;}
   return row('','attack:base',true,'','ATK',0,dg(kb))+(sp?row('','attack:spe',okS,'',esc(atkSpeLabel(G.cur)),sc,dg(ks,sp.kw==='pari'||sp.kw==='qod')):'')+swaps+why;
 }
