@@ -2262,6 +2262,13 @@ html.ser-s2{--packimg:var(--pk2)}
 .aser .seric{height:1.15em;width:auto;vertical-align:-.2em;margin-right:.3em}
 .cdsn{display:inline-flex;align-items:center;gap:8px}.cdsn .seric{height:22px}
 .sersec{position:relative}.seric.sertag{position:absolute;top:10px;right:10px;height:20px}
+
+/* v2.9.4 : barre de DEF en jeu */
+.card.art .dbar{position:absolute;left:85.4%;top:19%;transform:translateX(-50%);width:19%;height:2.4cqw;min-height:3px;border-radius:99px;background:#000a;box-shadow:0 0 0 .5cqw #ffffff55;overflow:hidden;z-index:3}
+.card.art.sm2 .dbar{left:81.9%;top:22.5%;width:22%;height:3cqw}
+.card.art .dbar b{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width .35s ease,background .35s}
+.dbar.db-ok b{background:linear-gradient(#7ef08a,#2fb24a)}.dbar.db-mid b{background:linear-gradient(#ffe36b,#f0b81c)}.dbar.db-lo b{background:linear-gradient(#ff8a7a,#e0362a)}
+.card.art.sm2 .dbar{width:24%;height:4cqw;min-height:4px}
 </style>
 </head>
 <body class="booting">
@@ -2287,7 +2294,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.9.3';
+const APP_VERSION = 'v2.9.4';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -3007,13 +3014,15 @@ function cardSmallT(c,o){if(isFA(c))return null;const bg=CARD_BGS[c.cat+(c.lv2?'
   return `<div class="card art sm2 ${o.cls||''}${rarCls(c)}" style="background-image:url(${bg});--bgm:url(${bg})${rarSty(c)}" data-card="${c.id}">${rarFx(c)}${h}</div>`;}
 function cardSmall(c,o){if(isFA(c))return null;const key=c.type+'-'+c.size+(c.ab?'-ab':''),bg=CARD_BGS[key];if(!bg)return null;const I=o.inst;
   const nl=c.name.length,nfs=nl>18?6.2:nl>12?7:8.4;
-  let h=`<div class="s2n" style="font-size:${nfs}cqw">${esc(c.name)}</div><div class="s2d ${I?I.dc:''}">${I?I.def:c.def}</div><div class="s2a ${I?I.ac:''} ${(I?I.atk:c.atk)>9?'dd':''}">${I?I.atk:c.atk}</div>`;
+  let h=`<div class="s2n" style="font-size:${nfs}cqw">${esc(c.name)}</div><div class="s2d ${I?I.dc:''}">${I?I.def:c.def}</div>${defBar(I)}<div class="s2a ${I?I.ac:''} ${(I?I.atk:c.atk)>9?'dd':''}">${I?I.atk:c.atk}</div>`;
   if(c.ab)h+=`<div class="s2ab">${esc(abLabel(c))}</div>`;
   const sp=c.spe?`<span>${esc(speLabel(c))}</span><b>${speCostD(c.id)}${ASTAR}</b>`:`<span>${c.weak?'Faible : '+TYPES[c.weak].name:'Sans faiblesse'}</span>`;
   h+=`<div class="s2sp ${c.ab?'ab':''}">${sp}</div>`;
   if(o.rev) h+=`<div class="arev"></div>`;
   if(c.variant) h+=`<div class="aevh"></div>`;
   return `<div class="card art sm2 ${c.variant?'evv ev-'+c.variant+' ':''}${o.cls||''}${rarCls(c)}" style="background-image:url(${bg});--bgm:url(${bg})${rarSty(c)}" data-card="${c.id}">${rarFx(c)}${h}</div>`;}
+// barre de DEF sous le chiffre (cartes en jeu) : verte pleine/≥50 %, jaune < 50 %, rouge < 20 %
+function defBar(I){if(!I||!I.max)return '';const r=Math.max(0,Math.min(1,I.def/I.max)),c=r<.2?'db-lo':r<.5?'db-mid':'db-ok';return `<i class="dbar ${c}"><b style="width:${(r*100).toFixed(1)}%"></b></i>`;}
 function cardArt(id,o={}){
   const c=C(id), cr=c.cat==='creature', key=cr?c.type+'-'+c.size:c.cat+(c.lv2?'2':''), noab=cr&&!c.ab&&CARD_BG_NOAB[key], fa=isFA(c), bgi=fa?FA_BG[faKey(c)]:(noab||CARD_BG[key]);
   if(/\b(prev|mpv)\b/.test(o.cls||'')){const sm=cr?cardSmall(c,o):cardSmallT(c,o);if(sm)return sm;}
@@ -3022,7 +3031,7 @@ function cardArt(id,o={}){
   let h=`<div class="an" style="font-size:${nfs}cqw">${esc(c.name)}</div>`;
   if(cr){
     const I=o.inst;
-    h+=`<div class="adef ${I?I.dc:''}">${I?I.def:c.def}</div><div class="aatk ${I?I.ac:''}">${I?I.atk:c.atk}</div>${I&&I.tags?`<div class="atags">${I.tags}</div>`:''}<div class="alin">${esc(lineLabel(c))}</div>`;
+    h+=`<div class="adef ${I?I.dc:''}">${I?I.def:c.def}</div>${defBar(I)}<div class="aatk ${I?I.ac:''}">${I?I.atk:c.atk}</div>${I&&I.tags?`<div class="atags">${I.tags}</div>`:''}<div class="alin">${esc(lineLabel(c))}</div>`;
     // taille du texte de description choisie pour tenir dans la place disponible (largeur ~78 %, hauteur en cqw)
     if(c.ab){const t=ABIL[c.ab].text(c.abX);h+=`<div class="aab">${esc(abLabel(c))}</div><div class="aad" data-fit="10.6">${esc(t)}</div>`;}
     if(c.spe){const t=SPE[c.spe.kw].text(c.spe.x);h+=`<div class="asp${noab?' nab':''}"><span>${esc(speLabel(c))}</span><span>(${speCostD(c.id)}${ASTAR})</span></div><div class="asd${noab?' nab':''}" data-fit="${noab?7.4:7.8}">${esc(t)}</div>`;}
@@ -5510,7 +5519,7 @@ function mBoardCard(p,c,isChamp){
     :rep?`data-drag="r:${c.uid}"`:canPlayNow(p)&&swapOk(c.uid)?`data-drag="b:${c.uid}"`:'';
   const fe=UI.revealAt?Date.now()-UI.revealAt:1e9,fl=fe<750&&!handVisible(p);
   return `<div class="mcard pv ${target?'target':''} ${fl?'flipin':''}" style="--tc:${cardColor(card)};${fl?`animation-delay:-${fe}ms`:''}" data-a="${act}" data-card="${c.id}" data-uid="${c.uid}" ${drag}>${fl?`<i class="flipback" style='${sleeveCSS(G.decks[p])};animation-delay:-${fe}ms'></i>`:''}
-    ${cardArt(c.pv||c.id,{cls:'mpv',rev:revCard(p,c),inst:{atk,ac:atk>card.atk?'up':'',def:curDef(c),dc:c.dmg?'hurt':(maxDef(c)>card.def?'up':'')}})}${tags?`<div class="mtags">${tags}</div>`:''}</div>`;
+    ${cardArt(c.pv||c.id,{cls:'mpv',rev:revCard(p,c),inst:{atk,ac:atk>card.atk?'up':'',def:curDef(c),max:maxDef(c),dc:c.dmg?'hurt':(maxDef(c)>card.def?'up':'')}})}${tags?`<div class="mtags">${tags}</div>`:''}</div>`;
 }
 function mHandCard(p,h){
   const card=C(h.id),P=PL(p),pd=G.pending[0];
