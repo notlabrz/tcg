@@ -2330,6 +2330,27 @@ html.ser-s2{--packimg:var(--pk2)}
 .fxevo .fxcn{font-size:16px}
 .mitem span{white-space:normal!important;text-align:center;font-size:7px!important;overflow:visible!important}
 .mcard.pv .mitem{width:46%}
+
+/* v3.0.2 : pastille d'objet = petite image cliquable */
+.mcard.pv .mitem{width:30%!important;padding:2px!important;gap:0!important;pointer-events:auto!important;cursor:pointer;min-height:0;border-radius:5px;margin:0;font:inherit;color:inherit}
+.mitem span{display:none!important}
+.mitem .mii{border-radius:3px}
+
+/* v3.0.3 : réserve d'échanges + bouton archive */
+.trstock{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px 6px;margin:10px auto 12px;width:max-content;max-width:100%}
+.trics{display:flex;align-items:center;gap:6px}
+.tric{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(160deg,#ffd54a,#e0a414);color:#2a1d00;box-shadow:0 2px 4px #0007}
+.tric svg{width:16px;height:16px}
+.tric.used{opacity:.25;filter:grayscale(1)}
+.trplus{width:26px;height:26px;border-radius:50%;padding:0;margin-left:4px;display:grid;place-items:center;font-size:19px;font-weight:800;line-height:1;background:var(--accent,#ffd54a);color:#1a1300;border:0;box-shadow:0 2px 5px #0008}
+.trarch{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));z-index:34;width:52px;height:52px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--panel2);border:1px solid #5a6480;box-shadow:0 4px 16px #0008;color:inherit}
+.trarch svg{width:24px;height:24px}.trarch.on{border-color:var(--accent,#ffd54a);color:var(--accent,#ffd54a)}
+
+/* v3.0.4 : quantité à recharger */
+.trfq{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 10px}
+.trqb{width:40px;height:40px;border-radius:50%;padding:0;font-size:22px;font-weight:800;line-height:1;display:grid;place-items:center}
+.trqn{display:inline-flex;align-items:center;gap:6px;min-width:64px;justify-content:center;font-size:22px}
+.trqn svg{width:22px;height:22px;color:var(--accent,#ffd54a)}
 </style>
 </head>
 <body class="booting">
@@ -2355,7 +2376,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.0.1';
+const APP_VERSION = 'v3.0.4';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -3825,7 +3846,7 @@ setInterval(()=>{const pd=G&&UI.tab==='combat'&&!isOver()?repPend():null;let el=
   const n=Math.ceil(Math.max(0,REP_MS-(Date.now()-pd.t0))/1000),mine=!G.online||pd.p===MY_SEAT;
   if(!el){el=document.createElement('div');document.body.appendChild(el);}
   el.className=`ttimer rtimer ${n<=10?'low':''} ${mine?'me':''}`;
-  el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span class="rtl">Nouveau champion</span><b>0:${String(n).padStart(2,'0')}</b>`;
+  el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><b>0:${String(n).padStart(2,'0')}</b>`;
   if(n>0)return;
   const key='r'+G.turn+':'+pd.p+':'+pd.t0;if(G.rFired===key)return;
   if(G.online&&!G.ai&&NET.role!=='host')return;
@@ -3833,6 +3854,10 @@ setInterval(()=>{const pd=G&&UI.tab==='combat'&&!isOver()?repPend():null;let el=
   const P=PL(pd.p),A=benchAt(P),c=(A[0]&&pd.options.includes(A[0].uid))?A[0]:P.bench.find(b=>pd.options.includes(b.uid));if(!c)return;
   try{ACT_SEAT=pd.p;try{UNDO.push(JSON.stringify(G));G.pending.shift();promote(pd.p,c.uid,pd);}finally{ACT_SEAT=null;}render();toast('Temps écoulé : le combattant de gauche devient champion');}catch(e){}
 },500);
+
+// chrono de la réserve d'échanges
+setInterval(()=>{const t=document.getElementById('trtime');if(!t)return;const st=trState();
+  if(st.next)t.textContent=fmtLeft(st.next-Date.now());else if(t.textContent!=='Réserve pleine')render();},1000);
 // Moteur : l'IA joue un coup à la fois, avec un petit délai pour qu'on voie ce qu'elle fait
 let AI_T=null;
 function aiNeeds(){if(!G||!G.ai)return false;const s=G.ai.seat;
@@ -3909,7 +3934,7 @@ function renderMain(){
   if(!inMatch){UI.gmenu=false;UI.sheet=null;if(UI.mmodal)UI.mmodal=null;}
   const _ms=$('#modal .mscroll'),_mst=_ms?_ms.scrollTop:0;
   {const mt=$('#app .mistabs');if(mt&&UI.mtKey===UI.tab+(UI.nav[UI.tab]||[]).join('/'))mt.scrollLeft=UI.mtScroll||0;}
-  $('#modal').innerHTML = UI.cdet&&C(UI.cdet)?'':UI.infoPop&&INFOS[UI.infoPop]?infoPopHTML():UI.pushAsk&&ACC.p&&pushAskHTML()?pushAskHTML():UI.achOpen&&UI.tab==='params'&&achPopHTML()?achPopHTML():UI.bdgPick!=null&&UI.tab==='params'?bdgPickHTML():UI.cosZoom?cosZoomHTML():UI.serOpen&&UI.tab==='home'&&!UI.pack&&!UI.packAsk?serModalHTML():FR.inv.length&&ACC.p&&!frInMatch()?invHTML():UI.trAsk&&UI.tab==='amis'?trAskHTML():UI.frZoom&&UI.tab==='amis'&&CARDS[UI.frZoom.c]?cardView(UI.frZoom.c,UI.frZoom.trade?'<button class="primary xo" data-a="frwant">Proposer un échange</button>':'','frzoomx',null,-1,UI.frZoom.r):UI.frDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="frdelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Retirer cet ami ?</h3><p class="muted">Vos échanges en cours seront annulés.</p><div class="qbtns"><button data-a="frdelno">Non</button><button class="primary xo" data-a="frdel:${UI.frDel}">Oui</button></div></div></div>`:UI.bdCosPick&&UI.tab==='amis'?bdCosModal():UI.bdDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="bddelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Supprimer ce classeur ?</h3><div class="qbtns"><button data-a="bddelno">Non</button><button class="primary xo" data-a="bddel">Oui</button></div></div></div>`:UI.evZoom&&(UI.tab==='params'||UI.tab==='home')?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose',null,-1,!!UI.dkviewR):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
+  $('#modal').innerHTML = UI.cdet&&C(UI.cdet)?'':UI.trRefill&&UI.tab==='amis'?trRefillHTML():UI.itemView&&C(UI.itemView)&&UI.tab==='combat'?cardView(UI.itemView,'','itemx'):UI.infoPop&&INFOS[UI.infoPop]?infoPopHTML():UI.pushAsk&&ACC.p&&pushAskHTML()?pushAskHTML():UI.achOpen&&UI.tab==='params'&&achPopHTML()?achPopHTML():UI.bdgPick!=null&&UI.tab==='params'?bdgPickHTML():UI.cosZoom?cosZoomHTML():UI.serOpen&&UI.tab==='home'&&!UI.pack&&!UI.packAsk?serModalHTML():FR.inv.length&&ACC.p&&!frInMatch()?invHTML():UI.trAsk&&UI.tab==='amis'?trAskHTML():UI.frZoom&&UI.tab==='amis'&&CARDS[UI.frZoom.c]?cardView(UI.frZoom.c,UI.frZoom.trade?'<button class="primary xo" data-a="frwant">Proposer un échange</button>':'','frzoomx',null,-1,UI.frZoom.r):UI.frDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="frdelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Retirer cet ami ?</h3><p class="muted">Vos échanges en cours seront annulés.</p><div class="qbtns"><button data-a="frdelno">Non</button><button class="primary xo" data-a="frdel:${UI.frDel}">Oui</button></div></div></div>`:UI.bdCosPick&&UI.tab==='amis'?bdCosModal():UI.bdDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="bddelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Supprimer ce classeur ?</h3><div class="qbtns"><button data-a="bddelno">Non</button><button class="primary xo" data-a="bddel">Oui</button></div></div></div>`:UI.evZoom&&(UI.tab==='params'||UI.tab==='home')?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose',null,-1,!!UI.dkviewR):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
     return `<button class="avcir ${sel?'sel':''} ${cur?'cur':''}" data-a="avsel:${a.k||'base'}" aria-label="${a.n}"><span class="shopav">${a.k?avatarHTML(a.k):AVATAR_SVG}</span></button>`;}).join('')}</div>
     ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.jrn&&UI.tab==='params'&&ACC.p?journalHTML():UI.logoutAsk&&UI.tab==='params'?logoutModalHTML():UI.delAsk&&UI.tab==='params'?delAskHTML():UI.gotGift?gotGiftHTML():UI.detail?renderDetail(UI.detail):UI.colf&&(UI.tab==='cartes'||(UI.tab==='amis'&&TRP&&$('#trgridw')))?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
@@ -5617,7 +5642,7 @@ function mBoardCard(p,c,isChamp){
     :rep?`data-drag="r:${c.uid}"`:canPlayNow(p)&&swapOk(c.uid)?`data-drag="b:${c.uid}"`:'';
   const fe=UI.revealAt?Date.now()-UI.revealAt:1e9,fl=fe<750&&!handVisible(p);
   return `<div class="mcard pv ${target?'target':''} ${fl?'flipin':''}" style="--tc:${cardColor(card)};${fl?`animation-delay:-${fe}ms`:''}" data-a="${act}" data-card="${c.id}" data-uid="${c.uid}" ${drag}>${fl?`<i class="flipback" style='${sleeveCSS(G.decks[p])};animation-delay:-${fe}ms'></i>`:''}
-    ${cardArt(c.pv||c.id,{cls:'mpv',rev:revCard(p,c),inst:{atk,ac:atk>card.atk?'up':'',def:curDef(c),max:maxDef(c),dc:c.dmg?'hurt':(maxDef(c)>card.def?'up':'')}})}${tags?`<div class="mtags">${tags}</div>`:''}${c.item&&C(c.item)?`<div class="mitem"><i class="mii"></i><span>${esc(C(c.item).name)}</span></div>`:''}</div>`;
+    ${cardArt(c.pv||c.id,{cls:'mpv',rev:revCard(p,c),inst:{atk,ac:atk>card.atk?'up':'',def:curDef(c),max:maxDef(c),dc:c.dmg?'hurt':(maxDef(c)>card.def?'up':'')}})}${tags?`<div class="mtags">${tags}</div>`:''}${c.item&&C(c.item)?`<button class="mitem" data-a="itemview:${c.item}" aria-label="${esc(C(c.item).name)}"><i class="mii"></i></button>`:''}</div>`;
 }
 function mHandCard(p,h){
   const card=C(h.id),P=PL(p),pd=G.pending[0];
@@ -6106,6 +6131,7 @@ const H = {
   enter(){if(!ACC.ready||!ACC.p)return;UI.booted=true;render();},
   endfx(_,e){if(e&&e.target.closest&&e.target.closest('.efcw')&&EFX.moved(e))return;endNext();render();},
   lvlok(){UI.lvlUp=null;render();},
+  itemview(id){if(C(id)){UI.itemView=id;render();}},itemx(){UI.itemView=null;render();},
   cdet(id){if(!C(id))return;if(!UI.cdet){UI.cdetY=window.scrollY;const m=$('#modal .mscroll,#modal .modal');UI.cdetMY=m?m.scrollTop:0;}UI.cdet=id;render();window.scrollTo(0,0);},
   cdetback(){UI.cdet=null;render();const y=UI.cdetY||0,my=UI.cdetMY||0;requestAnimationFrame(()=>{window.scrollTo(0,y);const m=$('#modal .mscroll,#modal .modal');if(m&&my)m.scrollTop=my;});},
   serfold(k){UI.serFold=UI.serFold||{};UI.serFold[k]=!UI.serFold[k];render();},
@@ -6564,8 +6590,10 @@ Object.assign(H,{
   frans(id,ok){accRun(async()=>{frSet(await frRpc('friend_answer',{p_id:id,p_ok:ok==='1'}));if(ok==='1')toast('Nouvel ami !');misLoad(true);});},
   frdelask(id){UI.frDel=id;render();},frdelno(){UI.frDel=null;render();},
   frdel(id){UI.frDel=null;accRun(async()=>{frSet(await frRpc('friend_remove',{p_id:id}));UI.nav.amis=['amis'];});},
-  trtab(k){UI.trTab=k;render();},trf(k){UI.trF=k;render();},
-  trwith(id){const S=FR.st;if(!S)return;if(S.open>=TR_MAX){ACC.err='Tu as déjà 20 échanges en cours';return render();}if(S.today>=TR_DAY){ACC.err='Limite de 20 échanges par jour atteinte';return render();}
+  trtab(k){UI.trTab=k;window.scrollTo(0,0);render();},
+  trrefask(){UI.trRefill=true;UI.trQ=TRS.max-trState().avail;render();},trq(d){UI.trQ=(UI.trQ||1)+(+d);render();},trrefno(_,e,el){if(el&&el.classList.contains('modal-bg')&&e.target!==el)return;UI.trRefill=false;render();},
+  trrefill(){UI.trRefill=false;accRun(async()=>{const n=UI.trQ||1;const r=await SB.rpc('tr_refill',{p_n:n});if(r.error)throw r.error;setProfile(r.data);toast('Échanges rechargés !');});},trf(k){UI.trF=k;render();},
+  trwith(id){const S=FR.st;if(!S)return;if(S.open>=TR_MAX){ACC.err='Tu as déjà 20 échanges en cours';return render();}if(trState().avail<1){ACC.err='Plus d\'échange disponible : attends le prochain ou recharge-les';return render();}
     UI.tw={to:id||null,give:null,want:null,step:'give',from:id?'friend':null};UI.trF='all';if(id)frViewLoad(id);H.go('amis','echanges','new');},
   twto(id){UI.tw.to=id;UI.tw.step='give';frViewLoad(id,true);render();},
   twback(){const W=UI.tw;if(!W)return H.back('amis');if(W.step==='ok'){W.step='give';}else if(W.step==='want'){W.step='give';}else if(W.to&&!W.from){W.to=null;}else{UI.tw=null;return H.back('amis');}window.scrollTo(0,0);render();},
@@ -6705,15 +6733,28 @@ async function frSearch(){const q=(UI.frName||'').trim().toUpperCase();if(!q){FR
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='frname'){UI.frName=e.target.value;clearTimeout(FR.sT);const b=$('#frres');if(b&&UI.frName.trim())b.innerHTML='<p class="muted cap">Recherche…</p>';FR.sT=setTimeout(frSearch,220);}});
 
 /* ---- Échanges : onglets comme dans le Shop ---- */
+// réserve d'échanges : 1 gratuit par heure, 5 max (comme les boosters), recharge à 20 pièces par échange manquant
+const TRS={max:5,every:3600e3,price:20};
+function trState(){const p=ACC.p;if(!p)return {avail:0,next:null};const at=new Date(p.tr_at||Date.now()).getTime(),hrs=Math.max(0,Math.floor((Date.now()-at)/TRS.every));
+  const avail=Math.min(TRS.max,(p.tr_stock??TRS.max)+hrs);return {avail,next:avail>=TRS.max?null:at+(hrs+1)*TRS.every};}
+const TR_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>';
+const ARCH_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg>';
+function trStockHTML(){const st=trState();
+  return `<div class="trstock"><div class="trics">${Array.from({length:TRS.max},(_,i)=>`<i class="tric ${i<st.avail?'':'used'}">${TR_IC}</i>`).join('')}${st.avail<TRS.max?`<button class="trplus" data-a="trrefask" aria-label="Recharger les échanges">+</button>`:''}</div>
+    <p class="ptime mono" id="trtime">${st.next?fmtLeft(st.next-Date.now()):'Réserve pleine'}</p></div>`;}
+function trRefillHTML(){const st=trState(),miss=TRS.max-st.avail;UI.trQ=Math.max(1,Math.min(miss,UI.trQ||miss));const n=UI.trQ,cost=n*TRS.price,ok=ACC.p&&ACC.p.coins>=cost;
+  return `<div class="modal-bg" data-a="trrefno"><div class="modal qmodal trrefm" data-a="nop"><h3 class="xo">Recharger les échanges</h3>
+    <div class="trfq"><button class="trqb" data-a="trq:-1" ${n<=1?'disabled':''} aria-label="Moins">−</button><span class="trqn"><b>${n}</b> ${TR_IC}</span><button class="trqb" data-a="trq:1" ${n>=miss?'disabled':''} aria-label="Plus">+</button></div>
+    <p class="cap">Coût : <b>${cost}</b> ${COIN}</p>${ok?'':'<p class="muted cap">Pas assez de pièces.</p>'}
+    <div class="qbtns"><button data-a="trrefno">Annuler</button><button class="primary xo" data-a="trrefill" ${ok?'':'disabled'}>Recharger</button></div></div></div>`;}
 function renderTrades(){const S=FR.st;if(!S)return frLoading('Échanges');
-  const sub=UI.trTab==='arch'?'arch':'cur',all=S.trades||[],open=t=>t.st==='offer'||t.st==='counter',list=all.filter(t=>sub==='arch'?!open(t):open(t));
-  const nAct=all.filter(t=>(!t.mine&&t.st==='offer')||(t.mine&&t.st==='counter')).length,full=S.open>=TR_MAX||S.today>=TR_DAY;
-  return `<div class="page ctr trpage">${navHead('amis','Échanges')}
-    <button class="primary xo trnew" data-a="trwith:" ${full||!S.friends.length?'disabled':''}>+ Faire un échange</button>
-    <p class="trcnt">Échanges quotidiens <b>${S.today}/${TR_DAY}</b> · Échanges en cours <b>${S.open}/${TR_MAX}</b></p>
-    <div class="shoptabs trtabs2" role="tablist"><button role="tab" class="xo ${sub==='cur'?'on':''}" data-a="trtab:cur">En cours${pip(nAct)}</button><button role="tab" class="xo ${sub==='arch'?'on':''}" data-a="trtab:arch">Archive</button></div>
-    ${!S.friends.length?'<p class="muted cap">Ajoute d\'abord un ami pour faire des échanges.</p>':''}
-    ${list.length?list.map(trRow).join(''):`<p class="muted cap">${sub==='cur'?'Aucun échange en cours.':'Aucun échange archivé.'}</p>`}${accMsg()}</div>`;}
+  const arch=UI.trTab==='arch',all=S.trades||[],open=t=>t.st==='offer'||t.st==='counter',list=all.filter(t=>arch?!open(t):open(t));
+  const full=S.open>=TR_MAX||trState().avail<1;
+  return `<div class="page ctr trpage">${arch?`<h2 class="ptitle">Archive</h2>${frBack('trtab:cur')}`:navHead('amis','Échanges')}
+    ${arch?'':`<button class="primary xo trnew" data-a="trwith:" ${full||!S.friends.length?'disabled':''}>+ Faire un échange</button>${trStockHTML()}`}
+    ${!S.friends.length&&!arch?'<p class="muted cap">Ajoute d\'abord un ami pour faire des échanges.</p>':''}
+    ${list.length?list.map(trRow).join(''):`<p class="muted cap">${arch?'Aucun échange archivé.':'Aucun échange en cours.'}</p>`}${accMsg()}</div>
+    <button class="trarch ${arch?'on':''}" data-a="trtab:${arch?'cur':'arch'}" aria-label="${arch?'Échanges en cours':'Archive'}">${arch?TR_IC:ARCH_IC}</button>`;}
 
 /* ---- Classeurs v2 ---- */
 const BD_PAGES=50;
