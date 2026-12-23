@@ -2310,6 +2310,13 @@ html.ser-s2{--packimg:var(--pk2)}
 .aspc{font-size:.78em;font-weight:700;opacity:.8;white-space:nowrap}
 .aspd{font-weight:900}
 .card.art .asp .aspd{font-size:1.25em}
+
+/* v3.0.0 : contour fin sans halo, gris continu quand impossible, pastille plus petite */
+.atz.ok .atzf{animation:none!important;filter:none!important}
+.atzf polygon{stroke-width:1.5px!important}
+.atz.off .atzf polygon{stroke-dasharray:none!important}
+.atzd{font-size:9.5px!important;padding:2px 6px!important}
+.atz-b .atzd{bottom:-13px!important}
 </style>
 </head>
 <body class="booting">
@@ -2335,7 +2342,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v2.9.9';
+const APP_VERSION = 'v3.0.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
