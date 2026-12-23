@@ -2317,6 +2317,19 @@ html.ser-s2{--packimg:var(--pk2)}
 .atz.off .atzf polygon{stroke-dasharray:none!important}
 .atzd{font-size:9.5px!important;padding:2px 6px!important}
 .atz-b .atzd{bottom:-13px!important}
+
+/* v3.0.1 : pastille d'objet sur la tranche droite, minuteur de remplacement, écran d'évolution */
+.mcard.pv .mitem{position:absolute;left:100%;top:27%;transform:translateX(-50%);z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;width:42%;padding:2px 2px 3px;background:#0d0f13ee;border:1px solid #ffffff2a;border-radius:6px;box-shadow:0 2px 6px #0009}
+.mitem .mii{display:block;width:100%;aspect-ratio:4/3;border-radius:3px;background:#8a8f99}
+.mitem span{font-size:7.5px;font-weight:700;line-height:1.1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rtimer .rtl{font-size:11px;font-weight:700;margin-right:4px;opacity:.85}
+.fxc.fxevo{width:min(96vw,560px);gap:10px}
+.fxevo .fxcc{flex:0 0 31%}.fxevo .fxcc .card.art{width:100%}
+.fxevo .fxci{align-items:center;text-align:center;gap:6px}
+.fxevo .fxca span{opacity:.75;font-size:13px}
+.fxevo .fxcn{font-size:16px}
+.mitem span{white-space:normal!important;text-align:center;font-size:7px!important;overflow:visible!important}
+.mcard.pv .mitem{width:46%}
 </style>
 </head>
 <body class="booting">
@@ -2342,7 +2355,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.0.0';
+const APP_VERSION = 'v3.0.1';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -2854,6 +2867,17 @@ function castFx(){
   UI.castSeen=key;UI.castOn=true;const F=G.fxCast;
   UI.sheet=null;{const md=$('#modal');if(md&&md.querySelector('.cview-bg'))md.innerHTML='';} // ferme la carte en grand
   const el=document.createElement('div');el.className='cflip fxcast';
+  const evoH=E=>`<div class="fxc fxevo"><div class="fxcc">${cardArt(E.from,{})}</div><div class="fxci"><div class="fxcn xo">${esc(C(E.from).name)}</div><div class="fxca"><span>évolue en</span></div><b class="fxcn xo">${esc(C(E.id).name)}</b></div><div class="fxcc">${cardArt(E.id,{})}</div></div>`;
+  if(F.t==='evo'||F.pre){const E=F.t==='evo'?F:F.pre;el.innerHTML=evoH(E);document.body.appendChild(el);fitArt();
+    let gone=false;const close=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>{el.remove();
+      if(F.t!=='evo')showCast(F);else{UI.castOn=false;render();}},250);};
+    el.addEventListener('click',close);setTimeout(close,1700);
+    if(NET.role==='host'&&G.online&&!NOBC) netBroadcast();
+    return true;}
+  return showCast(F,el);
+}
+function showCast(F,el){
+  if(!el){el=document.createElement('div');el.className='cflip fxcast';UI.castOn=true;}
   el.innerHTML=F.t==='use'
     ?`<div class="fxc"><div class="fxcc">${cardArt(F.id,{})}</div><div class="fxci"><div class="fxcn xo">${esc(G.names[F.p])}</div><div class="fxca"><span>Utilise :</span> <b class="xo">${esc(F.name)}</b></div></div></div>`
     :`<div class="fxc"><div class="fxcc">${cardArt(F.id,{})}</div><div class="fxci"><div class="fxcn xo">${esc(C(F.id).name)}</div><div class="fxca"><span>${F.t} :</span> <b class="xo">${esc(F.name)}</b></div><div class="fxcw xo">${esc(G.names[F.p])}</div></div></div>`;
@@ -2928,7 +2952,7 @@ function hpFx(){
   if(evo.length){UI.evoUntil=performance.now()+1000;requestAnimationFrame(()=>evo.forEach(u=>{
     const el=document.querySelector(`.board .mcard[data-uid="${u}"]`);if(!el||!el.animate)return;
     el.animate([{boxShadow:'0 0 0 0 #ffd45c00',filter:'none',transform:'none'},{boxShadow:'0 0 24px 8px #ffd45ce0',filter:'brightness(1.35) saturate(1.3)',transform:'scale(1.06)',offset:.4},{boxShadow:'0 0 0 0 #ffd45c00',filter:'none',transform:'none'}],{duration:900,easing:'ease-out'});
-    floatNum(el,'Évolution','evo',0);}));}
+}));}
   const ch=Object.keys(cur).filter(u=>u in prev&&cur[u]!==prev[u]);if(!ch.length)return;
   requestAnimationFrame(()=>ch.forEach(u=>{
     const el=document.querySelector(`.board .mcard[data-uid="${u}"]`);if(!el||!el.animate)return;const d=cur[u]-prev[u];
@@ -3217,7 +3241,7 @@ function setupConfirm(seat){
   const P=PL(seat), sel=G.setupSel[seat];
   if(sel.length&&!P.champion){
     const hs=sel.map(u=>{const i=P.hand.findIndex(h=>h.uid===u);return P.hand.splice(i,1)[0];});
-    P.champion=makeC(hs[0].id,true,hs[0].rv,hs[0].pv); P.bench=hs.slice(1).map(h=>makeC(h.id,true,h.rv,h.pv)); G.setupSel[seat]=[];
+    P.champion=makeC(hs[0].id,true,hs[0].rv,hs[0].pv); P.bench=hs.slice(1).map((h,i)=>Object.assign(makeC(h.id,true,h.rv,h.pv),{bs:i})); G.setupSel[seat]=[];
   }
   if(!P.champion||P.ready) return;
   P.ready=true;
@@ -3299,17 +3323,18 @@ function aftermath(){
   dead.forEach(i=>{
     const P=PL(i);
     if(P.bench.length===1) promote(i,P.bench[0].uid);
-    else G.pending.push({kind:'replace',p:i,options:P.bench.map(b=>b.uid)});
+    else G.pending.push({kind:'replace',p:i,options:P.bench.map(b=>b.uid),t0:Date.now()});
   });
 }
-function promote(p,uid){
+function promote(p,uid,pd){
+  if(pd&&pd.t0&&G.tAt)G.tAt+=Math.max(0,Date.now()-pd.t0); // le chrono du tour est en pause pendant le choix
   const P=PL(p), c=P.bench.find(b=>b.uid===uid);
   P.bench.splice(P.bench.indexOf(c),1); P.champion=c;
   log(`${G.names[p]} : ${nm(c)} devient champion (remplacement).`);
 }
 function swap(p,uid,how){
   const P=PL(p), b=P.bench.find(x=>x.uid===uid), i=P.bench.indexOf(b), old=P.champion;
-  P.bench[i]=old; P.champion=b; if(old)old.poison=0;
+  if(old)old.bs=b.bs; P.bench[i]=old; P.champion=b; if(old)old.poison=0;
   log(`${how} : ${nm(b)} devient champion de ${G.names[p]}, ${nm(old)} va au banc.`);
   const cb=C(b.id);
   if(cb.ab==='reflux'){const g=heal(b,cb.abX);log(`✦ Reflux : ${cb.name} récupère ${g} DEF (${curDef(b)}/${maxDef(b)}).`,'good');}
@@ -3386,18 +3411,20 @@ function swapCost(b){const t1=C(b.id).type,t2=C(cp().champion.id).type;return t1
 /* ---- exécution ---- */
 function doPose(uid){
   const h=takeHand(uid),c=makeC(h.id,false,h.rv,h.pv),cost=CONFIG.poseCost[C(h.id).size];
-  cp().bench.push(c); G.actions-=cost;
+  c.bs=freeBs(cp());cp().bench.push(c); G.actions-=cost;
   log(`${G.names[G.cur]} pose ${C(h.id).name} sur le banc (${cost} étoile${s_(cost)}).`);
   onEnter(G.cur,c);
 }
 function doEvolve(uid,tUid){
   const h=takeHand(uid), c=findC(G.cur,tUid), old=nm(c);
   const surv=c.placedTurn===G.turn;
-  cp().discard.push(c.id); c.id=h.id; if(h.rv)c.rv=1;else delete c.rv; if(h.pv)c.pv=h.pv;else delete c.pv; if(c.poison){c.poison=0;log(`🧪 L'évolution efface le poison de ${nm(c)}.`,'good');} G.actions-=CONFIG.evolveCost; G.evolved.push(c.uid); G.evoCount++;
+  const fromId=c.pv||c.id; cp().discard.push(c.id); c.id=h.id; if(h.rv)c.rv=1;else delete c.rv; if(h.pv)c.pv=h.pv;else delete c.pv; if(c.poison){c.poison=0;log(`🧪 L'évolution efface le poison de ${nm(c)}.`,'good');} G.actions-=CONFIG.evolveCost; G.evolved.push(c.uid); G.evoCount++;
   if(abIs(C(c.id),'eclaireur')||abIs(C(c.id),'eruption')) stageSnap(1000); // animation d'évolution avant l'écran de capacité
   if(abIs(C(c.id),'regeneration')&&c.dmg){c.dmg=0;log(`✦ Régénération : ${nm(c)} efface tous ses dégâts.`,'good');}
   log(`${G.names[G.cur]} fait évoluer ${old} en ${nm(c)}${surv?' (Survolté)':''} (${curDef(c)}/${maxDef(c)} DEF).`);
+  castFxSet(G.cur,h.pv||h.id,'evo',C(h.id).name);G.fxCast.from=fromId;const evoF=Object.assign({},G.fxCast);
   onEnter(G.cur,c);
+  if(G.fxCast.n!==evoF.n)G.fxCast.pre=evoF; // capacité à l'entrée : l'écran d'évolution passe d'abord
 }
 function doSpell(uid,tUid){
   const h=takeHand(uid),c=C(h.id),p=G.cur,P=cp(),n=G.names[p];(G.usedT=G.usedT||[]).push(h.id);
@@ -3417,7 +3444,7 @@ function doRenfort(uid,cardId){
   P.discard.push(h.id); G.actions-=CONFIG.spellCost;
   if(!cardId){shuffle(P.deck);log(`${G.names[G.cur]} joue Renfort : aucun combattant ✯ dans le deck, l'atout est sans effet (deck mélangé).`,'sys');return;}
   P.deck.splice(P.deck.indexOf(cardId),1); shuffle(P.deck);
-  const c=makeC(cardId,false,hcard(P,cardId).rv); P.bench.push(c);
+  const c=makeC(cardId,false,hcard(P,cardId).rv); c.bs=freeBs(P); P.bench.push(c);
   log(`${G.names[G.cur]} joue Renfort : ${C(cardId).name} est posée sur le banc depuis le deck (deck mélangé).`);
   onEnter(G.cur,c);
 }
@@ -3430,7 +3457,7 @@ function doRappel(uid,cardId){
   castFxSet(G.cur,h.id,'use',C(h.id).name);
   G.actions-=C(h.id).cost||CONFIG.spellCost;
   P.discard.splice(P.discard.lastIndexOf(cardId),1); P.discard.push(h.id);
-  const c=makeC(cardId,false); P.bench.push(c);
+  const c=makeC(cardId,false); c.bs=freeBs(P); P.bench.push(c);
   log(`${G.names[G.cur]} joue Rappel : ${C(cardId).name} revient de la défausse sur le banc.`);
   onEnter(G.cur,c);
 }
@@ -3661,7 +3688,7 @@ function aiMoves(){
 function cardVal(id){const c=C(id);return c.cat==='creature'?c.atk+c.def+(c.size==='P'?3:0):4;}
 function aiApply(m){
   const pd=G.pending[0];
-  if(m.t==='pk'){G.pending.shift();if(pd.kind==='replace')promote(pd.p,m.u);else if(pd.what==='swap')doSwap(m.u);else execTarget(pd,m.u);}
+  if(m.t==='pk'){G.pending.shift();if(pd.kind==='replace')promote(pd.p,m.u,pd);else if(pd.what==='swap')doSwap(m.u);else execTarget(pd,m.u);}
   else if(m.t==='rf'){if(pd&&pd.kind==='deckpick'){G.pending.shift();deckpickDo(pd,m.id,m.tu);}else deckpickDo({handUid:m.u,src:m.src},m.id,m.tu);}
   else if(m.t==='disc'){G.pending.shift();const P=PL(pd.p);P.hand.slice().sort((a,b)=>cardVal(a.id)-cardVal(b.id)).slice(0,pd.n).forEach(h=>{P.discard.push(P.hand.splice(P.hand.indexOf(h),1)[0].id);});}
   else if(m.t==='pose') doPose(m.u);
@@ -3770,7 +3797,9 @@ function tStart(){return G?(G.phase==='setup'?G.sAt:G.tAt):null;}
 function turnLeft(){const t=tStart();return t?Math.max(0,Math.min(TURN_MS,TURN_MS-(Date.now()-t))):TURN_MS;}
 // joueur humain concerné par la pose du champion sur ce téléphone
 function setupSeat(){if(!G)return null;if(G.online)return MY_SEAT;if(G.ai)return 1-G.ai.seat;return G.handoff?null:G.cur;}
-function turnTimerOn(){if(!G||isOver())return false;if(G.phase==='setup'){const s=setupSeat();return !!G.sAt&&s!=null&&!!PL(s)&&!PL(s).ready&&Date.now()>=G.sAt-500&&!document.getElementById('mintro')&&!document.getElementById('coinflip');}
+const REP_MS=50000;
+function repPend(){const pd=G&&G.pending&&G.pending[0];return pd&&pd.kind==='replace'&&pd.t0?pd:null;}
+function turnTimerOn(){if(!G||isOver())return false;if(repPend())return false;if(G.phase==='setup'){const s=setupSeat();return !!G.sAt&&s!=null&&!!PL(s)&&!PL(s).ready&&Date.now()>=G.sAt-500&&!document.getElementById('mintro')&&!document.getElementById('coinflip');}
   return G.phase==='actions'&&!!G.tAt&&!(G.ai&&G.cur===G.ai.seat);}
 // 90 s écoulées sans champion : un champion de la main est posé au hasard
 function setupAuto(seat){const P=PL(seat);if(!P||P.ready)return;if(!P.champion&&!(G.setupSel[seat]||[]).length){const l=P.hand.filter(h=>C(h.id).cat==='creature'&&C(h.id).size==='P'),c=l.length?l:P.hand.filter(h=>C(h.id).cat==='creature');if(!c.length)return;G.setupSel[seat]=[pick(c).uid];}setupConfirm(seat);}
@@ -3789,6 +3818,21 @@ setInterval(()=>{if(!turnTimerOn()){const t=document.querySelector('.ttimer');if
   G.tFired=key;UI.sheet=null;UI.pend=null;
   try{if(G.ai||G.online){const seat=G.cur;ACT_SEAT=seat;try{UNDO.push(JSON.stringify(G));endTurnNoAttack();}finally{ACT_SEAT=null;}render();}else act(endTurnNoAttack);
     toast('Temps écoulé : le tour passe à l\'adversaire');}catch(e){}},500);
+
+// Choix du nouveau champion (2 combattants sur le banc) : 50 s, puis celui de gauche est mis automatiquement
+setInterval(()=>{const pd=G&&UI.tab==='combat'&&!isOver()?repPend():null;let el=document.querySelector('.rtimer');
+  if(!pd||(G.ai&&pd.p===G.ai.seat)){if(el)el.remove();return;}
+  const n=Math.ceil(Math.max(0,REP_MS-(Date.now()-pd.t0))/1000),mine=!G.online||pd.p===MY_SEAT;
+  if(!el){el=document.createElement('div');document.body.appendChild(el);}
+  el.className=`ttimer rtimer ${n<=10?'low':''} ${mine?'me':''}`;
+  el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span class="rtl">Nouveau champion</span><b>0:${String(n).padStart(2,'0')}</b>`;
+  if(n>0)return;
+  const key='r'+G.turn+':'+pd.p+':'+pd.t0;if(G.rFired===key)return;
+  if(G.online&&!G.ai&&NET.role!=='host')return;
+  G.rFired=key;UI.sheet=null;UI.pend=null;
+  const P=PL(pd.p),A=benchAt(P),c=(A[0]&&pd.options.includes(A[0].uid))?A[0]:P.bench.find(b=>pd.options.includes(b.uid));if(!c)return;
+  try{ACT_SEAT=pd.p;try{UNDO.push(JSON.stringify(G));G.pending.shift();promote(pd.p,c.uid,pd);}finally{ACT_SEAT=null;}render();toast('Temps écoulé : le combattant de gauche devient champion');}catch(e){}
+},500);
 // Moteur : l'IA joue un coup à la fois, avec un petit délai pour qu'on voie ce qu'elle fait
 let AI_T=null;
 function aiNeeds(){if(!G||!G.ai)return false;const s=G.ai.seat;
@@ -5536,7 +5580,7 @@ function bslot(p,c,champ){
 }
 // Échange possible avec ce combattant du banc (coût, Étreinte)
 function swapOk(uid){const P=cp(),b=P.bench.find(x=>x.uid===uid);return !!b&&!!P.champion&&!isHeld(P.champion)&&G.actions>=swapCost(b);}
-function benchPair(p){const P=PL(p);return `<div class="pair"><span class="lb">Banc</span><div class="pr">${bslot(p,P.bench[0],false)}${bslot(p,P.bench[1],false)}</div></div>`;}
+function benchPair(p){const P=PL(p),BA=benchAt(P);return `<div class="pair"><span class="lb">Banc</span><div class="pr">${bslot(p,BA[0],false)}${bslot(p,BA[1],false)}</div></div>`;}
 function champZone(p){const P=PL(p);return `<div class="cz"><span class="lb ch">Champion</span><div class="czc">${bslot(p,P.champion,true)}${P.elan&&P.champion?`<span class="flag czflag">Élan +${CONFIG.elan} ATK</span>`:''}</div></div>`;}
 function pileDeck(p){return `<div class="pile deck"><div class="slv" style='${sleeveCSS(G.decks[p])}'><span class="pcnt">${PL(p).deck.length}</span></div></div>`;}
 function pileDisc(p){let D=PL(p).discard;
@@ -5545,14 +5589,16 @@ function pileDisc(p){let D=PL(p).discard;
   return `<div class="pile disc ${top?'full':''}" data-a="mmodal:disc${p}" ${top?`style="--tc:${cardColor(top)}"`:''}>${top?`<b>${esc(top.name)}</b>`:''}<div>Cimetière<br>(${D.length})</div></div>`;}
 function oppHand(p){const n=PL(p).hand.length;
   return `<div class="ohand"><div class="obacks">${n?Array.from({length:n},()=>`<i class="slv" style='${sleeveCSS(G.decks[p])}'></i>`).join(''):'<i class="ghost" aria-hidden="true"></i>'}</div><div class="mhandlbl">${G.online?'Main de '+esc(G.names[p]):'Main de '+esc(G.names[p])} · ${n} carte${s_(n)}</div></div>`;}
+// emplacement fixe de chaque combattant du banc (c.bs = 0 gauche, 1 droite)
+function benchAt(P){const at=[null,null];P.bench.forEach(c=>{let k=c.bs;if(k==null||k>1||at[k])k=at[0]?1:0;if(!at[k])at[k]=c;});return at;}
+function freeBs(P){const a=benchAt(P);return a[0]?1:0;}
 function mField(p){
   const P=PL(p), hidden=G.phase==='setup'&&!G.revealed;
   const slot=(c,champ,lb)=>`<div class="mslot ${champ?'champ':''}"><span class="lb">${lb}</span>${c?(hidden?backHTML(p,'mcard'):mBoardCard(p,c,champ)):`<div class="mempty">${champ?'—':'libre'}</div>`}</div>`;
-  return `<div class="mfield">${slot(P.champion,true,'Champion')}${slot(P.bench[0],false,'Banc')}${slot(P.bench[1],false,'Banc')}</div>`;
+  const BA=benchAt(P);return `<div class="mfield">${slot(P.champion,true,'Champion')}${slot(BA[0],false,'Banc')}${slot(BA[1],false,'Banc')}</div>`;
 }
 function boardTags(c){
   let tags='';
-  if(c.item) tags+=`<span>${c.item==='epee'?'🗡 Épée':'🛡 Plastron'}</span>`;
   if(c.burn) tags+=`<span style="color:#ffb199">🔥${c.burn}</span>`;
   if(c.poison) tags+=`<span style="color:#b6f09c">🧪${c.poison}</span>`;
   if(c.garde) tags+=`<span style="color:#9cc8ff">Garde −${c.garde}</span>`;
@@ -5571,7 +5617,7 @@ function mBoardCard(p,c,isChamp){
     :rep?`data-drag="r:${c.uid}"`:canPlayNow(p)&&swapOk(c.uid)?`data-drag="b:${c.uid}"`:'';
   const fe=UI.revealAt?Date.now()-UI.revealAt:1e9,fl=fe<750&&!handVisible(p);
   return `<div class="mcard pv ${target?'target':''} ${fl?'flipin':''}" style="--tc:${cardColor(card)};${fl?`animation-delay:-${fe}ms`:''}" data-a="${act}" data-card="${c.id}" data-uid="${c.uid}" ${drag}>${fl?`<i class="flipback" style='${sleeveCSS(G.decks[p])};animation-delay:-${fe}ms'></i>`:''}
-    ${cardArt(c.pv||c.id,{cls:'mpv',rev:revCard(p,c),inst:{atk,ac:atk>card.atk?'up':'',def:curDef(c),max:maxDef(c),dc:c.dmg?'hurt':(maxDef(c)>card.def?'up':'')}})}${tags?`<div class="mtags">${tags}</div>`:''}</div>`;
+    ${cardArt(c.pv||c.id,{cls:'mpv',rev:revCard(p,c),inst:{atk,ac:atk>card.atk?'up':'',def:curDef(c),max:maxDef(c),dc:c.dmg?'hurt':(maxDef(c)>card.def?'up':'')}})}${tags?`<div class="mtags">${tags}</div>`:''}${c.item&&C(c.item)?`<div class="mitem"><i class="mii"></i><span>${esc(C(c.item).name)}</span></div>`:''}</div>`;
 }
 function mHandCard(p,h){
   const card=C(h.id),P=PL(p),pd=G.pending[0];
@@ -6026,7 +6072,7 @@ const H = {
       return act(()=>{G.pending.shift();const P=PL(pd.p);ch.forEach(u=>{const k=P.hand.findIndex(x=>x.uid===u);P.discard.push(P.hand.splice(k,1)[0].id);});
         log(`${G.names[pd.p]} défausse ${ch.length} carte${s_(ch.length)} (main limitée à ${CONFIG.maxHand}).`,'sys');});
     }
-    if(pd.kind==='replace') return act(()=>{G.pending.shift();promote(pd.p,uid);});
+    if(pd.kind==='replace') return act(()=>{G.pending.shift();promote(pd.p,uid,pd);});
     if(pd.what==='swap'){if(!pd.options.includes(uid))return;return act(()=>{G.pending.shift();doSwap(uid);});}
     act(()=>{G.pending.shift();execTarget(pd,uid);});
   },
