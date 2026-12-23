@@ -2351,6 +2351,18 @@ html.ser-s2{--packimg:var(--pk2)}
 .trqb{width:40px;height:40px;border-radius:50%;padding:0;font-size:22px;font-weight:800;line-height:1;display:grid;place-items:center}
 .trqn{display:inline-flex;align-items:center;gap:6px;min-width:64px;justify-content:center;font-size:22px}
 .trqn svg{width:22px;height:22px;color:var(--accent,#ffd54a)}
+
+/* v3.0.5 */
+.trstock{margin:6px auto 12px!important}
+.cdstage .cdqty{position:absolute!important;right:0;left:auto;top:0}
+.cdcard{width:min(64vw,330px)!important}
+.cdverrow{justify-content:flex-end!important}
+.mcard.pv .mitem{border:1.5px solid #d3d7de!important}
+
+/* v3.0.6 : contour de la photo de profil (Compte) en gris foncé, comme la jauge de niveau */
+.accpro .pavatar{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line)!important}
+
+.jrnbox{padding:4px 12px;margin-bottom:8px}.jrnpage{padding-bottom:90px}
 </style>
 </head>
 <body class="booting">
@@ -2376,7 +2388,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.0.4';
+const APP_VERSION = 'v3.0.8';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -3936,7 +3948,7 @@ function renderMain(){
   {const mt=$('#app .mistabs');if(mt&&UI.mtKey===UI.tab+(UI.nav[UI.tab]||[]).join('/'))mt.scrollLeft=UI.mtScroll||0;}
   $('#modal').innerHTML = UI.cdet&&C(UI.cdet)?'':UI.trRefill&&UI.tab==='amis'?trRefillHTML():UI.itemView&&C(UI.itemView)&&UI.tab==='combat'?cardView(UI.itemView,'','itemx'):UI.infoPop&&INFOS[UI.infoPop]?infoPopHTML():UI.pushAsk&&ACC.p&&pushAskHTML()?pushAskHTML():UI.achOpen&&UI.tab==='params'&&achPopHTML()?achPopHTML():UI.bdgPick!=null&&UI.tab==='params'?bdgPickHTML():UI.cosZoom?cosZoomHTML():UI.serOpen&&UI.tab==='home'&&!UI.pack&&!UI.packAsk?serModalHTML():FR.inv.length&&ACC.p&&!frInMatch()?invHTML():UI.trAsk&&UI.tab==='amis'?trAskHTML():UI.frZoom&&UI.tab==='amis'&&CARDS[UI.frZoom.c]?cardView(UI.frZoom.c,UI.frZoom.trade?'<button class="primary xo" data-a="frwant">Proposer un échange</button>':'','frzoomx',null,-1,UI.frZoom.r):UI.frDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="frdelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Retirer cet ami ?</h3><p class="muted">Vos échanges en cours seront annulés.</p><div class="qbtns"><button data-a="frdelno">Non</button><button class="primary xo" data-a="frdel:${UI.frDel}">Oui</button></div></div></div>`:UI.bdCosPick&&UI.tab==='amis'?bdCosModal():UI.bdDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="bddelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Supprimer ce classeur ?</h3><div class="qbtns"><button data-a="bddelno">Non</button><button class="primary xo" data-a="bddel">Oui</button></div></div></div>`:UI.evZoom&&(UI.tab==='params'||UI.tab==='home')?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose',null,-1,!!UI.dkviewR):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
     return `<button class="avcir ${sel?'sel':''} ${cur?'cur':''}" data-a="avsel:${a.k||'base'}" aria-label="${a.n}"><span class="shopav">${a.k?avatarHTML(a.k):AVATAR_SVG}</span></button>`;}).join('')}</div>
-    ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.jrn&&UI.tab==='params'&&ACC.p?journalHTML():UI.logoutAsk&&UI.tab==='params'?logoutModalHTML():UI.delAsk&&UI.tab==='params'?delAskHTML():UI.gotGift?gotGiftHTML():UI.detail?renderDetail(UI.detail):UI.colf&&(UI.tab==='cartes'||(UI.tab==='amis'&&TRP&&$('#trgridw')))?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
+    ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?logoutModalHTML():UI.delAsk&&UI.tab==='params'?delAskHTML():UI.gotGift?gotGiftHTML():UI.detail?renderDetail(UI.detail):UI.colf&&(UI.tab==='cartes'||(UI.tab==='amis'&&TRP&&$('#trgridw')))?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
   {const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hdrh',h.offsetHeight+'px');}
   if(inMatch) sizeBoard();
@@ -4290,8 +4302,8 @@ function cardPageHTML(id){const c=C(id),b=baseOf(id),p=ACC.p;
   }
   const rel=cdRelated(id);
   return `<div class="page ctr cdpage"><button class="backbtn" data-a="cdetback"><span class="bchev">‹</span> Retour</button>
-    <div class="cdstage"><div class="cdcard">${card}</div></div>
-    <div class="cdverrow"><div class="cdqty ${ownN?'':'zero'}" title="Exemplaires possédés"><b>${ownN}</b></div>${vsel}</div>
+    <div class="cdstage"><div class="cdqty ${ownN?'':'zero'}" title="Exemplaires possédés"><b>${ownN}</b></div><div class="cdcard">${card}</div></div>
+    <div class="cdverrow">${vsel}</div>
     <h2 class="cdname">${esc(c.name)}</h2>
     <div class="cdrar">${rarIcon(c.rar||'C')}</div>
     <div class="box cdbox cdser"><span class="cdsn">${serIcon(c.ser)}${esc(se?se.name:'')}</span><b>${c.num||'?'}/${c.tot||'?'}</b></div>
@@ -4536,6 +4548,8 @@ function jRew(x){const [t,a,b]=x||[];const P=h=>`<span class="jrw">+${h}</span>`
   case 'cid':return P(`<i class="jcard"></i>`);case 'stor':return P(`<span class="jic jst">${a==='dk'?'🗃️':'📒'}</span>`);}return '';}
 function jWhen(at){const t=new Date(at),d=(Date.now()-t)/1000;if(!(d>=0))return '';if(d<60)return 'À l\'instant';if(d<3600)return `Il y a ${Math.floor(d/60)} min`;if(d<86400)return `Il y a ${Math.floor(d/3600)} h`;
   if(d<172800)return 'Hier';return t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+function journalPageHTML(){const L=((ACC.p&&ACC.p.journal)||[]).filter(e=>jTxt(e));
+  return `<div class="page ctr jrnpage"><h2 class="ptitle">Journal</h2>${frBack('jrnx')}<div class="box sbox jrnbox">${L.length?L.map(e=>`<div class="jrow"><div class="jtx"><div>${jTxt(e)}</div><small>${jWhen(e.at)}</small></div><div class="jrr">${(e.r||[]).map(jRew).join('')}</div></div>`).join(''):'<p class="muted cap jemp">Aucune action pour l\'instant.</p>'}</div><p class="muted jft">Les 50 dernières actions du compte</p></div>`;}
 function journalHTML(){const L=((ACC.p&&ACC.p.journal)||[]).filter(e=>jTxt(e));
   return `<div class="modal-bg" data-a="jrnx"><div class="modal jrnm"><div class="jrnh"><h3 class="xo">Journal</h3><button class="jrnc" data-a="jrnx" aria-label="Fermer">✕</button></div>
     <div class="jrnl">${L.length?L.map(e=>`<div class="jrow"><div class="jtx"><div>${jTxt(e)}</div><small>${jWhen(e.at)}</small></div><div class="jrr">${(e.r||[]).map(jRew).join('')}</div></div>`).join(''):'<p class="muted cap jemp">Aucune action pour l\'instant.</p>'}</div>
@@ -4860,6 +4874,7 @@ function renderCompte(sub){
     <div class="accbtns"><button class="primary xo" data-a="go:params:compte:creer">Créer un compte</button><button class="xo" data-a="go:params:compte:connexion">Se connecter</button></div></div>`;
   if(!ACC.p) return `<div class="page ctr">${head}<div class="box sbox"><h3 class="xo">Dernière étape</h3><p class="muted cap">Termine la création de ton profil pour commencer à jouer.</p></div>${accMsg()}
     <div class="setact"><button class="primary xo" data-a="accfinish" ${ACC.busy?'disabled':''}>Terminer</button></div><p class="cap"><button class="ghost sbtn" data-a="logoutask">Se déconnecter</button></p></div>`;
+  if(UI.jrn)return journalPageHTML();
   const p=ACC.p, L=levelOf(p.points), pct=Math.round(L.rest/L.need*100);
   return `<div class="page ctr">${head}<div class="box sbox accpro"><button class="jrnbtn" data-a="jrnopen" aria-label="Journal">${JRN_IC}</button><div class="pavatar" data-a="avpick" role="button" aria-label="Changer de photo de profil">${avatarHTML(p.avatar)}</div><div class="accname xo">${esc(p.name)}</div>
       <div class="lvl"><span class="xo">Niveau ${L.lv}</span><span class="muted">${L.rest} / ${L.need} points</span></div><div class="lvbar"><i style="width:${pct}%"></i></div>
@@ -5035,6 +5050,19 @@ function newsTxt(t){return esc(t||'').split(/\n{2,}/).map(p=>{const ls=p.split('
 function newsExc(t){const p=String(t||'').split(/\n{2,}/)[0].replace(/\*\*/g,'').replace(/\n/g,' ');return esc(p.length>120?p.slice(0,117).replace(/\s+\S*$/,'')+'…':p);}
 function newsRw(n){return [n.c?[COIN,n.c,'pièce'+s_(n.c)]:null,n.t?[JETON,n.t,'jeton'+s_(n.t)+' booster']:null,n.x?[XPI,n.x,'points d\'expérience']:null].filter(Boolean);}
 const NEWS_BAN={
+  // Série 2 : éventail de cartes de raretés différentes
+  serie2:()=>{const cs=[['#8c929c','#4b5059','C'],['#3f86e0','#173d75','R'],['#e9edf3','#8e96a3','SR'],['url(#nbsu)','#3b1e66','UR'],['url(#nbsh)','#7a5310','HR']];
+    return `<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="nbsg" cx="72%" cy="62%" r="85%"><stop offset="0" stop-color="#5a1f3a"/><stop offset=".55" stop-color="#22102a"/><stop offset="1" stop-color="#0a0712"/></radialGradient>
+      <linearGradient id="nbsu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6ec7"/><stop offset=".3" stop-color="#ffd84a"/><stop offset=".55" stop-color="#5cf08a"/><stop offset=".8" stop-color="#4ab8ff"/><stop offset="1" stop-color="#b46bff"/></linearGradient>
+      <linearGradient id="nbsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#f0c040"/><stop offset="1" stop-color="#b07c18"/></linearGradient>
+      <linearGradient id="nbso" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3ef"/><stop offset="1" stop-color="#ff7aa8"/></linearGradient></defs>
+    <rect width="360" height="150" fill="url(#nbsg)"/>
+    <g fill="#ffb3cf" opacity=".09">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<path d="M282 150 L${282+300*Math.cos(Math.PI+i*Math.PI/11)} ${150+300*Math.sin(Math.PI+i*Math.PI/11)} L${282+300*Math.cos(Math.PI+i*Math.PI/11+.1)} ${150+300*Math.sin(Math.PI+i*Math.PI/11+.1)}z"/>`).join('')}</g>
+    ${cs.map(([f,b,r],i)=>{const a=-36+i*18;return `<g transform="translate(296 178) rotate(${a}) translate(0 -96)"><rect x="-21" y="-30" width="42" height="60" rx="5" fill="${f}" stroke="#ffffffcc" stroke-width="1.6"/><rect x="-16" y="-25" width="32" height="28" rx="3" fill="#ffffff" opacity=".55"/><rect x="-16" y="7" width="32" height="4" rx="2" fill="${b}" opacity=".8"/><rect x="-16" y="14" width="22" height="3.5" rx="1.75" fill="${b}" opacity=".55"/><text x="12" y="27" text-anchor="end" font-family="'Exo 2',sans-serif" font-weight="900" font-style="italic" font-size="8" fill="#111" stroke="#fff" stroke-width="1.6" paint-order="stroke">${r}</text></g>`;}).join('')}
+    <g transform="translate(22 26)"><rect width="34" height="20" rx="4" fill="#000" stroke="#fff" stroke-width="1.6"/><text x="17" y="15" text-anchor="middle" font-family="'Exo 2',sans-serif" font-weight="900" font-style="italic" font-size="13" fill="#fff">1b</text></g>
+    <text x="64" y="41" font-family="'Exo 2',sans-serif" font-weight="900" font-style="italic" font-size="14" fill="#ffd0e2" letter-spacing="1.5">NOUVELLE SÉRIE</text>
+    <text x="20" y="90" font-family="'Exo 2',sans-serif" font-weight="900" font-style="italic" font-size="40" fill="url(#nbso)">SÉRIE 2</text>
+    <text x="22" y="114" font-family="'Exo 2',sans-serif" font-weight="800" font-style="italic" font-size="10" fill="#fff" opacity=".85" letter-spacing=".2">RARETÉS · ÉCHANGES · COMBAT</text></svg>`;},
   // refonte v1.25 : les 8 decks en éventail
   v125:()=>{const cols=[['#3fb4ff','wave'],['#4fbf5a','sprout'],['#e5484d','flame'],['#1f6fd6','drop'],['#f2c230','bolt'],['#a07850','rock'],['#2e9e4f','leaf'],['#9aa3b2','eye']];
     return `<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="nbvg" cx="70%" cy="60%" r="85%"><stop offset="0" stop-color="#1f3b5c"/><stop offset=".55" stop-color="#0e1a2e"/><stop offset="1" stop-color="#060a14"/></radialGradient><linearGradient id="nbvo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset="1" stop-color="#7fd0ff"/></linearGradient></defs>
@@ -6016,7 +6044,7 @@ document.addEventListener('scroll',hidePop,true);
 function act(fn){UNDO.push(JSON.stringify(G));if(UNDO.length>300)UNDO.shift();fn();if(!isOver()&&G.phase==='actions')flow();render();}
 function saveNames(){[0,1].forEach(i=>{const el=$('#nm'+i);if(el)UI.names[i]=cleanName(el.value)||(i?'JOUEUR2':'JOUEUR1');});}
 const H = {
-  tab(t){UI.cdet=null;if(t==='cartes')npMark('collection');if(UI.ded&&UI.tab==='cartes'){if(dedDirty()){UI.dkquit=true;UI.dkquitTo=['tab',t];return render();}UI.ded=null;}UI.ret=null;UI.colf=false;UI.sortOpen=false;if(UI.tab!==t)UI.nav[UI.tab]=[];else if(!(t==='combat'&&G))UI.nav[t]=[];UI.tab=t;window.scrollTo(0,0);render();},
+  tab(t){UI.cdet=null;UI.jrn=false;if(t==='cartes')npMark('collection');if(UI.ded&&UI.tab==='cartes'){if(dedDirty()){UI.dkquit=true;UI.dkquitTo=['tab',t];return render();}UI.ded=null;}UI.ret=null;UI.colf=false;UI.sortOpen=false;if(UI.tab!==t)UI.nav[UI.tab]=[];else if(!(t==='combat'&&G))UI.nav[t]=[];UI.tab=t;window.scrollTo(0,0);render();},
   go(tab,...path){path=path.filter(x=>x&&typeof x==='string');if(tab==='params'&&path[0]==='shop'&&path.length===1&&!(UI.tab==='params'&&UI.nav.params[0]==='shop')){UI.shopTab='perm';UI.shopSub='gen';UI.buyAsk=null;}if(tab==='cartes')npMark('collection');if(UI.ded&&UI.tab==='cartes'&&tab!=='cartes'){if(dedDirty()){UI.dkquit=true;UI.dkquitTo=['go',tab,...path];return render();}UI.ded=null;}saveNames();if(UI.nav[tab]&&UI.tab!==tab){UI.ret={from:UI.tab,nav:UI.nav[UI.tab].slice(),tab,len:path.length};UI.nav[UI.tab]=[];UI.tab=tab;UI.colf=false;UI.sortOpen=false;} /* comme avec les onglets : la page quittée revient à son début */NET.err='';ACC.err='';UI.buyAsk=null;UI.nav[tab]=path;window.scrollTo(0,0);render();},
   back(tab){if(tab==='params'&&UI.nav.params[0]==='compte'&&UI.nav.params.length>1){UI.af={deck:'vague',step:1};ACC.err='';UI.nav.params=['compte'];window.scrollTo(0,0);return render();}
     saveNames();NET.err='';
@@ -6135,7 +6163,7 @@ const H = {
   cdet(id){if(!C(id))return;if(!UI.cdet){UI.cdetY=window.scrollY;const m=$('#modal .mscroll,#modal .modal');UI.cdetMY=m?m.scrollTop:0;}UI.cdet=id;render();window.scrollTo(0,0);},
   cdetback(){UI.cdet=null;render();const y=UI.cdetY||0,my=UI.cdetMY||0;requestAnimationFrame(()=>{window.scrollTo(0,y);const m=$('#modal .mscroll,#modal .modal');if(m&&my)m.scrollTop=my;});},
   serfold(k){UI.serFold=UI.serFold||{};UI.serFold[k]=!UI.serFold[k];render();},
-  jrnopen(){UI.jrn=true;render();},jrnx(_,e,el){if(el&&el.classList.contains('modal-bg')&&e.target!==el)return;UI.jrn=false;render();},
+  jrnopen(){UI.jrn=true;UI.jrnY=window.scrollY;render();window.scrollTo(0,0);},jrnx(){UI.jrn=false;render();const y=UI.jrnY||0;requestAnimationFrame(()=>window.scrollTo(0,y));},
   logoutask(){UI.logoutAsk=true;render();},
   deltog(){UI.delOpen=!UI.delOpen;render();},
   delr(k){const t=$('#deltx');if(t)UI.delTx=t.value;UI.delR=k;render();},
@@ -6751,10 +6779,10 @@ function renderTrades(){const S=FR.st;if(!S)return frLoading('Échanges');
   const arch=UI.trTab==='arch',all=S.trades||[],open=t=>t.st==='offer'||t.st==='counter',list=all.filter(t=>arch?!open(t):open(t));
   const full=S.open>=TR_MAX||trState().avail<1;
   return `<div class="page ctr trpage">${arch?`<h2 class="ptitle">Archive</h2>${frBack('trtab:cur')}`:navHead('amis','Échanges')}
-    ${arch?'':`<button class="primary xo trnew" data-a="trwith:" ${full||!S.friends.length?'disabled':''}>+ Faire un échange</button>${trStockHTML()}`}
+    ${arch?'':`${trStockHTML()}<button class="primary xo trnew" data-a="trwith:" ${full||!S.friends.length?'disabled':''}>+ Faire un échange</button>`}
     ${!S.friends.length&&!arch?'<p class="muted cap">Ajoute d\'abord un ami pour faire des échanges.</p>':''}
     ${list.length?list.map(trRow).join(''):`<p class="muted cap">${arch?'Aucun échange archivé.':'Aucun échange en cours.'}</p>`}${accMsg()}</div>
-    <button class="trarch ${arch?'on':''}" data-a="trtab:${arch?'cur':'arch'}" aria-label="${arch?'Échanges en cours':'Archive'}">${arch?TR_IC:ARCH_IC}</button>`;}
+    ${arch?'':`<button class="trarch" data-a="trtab:arch" aria-label="Archive">${ARCH_IC}</button>`}`;}
 
 /* ---- Classeurs v2 ---- */
 const BD_PAGES=50;
