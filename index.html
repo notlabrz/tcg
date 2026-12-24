@@ -2418,13 +2418,15 @@ span.bdcov.bdimg.bdimg.bdimg{background:none!important;box-shadow:none!important
 span.bdcov.bdimg.bdimg.bdimg.l4{aspect-ratio:737/787!important}
 .bdcov.bdimg img{width:100%;height:100%;max-width:none;display:block;object-fit:contain;filter:drop-shadow(0 3px 5px #0007)}
 /* home : 2 derniers boosters dans une box */
-.home .hpbox{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 14px 40px;margin:14px 0 54px;width:min(360px,100%);box-sizing:border-box}
-.hpbox .serbtn2{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);padding:4px 12px;border-radius:14px;font-size:12px;background:var(--panel);border:1px solid var(--line);white-space:nowrap;z-index:2}
+.home .hpbox{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:36px 10px 50px;margin:14px -8px 54px;width:min(430px,calc(100% + 16px));box-sizing:border-box}
+.hpbox .serbtn2{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;line-height:1;padding:6px 12px;border-radius:14px;font-size:12px;background:var(--panel);border:1px solid var(--line);white-space:nowrap;z-index:2}
 .hpbox .hpacks{display:flex;gap:14px;justify-content:center;align-items:flex-end}
 .hpbox #ptimer{position:absolute;bottom:0;left:50%;transform:translate(-50%,50%);z-index:2}
 .hpbox #ptimer .pbox{margin-top:0}
-.home .hpacks .pack{width:min(140px,36vw,calc((100dvh - 430px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.5732))!important;min-width:90px}
+.home .hpacks .pack{width:min(175px,42vw,calc((100dvh - 440px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.5732))!important;min-width:90px}
 .hpk.pk-s1{--packimg:var(--pk1)}.hpk.pk-s2{--packimg:var(--pk2)}
+.serbtn2 .sbch{font-size:15px;line-height:1;display:inline-block;transform:translateY(-1px)}
+.home:has(.hpbox){padding-left:10px!important;padding-right:10px!important}
 </style>
 </head>
 <body class="booting">
@@ -2450,7 +2452,7 @@ span.bdcov.bdimg.bdimg.bdimg.l4{aspect-ratio:737/787!important}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.3.8';
+const APP_VERSION = 'v3.3.9';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5483,8 +5485,8 @@ function renderHome(){
   if(UI.nav.home[0]==='missions') return renderMissions();
   const ser=SERIES.find(x=>x.k===UI.series)||SERIES[0], can=!!ACC.p&&canOpen();
   return `<div class="page ctr home">
-    <div class="hpack"><div class="hpbox"><button class="serbtn2 xo" data-a="sermenu">Extension ›</button>
-      <div class="hpacks">${SERIES.slice(-2).reverse().map(x=>`<button class="packbtn hpk pk-${x.k} ${can?'can':''}" data-a="packask:${x.k}" aria-label="Booster ${esc(x.name)}">${packVisual(x)}</button>`).join('')}</div>
+    <div class="hpack"><div class="hpbox"><button class="serbtn2 xo" data-a="sermenu">Extension<span class="sbch">›</span></button>
+      <div class="hpacks">${SERIES.slice(-2).map(x=>`<button class="packbtn hpk pk-${x.k} ${can?'can':''}" data-a="packask:${x.k}" aria-label="Booster ${esc(x.name)}">${packVisual(x)}</button>`).join('')}</div>
       <div id="ptimer">${packTimerHTML()}</div></div>
       <div class="hbtns"><button class="hbimg hbshop" data-a="go:params:shop" aria-label="Shop">${pip(shopPip())}</button><button class="hbimg hbmis" data-a="go:home:missions" aria-label="Missions">${pip(misCan())}</button></div>${accMsg()}</div></div>`;
 }
