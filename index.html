@@ -2406,8 +2406,8 @@ header .hrb svg{display:block;width:20px!important;height:20px!important;margin:
 .pkstack .pkbh{transform:rotateY(var(--ry,0deg)) translateZ(calc(var(--o) * -24px))!important;transition:transform .28s cubic-bezier(.2,.8,.3,1)!important}
 .pkstack .pkcur{transform:rotateY(var(--ry,0deg));transition:transform .28s cubic-bezier(.2,.8,.3,1)}
 .pkstack.peek .pkbh,.pkstack.peek .pkcur{transition:transform .08s linear!important}
-.pkstack.peek .pkbh{filter:brightness(.66) drop-shadow(0 0 2px #000) drop-shadow(0 0 7px #000a)}
-.pkstack.peek .pkcur{filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 7px #000a)}
+.pkstack.peek .pkbh{filter:brightness(.66) drop-shadow(0 0 2px #0009) drop-shadow(0 0 6px #0006)}
+.pkstack.peek .pkcur{filter:drop-shadow(0 0 2px #0009) drop-shadow(0 0 6px #0006)}
 .pkstack.peek .pkcur{animation:none!important}
 .pkstack .pkcur.pkflipin{animation-fill-mode:backwards!important}
 
@@ -2436,7 +2436,7 @@ header .hrb svg{display:block;width:20px!important;height:20px!important;margin:
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.2.6';
+const APP_VERSION = 'v3.2.7';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5535,7 +5535,7 @@ document.addEventListener('pointerdown',e=>{clearTimeout(PSW.t);PSW.peek=false;P
   PSW.x=UI.pack&&UI.pack.i<UI.pack.cards.length&&e.target.closest&&e.target.closest('.pkbg')?e.clientX:null;PSW.y=e.clientY;PSW.t0=Date.now();
   if(PSW.x==null)return;
   // toujours appuyé après le délai d'un swipe : on passe en vue des cartes de derrière
-  PSW.t=setTimeout(()=>{if(PSW.x==null||!UI.pack)return;PSW.peek=true;const st=$('.pkstack');if(st)st.classList.add('peek');pkPeekSet(PSW.dx);try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}},PSW_FLICK);},true);
+  PSW.t=setTimeout(()=>{if(PSW.x==null||!UI.pack)return;PSW.peek=true;const st=$('.pkstack'),c0=$('.pkcur');if(c0)c0.style.animation='none';if(st)st.classList.add('peek');pkPeekSet(PSW.dx);try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}},PSW_FLICK);},true);
 document.addEventListener('pointermove',e=>{if(PSW.x==null||!UI.pack)return;PSW.dx=e.clientX-PSW.x;
   if(PSW.peek)pkPeekSet(PSW.dx);},true);
 // la dernière carte reste affichée au moins 1 seconde
