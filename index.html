@@ -2438,6 +2438,14 @@ header .hdbtns{order:1;margin-left:auto}
 .pk10wrap{padding-bottom:140px!important}
 .pk10wrap .pk10btns button{white-space:nowrap}
 .pk10wrap .pk10btns{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;margin:0!important;background:#0d0f13e8;padding:12px 16px;border-radius:18px;box-shadow:0 6px 20px #000a;border:1px solid var(--line)}
+/* v3.4.4 */
+header .hinfo{align-items:flex-start!important;text-align:left!important}
+header .hlv{flex-direction:row!important;justify-content:flex-start!important}
+.serblk .serlogo{margin-bottom:14px}
+.fxsn.fxsn2{margin:12px 0 0!important}
+.pk10wrap .pk10btns{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.pk10wrap .pk10btns .ghost{background:#1c212b!important;opacity:1}
+.pk10wrap .pnew{left:4px!important;transform:none!important}
 </style>
 </head>
 <body class="booting">
@@ -2463,7 +2471,7 @@ header .hdbtns{order:1;margin-left:auto}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.4.3';
+const APP_VERSION = 'v3.4.4';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -3004,7 +3012,7 @@ function starFxHTML(F){
   const av=a?`<i class="avc" style="background:${a.bg}">${a.e}</i>`:'<i class="avimg nr"></i>';
   let st='';for(let i=0;i<G.win;i++){const nw=i>=F.from&&i<F.to;st+=`<span class="fxsl ${i<F.from?'on':''} ${nw?'nw':''}" ${nw?`style="--d:${.35+(i-F.from)*.32}s"`:''}>✯</span>`;}
   const n=F.to-F.from;
-  return `<div class="fxstar"><div class="efav">${av}</div><div class="efname xo">${esc(me!=null&&F.p===me?ACC.p?ACC.p.name:G.names[F.p]:G.names[F.p])}</div><div class="fxsn xo">+${n} étoile${s_(n)}</div><div class="fxsls">${st}</div></div>`;
+  return `<div class="fxstar"><div class="efav">${av}</div><div class="efname xo">${esc(me!=null&&F.p===me?ACC.p?ACC.p.name:G.names[F.p]:G.names[F.p])}</div><div class="fxsls">${st}</div><div class="fxsn xo fxsn2">+${n} étoile${s_(n)}</div></div>`;
 }
 function matchFx(){
   if(!G||UI.tab!=='combat') return;
@@ -4002,7 +4010,9 @@ new MutationObserver(()=>{if(!SL.raf)SL.raf=requestAnimationFrame(()=>{SL.raf=0;
 // les filtres et la recherche repartent de zéro quand on change d'écran
 function colCtxCheck(){const k=UI.tab+':'+(UI.nav[UI.tab]||[]).slice(0,2).join('/')+(UI.bd&&UI.bd.pick?':pick':'')+(UI.ded?':ded':'')+(UI.tw&&UI.tab==='amis'?':'+UI.tw.step:'');
   if(UI.colCtx!==undefined&&UI.colCtx!==k)Object.assign(UI.col,{q:'',cat:[],type:[],stars:[],own:[],ver:[],rar:[]});UI.colCtx=k;}
-function render(){
+// le résumé x10 garde sa position quand l'app se redessine
+function render(){const e=document.querySelector('.pk10scroll'),y=e?e.scrollTop:0;render0();if(y){const n=document.querySelector('.pk10scroll');if(n&&n!==e&&!n.scrollTop)n.scrollTop=y;}}
+function render0(){
   try{colCtxCheck();}catch(_){}
   document.documentElement.classList.toggle('ser-s2',UI.series==='s2');document.body.classList.toggle('nohdr',UI.tab!=='home');
   try{const ek=EVX().k;if(document.body.dataset.ev!==ek)document.body.dataset.ev=ek;}catch(_){}
@@ -5757,7 +5767,7 @@ function bslot(p,c,champ){
 // Échange possible avec ce combattant du banc (coût, Étreinte)
 function swapOk(uid){const P=cp(),b=P.bench.find(x=>x.uid===uid);return !!b&&!!P.champion&&!isHeld(P.champion)&&G.actions>=swapCost(b);}
 function benchPair(p){const P=PL(p),BA=benchAt(P);return `<div class="pair"><span class="lb">Banc</span><div class="pr">${bslot(p,BA[0],false)}${bslot(p,BA[1],false)}</div></div>`;}
-function champZone(p){const P=PL(p);return `<div class="cz"><span class="lb ch">Champion</span><div class="czc">${bslot(p,P.champion,true)}${P.elan&&P.champion?`<span class="flag czflag">Élan +${CONFIG.elan} ATK</span>`:''}</div></div>`;}
+function champZone(p){const P=PL(p);return `<div class="cz"><span class="lb ch">Champion</span><div class="czc">${bslot(p,P.champion,true)}</div></div>`;}
 function pileDeck(p){return `<div class="pile deck"><div class="slv" style='${sleeveCSS(G.decks[p])}'><span class="pcnt">${PL(p).deck.length}</span></div></div>`;}
 function pileDisc(p){let D=PL(p).discard;
   if(G.fxAtk&&p===1-G.fxAtk.p&&G.fxAtk.dl!=null&&killLeft()>0){D=D.slice(0,G.fxAtk.dl);atkHold();} // la carte vaincue arrive au cimetière après l'animation
@@ -5793,7 +5803,7 @@ function mBoardCard(p,c,isChamp){
     :rep?`data-drag="r:${c.uid}"`:canPlayNow(p)&&swapOk(c.uid)?`data-drag="b:${c.uid}"`:'';
   const fe=UI.revealAt?Date.now()-UI.revealAt:1e9,fl=fe<750&&!handVisible(p);
   return `<div class="mcard pv ${target?'target':''} ${fl?'flipin':''}" style="--tc:${cardColor(card)};${fl?`animation-delay:-${fe}ms`:''}" data-a="${act}" data-card="${c.id}" data-uid="${c.uid}" ${drag}>${fl?`<i class="flipback" style='${sleeveCSS(G.decks[p])};animation-delay:-${fe}ms'></i>`:''}
-    ${cardArt(c.pv||c.id,{cls:'mpv',rev:revCard(p,c),inst:{atk,ac:atk>card.atk?'up':'',def:curDef(c),max:maxDef(c),dc:c.dmg?'hurt':(maxDef(c)>card.def?'up':'')}})}${tags?`<div class="mtags">${tags}</div>`:''}${[c.item&&C(c.item)?c.item:null,isChamp&&P.elan?'elan':null].filter(Boolean).map((k,i)=>`<button class="mitem" data-a="itemview:${k}" aria-label="${esc(C(k).name)}" style="top:${27+i*21}%"><i class="mii"></i></button>`).join('')}</div>`;
+    ${cardArt(c.pv||c.id,{cls:'mpv',rev:revCard(p,c),inst:{atk,ac:atk>card.atk?'up':'',def:curDef(c),max:maxDef(c),dc:c.dmg?'hurt':(maxDef(c)>card.def?'up':'')}})}${tags?`<div class="mtags">${tags}</div>`:''}${[c.item&&C(c.item)?c.item:null,isChamp&&P.elan?'elan':null].filter(Boolean).map((k,i)=>`<button class="mitem" data-a="itemview:${k}" aria-label="${esc(C(k).name)}" style="${k==='elan'?'left:0;':''}top:27%"><i class="mii"></i></button>`).join('')}</div>`;
 }
 function mHandCard(p,h){
   const card=C(h.id),P=PL(p),pd=G.pending[0];
@@ -5961,7 +5971,7 @@ function playerPanel(p,top){
     <span class="pbtx"><span class="pname">${esc(G.names[p])}${G.online&&p===MY_SEAT?' <span class="muted">(vous)</span>':''}</span><span class="troph st" title="Étoiles">✯ ${P.trophies}<small> / ${G.win}</small></span></span>
     <span class="chip" style="--tc:${deckColor(k)}">${deckLabel(k)}</span>
     ${G.target>1?`<span class="wins" title="Manches gagnées">${'●'.repeat(G.wins[p])}${'○'.repeat(Math.max(0,G.target-G.wins[p]))}</span>`:''}
-    ${P.piedFerme?'<span class="flag">Pied ferme −2</span>':''}${P.garde?`<span class="flag">Garde −${P.garde}</span>`:''}${P.elan?'<span class="flag">Élan +2</span>':''}
+    ${P.piedFerme?'<span class="flag">Pied ferme −2</span>':''}${P.garde?`<span class="flag">Garde −${P.garde}</span>`:''}
     <span class="muted">Deck ${P.deck.length} · Main ${P.hand.length} · Défausse ${P.discard.length}</span></div>`;
   const hidden=G.phase==='setup'&&!G.revealed;
   const champ=P.champion?(hidden?backHTML(p,'card full'):boardCard(p,P.champion,true)):`<div class="emptyslot">vide</div>`;
