@@ -2411,6 +2411,7 @@ header .hrb svg{display:block;width:20px!important;height:20px!important;margin:
 .pkstack.peek .pkcur{animation:none!important}
 .pkstack .pkcur.pkflipin{animation-fill-mode:backwards!important}
 
+.pkstack .pkcur.noin{animation:none!important}
 </style>
 </head>
 <body class="booting">
@@ -2436,7 +2437,7 @@ header .hrb svg{display:block;width:20px!important;height:20px!important;margin:
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.2.7';
+const APP_VERSION = 'v3.2.8';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5506,7 +5507,7 @@ function renderPackOpen(){
   const left=P.cards.length-P.i, id=P.cards[P.i], wow=left===1&&isWow(id); // effet « wow » : seulement pour une RR ou mieux
   return `<div class="modal-bg pkbg ${wow?'pkwow':''}" data-a="packnext">${wow?'<div class="wowbg"></div><div class="wowrays"></div><div class="wowsp"></div>':''}${UI.packs&&UI.packs.length>1?`<div class="pk10lab xo">Booster ${UI.packIdx+1} / ${UI.packs.length}</div>`:''}<div class="pkstack">
     ${Array.from({length:Math.min(left-1,4)},(_,j)=>`<div class="pkbh" style="--o:${j+1}"><span class="pnewtag off">Nouveau</span>${cardArt(P.cards[P.i+j+1],{})}</div>`).reverse().join('')}
-    <div class="pkcur ${P.i===0&&P.fl&&Date.now()-P.fl<200?'pkflipin':''}" data-a="packnext"><span class="pnewtag ${P.isNew[P.i]?'':'off'}">Nouveau</span>${cardArt(id,{})}</div></div></div>`;
+    <div class="pkcur ${P.i===0&&P.fl&&Date.now()-P.fl<200?'pkflipin':''} ${!wow?'noin':''}" data-a="packnext"><span class="pnewtag ${P.isNew[P.i]?'':'off'}">Nouveau</span>${cardArt(id,{})}</div></div></div>`;
 }
 // Ouverture en déchirant : glisser le long de la bande crantée du haut du booster
 const TEAR={x0:null,w:0,l:0,side:'l',el:null};
@@ -5529,7 +5530,7 @@ function pkPeekSet(dx){const st=$('.pkstack');if(st)st.style.setProperty('--ry',
 var PK_FLY=false;
 function pkFly(dir){if(PK_FLY||!UI.pack)return;const c=$('.pkcur');PK_FLY=true;
   if(c){c.style.animation='none';void c.offsetWidth;c.style.transition='transform .15s cubic-bezier(.5,0,1,.6),opacity .15s';c.style.transform=`translateX(${dir*115}vw) rotate(${dir*16}deg)`;c.style.opacity='0';}
-  setTimeout(()=>{PK_FLY=false;if(UI.pack){pkStep();if(UI.pack)render();}},c?140:0);}
+  setTimeout(()=>{PK_FLY=false;if(UI.pack){pkStep();if(UI.pack){UI.pack.noin=1;render();UI.pack&&(UI.pack.noin=0);}}},c?140:0);}
 function pkReset(c){if(!c)return;c.style.transition='transform .2s ease-out';c.style.transform='';setTimeout(()=>{if(c)c.style.transition='';},220);}
 document.addEventListener('pointerdown',e=>{clearTimeout(PSW.t);PSW.peek=false;PSW.dx=0;
   PSW.x=UI.pack&&UI.pack.i<UI.pack.cards.length&&e.target.closest&&e.target.closest('.pkbg')?e.clientX:null;PSW.y=e.clientY;PSW.t0=Date.now();
