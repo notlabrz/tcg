@@ -2420,7 +2420,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.2.0';
+const APP_VERSION = 'v3.2.1';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5112,7 +5112,7 @@ function newsTxt(t){return esc(t||'').split(/\n{2,}/).map(p=>{const ls=p.split('
     ls.forEach(l=>{if(/^\s*[-•]\s/.test(l)){if(txt.length){h+='<p>'+txt.join('<br>')+'</p>';txt=[];}li.push(l.replace(/^\s*[-•]\s/,''));}else{if(li.length){h+='<ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>';li=[];}txt.push(l);}});fl();return h;}).join('')
   .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');}
 function newsExc(t){const p=String(t||'').split(/\n{2,}/)[0].replace(/\*\*/g,'').replace(/\n/g,' ');return esc(p.length>120?p.slice(0,117).replace(/\s+\S*$/,'')+'…':p);}
-function newsRw(n){const pk=PKG.news[n.id];return [pk?[PKG_IC(pk.ser),1,'booster '+((SERIES.find(x=>x.k===pk.ser)||{}).name||'')]:null,n.c?[COIN,n.c,'pièce'+s_(n.c)]:null,n.t?[JETON,n.t,'jeton'+s_(n.t)+' booster']:null,n.x?[XPI,n.x,'points d\'expérience']:null].filter(Boolean);}
+function newsRw(n){const pk=PKG.news[n.id];return [pk?[PKG_IC(pk.ser),1,'booster '+((SERIES.find(x=>x.k===pk.ser)||{}).name||'')]:null,n.c?[COIN,n.c,'pièce'+s_(n.c)]:null,n.t&&!pk?[JETON,n.t,'jeton'+s_(n.t)+' booster']:null,n.x?[XPI,n.x,'points d\'expérience']:null].filter(Boolean);}
 const NEWS_BAN={
   // Série 2 : éventail de cartes de raretés différentes
   serie2:()=>{const cs=[['#8c929c','#4b5059','C'],['#3f86e0','#173d75','R'],['#e9edf3','#8e96a3','SR'],['url(#nbsu)','#3b1e66','UR'],['url(#nbsh)','#7a5310','HR']];
@@ -6734,7 +6734,7 @@ Object.assign(H,{
     UI.tw=null;UI.trTab='out';UI.nav.amis=['echanges'];toast('Proposition envoyée');window.scrollTo(0,0);});},
   newsclaim(id){accRun(async()=>{const n=(NEWS.list||[]).find(x=>x.id===id);
     if(PKG.news[id]){const q=await SB.rpc('pkg_news_claim',{p_id:id});if(q.error)throw q.error;pkgSet(q.data);}
-    if(!PKG.news[id]||(n&&(n.c||n.t||n.x)&&n.st==='claim')){const r=await SB.rpc('news_claim',{p_id:id});if(r.error)throw r.error;}await newsLoad(true);if(typeof frLoad==='function')await frLoad(true);toast('Cadeau envoyé dans l\'onglet Cadeaux !');});},
+    if(!PKG.news[id]||(n&&(n.c||n.x)&&n.st==='claim')){const r=await SB.rpc('news_claim',{p_id:id});if(r.error)throw r.error;}await newsLoad(true);if(typeof frLoad==='function')await frLoad(true);toast('Cadeau envoyé dans l\'onglet Cadeaux !');});},
   bdgpick(i){UI.bdgPick=+i;render();},bdgclose(){UI.bdgPick=null;render();},
   bdgset(i,k){i=+i;const l=[0,1,2].map(j=>(ACC.p.badges||[])[j]||null);l[i]=k?{k,n:XB[k]?1:achDone(k)}:null;UI.bdgPick=null;
     accRun(async()=>{const r=await SB.rpc('set_badges',{p_b:l});if(r.error)throw r.error;setProfile(r.data);});},
