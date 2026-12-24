@@ -2388,6 +2388,13 @@ html.ser-s2{--packimg:var(--pk2)}
 .smac .abadge2{transform:scale(.5);transform-origin:center;position:absolute}
 .dbprevsec{width:fit-content;margin:8px auto!important;padding:8px 14px!important}.dbprevsec .dbprev{margin:0}
 .dbox.dbimg img+img{transform:translateY(1.6%)}
+.cdcard{width:min(82vw,420px)!important;margin:46px auto 0!important}
+.smhd.smfold{width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.smfold .misn{margin-left:auto}.smfold .navpip,.smfold .pip{margin-left:6px}
+.smchev{display:inline-block;font-size:22px;line-height:1;opacity:.6;transition:transform .2s;margin-left:8px}.smser.open .smchev{transform:rotate(90deg)}
+.smhd.smfold{justify-content:flex-start;margin:0}.smser.open .smhd.smfold{margin-bottom:8px}
+.smfold .evpip{position:static;margin-left:4px}
+.pkgic{display:inline-block;width:auto;vertical-align:-3px;filter:none}.pkgic .pmini-x{display:inline-block;width:12px}
 </style>
 </head>
 <body class="booting">
@@ -2413,7 +2420,7 @@ html.ser-s2{--packimg:var(--pk2)}
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.1.8';
+const APP_VERSION = 'v3.2.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -3998,7 +4005,7 @@ function renderMain(){
   {const mt=$('#app .mistabs');if(mt&&UI.mtKey===UI.tab+(UI.nav[UI.tab]||[]).join('/'))mt.scrollLeft=UI.mtScroll||0;}
   $('#modal').innerHTML = UI.cdet&&C(UI.cdet)?'':UI.trRefill&&UI.tab==='amis'?trRefillHTML():UI.itemView&&C(UI.itemView)&&UI.tab==='combat'?cardView(UI.itemView,'','itemx'):UI.infoPop&&INFOS[UI.infoPop]?infoPopHTML():UI.pushAsk&&ACC.p&&pushAskHTML()?pushAskHTML():UI.achOpen&&UI.tab==='params'&&achPopHTML()?achPopHTML():UI.bdgPick!=null&&UI.tab==='params'?bdgPickHTML():UI.cosZoom?cosZoomHTML():UI.serOpen&&UI.tab==='home'&&!UI.pack&&!UI.packAsk?serModalHTML():FR.inv.length&&ACC.p&&!frInMatch()?invHTML():UI.trAsk&&UI.tab==='amis'?trAskHTML():UI.frZoom&&UI.tab==='amis'&&CARDS[UI.frZoom.c]?cardView(UI.frZoom.c,UI.frZoom.trade?'<button class="primary xo" data-a="frwant">Proposer un échange</button>':'','frzoomx',null,-1,UI.frZoom.r):UI.frDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="frdelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Retirer cet ami ?</h3><p class="muted">Vos échanges en cours seront annulés.</p><div class="qbtns"><button data-a="frdelno">Non</button><button class="primary xo" data-a="frdel:${UI.frDel}">Oui</button></div></div></div>`:UI.bdCosPick&&UI.tab==='amis'?bdCosModal():UI.bdDel&&UI.tab==='amis'?`<div class="modal-bg" data-a="bddelno"><div class="modal qmodal" data-a="nop"><h3 class="xo">Supprimer ce classeur ?</h3><div class="qbtns"><button data-a="bddelno">Non</button><button class="primary xo" data-a="bddel">Oui</button></div></div></div>`:UI.evZoom&&(UI.tab==='params'||UI.tab==='home')?evZoomHTML():UI.dkquit&&UI.ded&&UI.tab==='cartes'?`<div class="modal-bg" data-a="dkstay"><div class="modal dkq"><h3 class="xo">Deck non sauvegardé</h3><p>Tu as fait des modifications sans les sauvegarder. Si tu quittes maintenant, elles seront perdues.</p><div class="dkqb"><button data-a="dkstay">Annuler</button><button class="primary xo" data-a="dkleave">Quitter</button></div></div></div>`:UI.dkview&&UI.ded&&UI.tab==='cartes'&&CARDS[UI.dkview]?cardView(UI.dkview,'','dkviewclose',null,-1,!!UI.dkviewR):UI.cosPick&&UI.ded&&UI.tab==='cartes'?cosPickModal():UI.avPick&&UI.tab==='params'&&ACC.p?`<div class="modal-bg" data-a="avclose"><div class="modal avpick"><h3 class="xo">Photo de profil</h3><div class="avcircles">${[{k:'',n:'Base'},...AVATARS.filter(a=>(ACC.p.avatars||[]).includes(a.k))].map(a=>{const cur=(ACC.p.avatar||'')===a.k,sel=(UI.avSel??(ACC.p.avatar||''))===a.k;
     return `<button class="avcir ${sel?'sel':''} ${cur?'cur':''}" data-a="avsel:${a.k||'base'}" aria-label="${a.n}"><span class="shopav">${a.k?avatarHTML(a.k):AVATAR_SVG}</span></button>`;}).join('')}</div>
-    ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&UI.tab==='home'?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?logoutModalHTML():UI.delAsk&&UI.tab==='params'?delAskHTML():UI.gotGift?gotGiftHTML():UI.detail?renderDetail(UI.detail):UI.colf&&(UI.tab==='cartes'||(UI.tab==='amis'&&TRP&&$('#trgridw')))?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
+    ${UI.avSel!=null&&UI.avSel!==(ACC.p.avatar||'')?`<button class="primary xo avok" data-a="setav:${UI.avSel||'base'}">Changer la photo de profil</button>`:''}</div></div>`:UI.pack?renderPackOpen():(UI.packAsk||UI.packOpening)&&(UI.tab==='home'||UI.gpk)?renderPackAsk():UI.logoutAsk&&UI.tab==='params'?logoutModalHTML():UI.delAsk&&UI.tab==='params'?delAskHTML():UI.gotGift?gotGiftHTML():UI.detail?renderDetail(UI.detail):UI.colf&&(UI.tab==='cartes'||(UI.tab==='amis'&&TRP&&$('#trgridw')))?renderColFilters():UI.exportText!==null?renderExport():UI.confirmQuit&&inMatch?renderQuitModal():inMatch&&G.pending[0]&&G.pending[0].kind==='deckpick'&&mine_(G.pending[0].p)?renderDeckpick():UI.bigc&&UI.mmodal&&inMatch?cardView(UI.bigc,'','closebig'):UI.mmodal&&inMatch?renderMatchModal():UI.sheet&&inMatch?renderSheet():'';
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
   {const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hdrh',h.offsetHeight+'px');}
   if(inMatch) sizeBoard();
@@ -4963,9 +4970,9 @@ function giftNext(){if(!ACC.p||!ACC.p.gift_at)return 0;const n=parisParts(new Da
   if(n.year+n.month+n.day!==g.year+g.month+g.day)return 0;
   return Date.now()+(86400-(+n.hour*3600+ +n.minute*60+ +n.second))*1000;}
 // boîte de réception des cadeaux : cadeau quotidien du jeu, cadeaux du jeu, cadeaux des amis
-function giftsN(){return ACC.p?((FR.st&&FR.st.gifts)||[]).length:0;}
+function giftsN(){return ACC.p?((FR.st&&FR.st.gifts)||[]).length+PKG.gifts.length:0;}
 function giftBoxHTML(){frLoad();const L=(FR.st&&FR.st.gifts)||[],rw=g=>[g.c?`<span><span class="rwi">${COIN}</span><b>${g.c}</b></span>`:'',g.t?`<span><span class="rwi">${JETON}</span><b>${g.t}</b></span>`:'',g.x?`<span><span class="rwi">${XPI}</span><b>${g.x}</b></span>`:''].join('');
-  const daily='';
+  const daily=PKG.gifts.map(g=>`<div class="gfrow"><span class="gfav game">${GIFT_IC}</span><span class="gftx"><b>DC TCG</b><small>${PKG_IC(g.ser)} ${esc(g.msg||'Booster cadeau')} · ${esc((SERIES.find(x=>x.k===g.ser)||{}).name||'')}</small></span><button class="primary xo" data-a="gpack:${g.id}">Récupérer</button></div>`).join('');
   const rows=L.map(g=>`<div class="gfrow"><span class="gfav ${g.from?'':'game'}">${g.from?avatarHTML(g.av):GIFT_IC}</span><span class="gftx"><b>${g.from?esc(g.name||'Ancien ami'):'DC TCG'}</b><small>${g.msg?esc(g.msg):g.from?'Cadeau d\'ami':'Cadeau du jeu'}</small></span><button class="primary xo" data-a="giftclaim:${g.id}">Récupérer</button></div>`).join('');
   return `<div class="box sbox gfbox">${daily||rows?daily+rows:'<p class="muted cap">Aucun cadeau pour le moment.</p>'}
     ${L.length>1?'<button class="xo gfall" data-a="giftclaim:">Tout récupérer</button>':''}</div>`;}
@@ -5080,11 +5087,16 @@ function goUrl(q){const m=/[?&]go=([^&#]+)/.exec(q||'');if(!m)return false;
 (function(){let uid=null;setInterval(()=>{const u=ACC.p&&ACC.user?ACC.user.id:null;if(u!==uid&&swReg){uid=u;if(u)pushRefresh();else{PUSH.sub=null;PUSH.prefs=null;}}},1000);})();
 /* ---- Actualités : la newsletter du jeu (table news côté serveur, récompenses envoyées dans Cadeaux) ---- */
 var NEWS={list:null,at:0,busy:false,uid:null};
+// boosters cadeaux : boosters des actus et boosters en attente dans Cadeaux (table pack_gifts)
+var PKG={news:{},gifts:[]};
+async function pkgLoad(){if(!SB||!ACC.p)return;try{const r=await SB.rpc('pkg_state');if(r.error)throw r.error;pkgSet(r.data);}catch(_){}}
+function pkgSet(d){d=d||{};const o=JSON.stringify(PKG);PKG.news={};(d.news||[]).forEach(n=>PKG.news[n.id]=n);PKG.gifts=d.gifts||[];if(o!==JSON.stringify(PKG))render();}
+const PKG_IC=k=>`<span class="pkgic serpk pk-${k}"><i class="pmini-x"></i></span>`;
 
 async function newsLoad(force){if(!SB||NEWS.busy)return;const uid=(ACC.user&&ACC.user.id)||'';
   if(!force&&NEWS.list&&NEWS.uid===uid&&Date.now()-NEWS.at<120000)return;NEWS.busy=true;
   try{const r=await SB.rpc('news_state');if(r.error)throw r.error;const d=r.data||{},old=JSON.stringify(NEWS.list);
-    NEWS.list=Array.isArray(d.list)?d.list:[];NEWS.at=Date.now();NEWS.uid=uid;
+    NEWS.list=Array.isArray(d.list)?d.list:[];NEWS.at=Date.now();NEWS.uid=uid;await pkgLoad();
     if(d.new>0&&ACC.p&&typeof frLoad==='function')await frLoad(true);
     if(old!==JSON.stringify(NEWS.list)||d.new>0)render();}
   catch(e){if(!NEWS.list){NEWS.list=[];NEWS.at=Date.now();NEWS.uid=uid;render();}}finally{NEWS.busy=false;}}
@@ -5100,7 +5112,7 @@ function newsTxt(t){return esc(t||'').split(/\n{2,}/).map(p=>{const ls=p.split('
     ls.forEach(l=>{if(/^\s*[-•]\s/.test(l)){if(txt.length){h+='<p>'+txt.join('<br>')+'</p>';txt=[];}li.push(l.replace(/^\s*[-•]\s/,''));}else{if(li.length){h+='<ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>';li=[];}txt.push(l);}});fl();return h;}).join('')
   .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');}
 function newsExc(t){const p=String(t||'').split(/\n{2,}/)[0].replace(/\*\*/g,'').replace(/\n/g,' ');return esc(p.length>120?p.slice(0,117).replace(/\s+\S*$/,'')+'…':p);}
-function newsRw(n){return [n.c?[COIN,n.c,'pièce'+s_(n.c)]:null,n.t?[JETON,n.t,'jeton'+s_(n.t)+' booster']:null,n.x?[XPI,n.x,'points d\'expérience']:null].filter(Boolean);}
+function newsRw(n){const pk=PKG.news[n.id];return [pk?[PKG_IC(pk.ser),1,'booster '+((SERIES.find(x=>x.k===pk.ser)||{}).name||'')]:null,n.c?[COIN,n.c,'pièce'+s_(n.c)]:null,n.t?[JETON,n.t,'jeton'+s_(n.t)+' booster']:null,n.x?[XPI,n.x,'points d\'expérience']:null].filter(Boolean);}
 const NEWS_BAN={
   // Série 2 : éventail de cartes de raretés différentes
   serie2:()=>{const cs=[['#8c929c','#4b5059','C'],['#3f86e0','#173d75','R'],['#e9edf3','#8e96a3','SR'],['url(#nbsu)','#3b1e66','UR'],['url(#nbsh)','#7a5310','HR']];
@@ -5154,8 +5166,8 @@ function renderActu(id){newsLoad();
     // bouton en bas de l'actu : gris une fois la récompense envoyée dans Cadeaux
     const lbl=rw.map(([ic,v])=>`<span class="rwi">${ic}</span>${v}`).join(' ');
     const st=!rw.length?'':!ACC.p?'<p class="nwst">Connecte-toi à ton compte pour recevoir cette récompense.</p>'
-      :n.st==='claim'?`<button class="primary xo nwgo" data-a="newsclaim:${esc(n.id)}" ${ACC.busy?'disabled':''}>Récupérer ${lbl}</button>`
-      :n.st==='gift'||n.st==='got'?`<button class="off xo nwgo" disabled>Récupérer ${lbl}</button>`:'<p class="nwst">Cette récompense n\'est plus disponible.</p>';
+      :(PKG.news[n.id]?PKG.news[n.id].st:n.st)==='claim'?`<button class="primary xo nwgo" data-a="newsclaim:${esc(n.id)}" ${ACC.busy?'disabled':''}>Récupérer ${lbl}</button>`
+      :['gift','got'].includes(PKG.news[n.id]?PKG.news[n.id].st:n.st)?`<button class="off xo nwgo" disabled>Récupérer ${lbl}</button>`:'<p class="nwst">Cette récompense n\'est plus disponible.</p>';
     return `<div class="page ctr nwpage">${navHead('params','Actualités')}<article class="box sbox nwart"><div class="nwban big">${newsBanner(n)}</div>
       <div class="nwbody"><div class="nwdt">${newsDate(n.at)}</div><h3 class="xo nwt">${esc(n.title)}</h3><div class="nwtxt">${newsTxt(n.body)}</div>
       ${rw.length?`<div class="nwrw nwrwb">${st}</div>`:''}</div></article>${accMsg()}</div>`;}
@@ -5453,7 +5465,9 @@ function serModalHTML(){const cur=(SERIES.find(x=>x.k===UI.series)||SERIES[0]).k
       ${x.k===cur?'<button class="ghost sersel" disabled>Sélectionnée</button>':`<button class="primary xo sersel" data-a="setser:${x.k}">Sélectionner</button>`}</div></div>`;}).join('')}
     <button class="serx xo serxr" data-a="sermenu">Fermer</button></div></div>`;}
 function renderPackAsk(){const ser=SERIES.find(x=>x.k===UI.series)||SERIES[0],op=UI.packOpening;
-  if(UI.pack10&&!(ACC.p&&canOpenN(10)))UI.pack10=false;
+  if(UI.pack10&&(UI.gpk||!(ACC.p&&canOpenN(10))))UI.pack10=false;
+  if(UI.gpk)return `<div class="modal-bg pkbg pkask ${op?'opening':''}" ${op?'':'data-a="packcancel"'}><div class="pkaskin"><div class="pkanim">${op?'<i class="pklight"></i><i class="pkfly bk" style="--o:4"></i><i class="pkfly bk" style="--o:3"></i><i class="pkfly bk" style="--o:2"></i><i class="pkfly bk" style="--o:1"></i><i class="pkfly f1"></i>':''}${packVisual(ser,'ask')}</div>
+    <div class="pkgorow"><button class="primary xo pkgo" data-a="openpack" ${op?'disabled':''} style="line-height:1.15;padding:9px 26px">Ouvrir<small class="pkgosub">booster cadeau</small></button></div></div></div>`;
   if(op&&UI.p10)return `<div class="modal-bg pkbg pkask pk10ask">${pk10HTML()}</div>`;
   if(UI.pkArrive)return `<div class="modal-bg pkbg pkask arrive">${UI.packs?`<div class="pk10lab xo">Booster ${UI.packIdx+1} / ${UI.packs.length}</div>`:''}<div class="pkaskin"><div class="pkanim">${packVisual(ser,'ask')}</div><div class="pkgorow" style="visibility:hidden"><button class="primary xo pkgo" style="line-height:1.15;padding:9px 26px">Ouvrir<small class="pkgosub">-</small></button></div></div></div>`;
   const ten=UI.pack10,st=ACC.p&&packState(),fr=st?Math.min(10,st.avail):0,nt=op&&UI.pkNoTear;
@@ -5472,7 +5486,7 @@ function renderPackOpen(){
   if(P.i>=P.cards.length){if(UI.pkZoom&&CARDS[UI.pkZoom])return cardView(UI.pkZoom,'','pkzoomx');
     return `<div class="modal-bg pkbg"><div class="pkend"><h3 class="xo">Résumé d'ouverture</h3>
     <div class="pkgrid">${P.cards.map((id,j)=>`<div class="pkmini" data-a="pkzoom:${id}">${cardPrev(id,{cls:'click'})}${P.isNew[j]?'<span class="pnew">Nouveau</span>':''}</div>`).join('')}</div>
-    <div class="pkendb">${canOpen()?'<button class="primary xo" data-a="pkagain">Ouvrir un autre booster</button>':''}<button class="${canOpen()?'ghost':'primary xo'}" data-a="packdone">Retour à home</button></div></div></div>`;}
+    <div class="pkendb">${P.gift?'<button class="primary xo" data-a="packdone">Retour aux cadeaux</button>':`${canOpen()?'<button class="primary xo" data-a="pkagain">Ouvrir un autre booster</button>':''}<button class="${canOpen()?'ghost':'primary xo'}" data-a="packdone">Retour à home</button>`}</div></div></div>`;}
   const left=P.cards.length-P.i, id=P.cards[P.i], wow=left===1&&isWow(id); // effet « wow » : seulement pour une RR ou mieux
   return `<div class="modal-bg pkbg ${wow?'pkwow':''}" data-a="packnext">${wow?'<div class="wowbg"></div><div class="wowrays"></div><div class="wowsp"></div>':''}${UI.packs&&UI.packs.length>1?`<div class="pk10lab xo">Booster ${UI.packIdx+1} / ${UI.packs.length}</div>`:''}<div class="pkstack">
     ${Array.from({length:Math.min(left-1,4)},(_,j)=>`<div class="pkbh" style="--o:${j+1}"><span class="pnewtag off">Nouveau</span>${cardArt(P.cards[P.i+j+1],{})}</div>`).reverse().join('')}
@@ -6234,7 +6248,8 @@ const H = {
   setser(k){if(SERIES.some(x=>x.k===k))UI.series=k;UI.serOpen=false;render();},
   packask(){if(!ACC.p){UI.nav.params=['compte'];UI.tab='params';return render();}
     if(!canOpen()){const st=packState();toast(st.next?'Prochain pack dans '+fmtLeft(st.next-Date.now()):'Aucun pack disponible');return;}UI.packAsk=true;render();},
-  packcancel(_,e,el){if(e.target.closest('.pkgo'))return;UI.packAsk=false;render();},
+  packcancel(_,e,el){if(e.target.closest('.pkgo'))return;UI.packAsk=false;if(UI.gpk){UI.series=UI.gpk.prev;UI.gpk=null;}render();},
+  gpack(id){const g=PKG.gifts.find(x=>x.id===+id);if(!g||!ACC.p)return;UI.gpk={id:g.id,ser:g.ser,prev:UI.series};UI.series=g.ser;UI.pack10=false;UI.packAsk=true;render();},
   pack10(){if(!ACC.p||!canOpenN(10))return;UI.pack10=!UI.pack10;render();},
   async openpack10(){
     UI.packOpening=true;UI.p10=true;render();const st=packState(),free=Math.min(10,st.avail),packs=[],seen=new Set();let prof=null;
@@ -6277,6 +6292,7 @@ const H = {
     render();},
   async openpack(){
     if(!ACC.p){UI.packAsk=false;UI.nav.params=['compte'];UI.tab='params';return render();}
+    if(UI.gpk)return H.opengpk();
     if(UI.pack10&&canOpenN(10)&&!UI.packOpening)return H.openpack10();
     if(!canOpen()||UI.packOpening){UI.packAsk=false;render();return;}
     UI.packOpening=true;render();const t0=Date.now();
@@ -6289,6 +6305,16 @@ const H = {
       setProfile(r.data.profile);UI.pack={cards,isNew,i:0,fl:Date.now()};npCount('pack');jlog({k:'pack',x:1,r:[['card',cards.length]]});if(usedTok){npCount('packtok');misCount('packtok');}FR.misAt=0;
     }catch(e){toast(accErr(e));}
     UI.packOpening=false;UI.packAsk=false;render();},
+  // booster cadeau : même animation qu'un booster normal, le serveur ne le retire de Cadeaux qu'une fois ouvert
+  async opengpk(){const G0=UI.gpk;if(!G0||UI.packOpening)return;UI.packOpening=true;render();const t0=Date.now();
+    {const f=document.querySelector('.pkfly.f1'),a=document.querySelector('.pkanim');if(f&&a){const tw=pkSize()*.959;a.style.setProperty('--fs',(tw/f.offsetWidth).toFixed(3));}}
+    try{const r=await SB.rpc('pkg_open',{p_id:G0.id});if(r.error)throw r.error;
+      const cards=r.data.cards, seen=new Set(), isNew=cards.map(id=>{const n=!ownsCard(id)&&!seen.has(id);seen.add(id);return n;});
+      if(cards.some(isWow)){const a=document.querySelector('.pkanim'),l=a&&a.querySelector('.pklight');if(a){a.classList.add('gold');if(l)l.style.animationDelay=Math.max(0,.35-(Date.now()-t0)/1000).toFixed(2)+'s';}}
+      await new Promise(res=>setTimeout(res,Math.max(0,2500-(Date.now()-t0))));
+      PKG.gifts=PKG.gifts.filter(x=>x.id!==G0.id);setProfile(r.data.profile);UI.pack={cards,isNew,i:0,fl:Date.now(),gift:1};npCount('pack');jlog({k:'pack',x:1,r:[['card',cards.length]]});FR.misAt=0;pkgLoad();
+    }catch(e){toast(accErr(e));}
+    UI.series=G0.prev;UI.gpk=null;UI.packOpening=false;UI.packAsk=false;render();},
   packnext(_,e){if(!UI.pack||!pkCanNext())return;pkStep();if(UI.pack)render();},
   pkzoom(id){UI.pkZoom=id;render();},pkzoomx(){UI.pkZoom=null;render();},
   pkagain(){UI.pack=null;UI.packs=null;UI.pkZoom=null;H.packask();},
@@ -6686,8 +6712,8 @@ function smRew(ser,w){const sx=x=>x.replace('%',ser);return [w.x?`<span><span cl
   w.cos?`<span class="smac">${coinStill(sx(w.cos))}</span>`:'',w.av?`<span class="smac">${avatarHTML(sx(w.av))}</span>`:'',w.xb?`<span class="smac smxb">${achBadge(sx(w.xb),1)}</span>`:''].join('');}
 function smTabHTML(){if(!ACC.p)return '';return SERIES.slice().reverse().map(se=>{const rows=SM_DEF.map(([k,txt,w])=>{const [h,n]=smProg(se.k,k),got=smGot(se.k,k),st=got?'got':smCan(se.k,k)?'can':'lock',none=k==='lsr'&&!smLines(se.k).length;
     return {got,h:misRow(txt+(none?' <small class="misn">(aucune dans cette série)</small>':''),'',got?null:h,n,smRew(se.k,w),st,`smclaim:${se.k}:${k}`)};});
-  const nGot=rows.filter(r=>r.got).length;
-  return `<div class="box sbox npstep smser"><div class="smhd">${serIcon(se.k)}<span class="xo">${esc(se.name)}</span><small class="misn">${nGot}/${rows.length}</small></div><div class="mislist mislist2">${rows.filter(r=>!r.got).concat(rows.filter(r=>r.got)).map(r=>r.h).join('')}</div></div>`;}).join('');}
+  const nGot=rows.filter(r=>r.got).length,op=!!(UI.smOpen||{})[se.k],nc=SM_DEF.filter(([k])=>smCan(se.k,k)).length;
+  return `<div class="box sbox npstep smser ${op?'open':''}"><button class="smhd smfold" data-a="smfold:${se.k}" aria-expanded="${op}">${serIcon(se.k)}<span class="xo">${esc(se.name)}</span>${nc?pip(nc):''}<small class="misn">${nGot}/${rows.length}</small><span class="smchev" aria-hidden="true">›</span></button>${op?`<div class="mislist mislist2">${rows.filter(r=>!r.got).concat(rows.filter(r=>r.got)).map(r=>r.h).join('')}</div>`:''}</div>`;}).join('');}
 /* ---- actions ---- */
 Object.assign(H,{
   fradd0(){const el=$('#frname'),v=cleanName(el?el.value:'');UI.frName=v;if(!v){ACC.err='Entre le nom de ton ami';return render();}
@@ -6706,7 +6732,9 @@ Object.assign(H,{
   twwant(c,r){const W=UI.tw;W.want=c&&CARDS[c]?{c,r:r==='1'}:null;W.step='ok';window.scrollTo(0,0);render();},
   twsend(){const W=UI.tw;if(!W||!W.give||!W.to)return;accRun(async()=>{frSet(await frRpc('trade_offer',{p_to:W.to,p_card:W.give.c,p_rev:W.give.r,p_want:W.want?W.want.c:null,p_want_rev:W.want?W.want.r:null}));
     UI.tw=null;UI.trTab='out';UI.nav.amis=['echanges'];toast('Proposition envoyée');window.scrollTo(0,0);});},
-  newsclaim(id){accRun(async()=>{const r=await SB.rpc('news_claim',{p_id:id});if(r.error)throw r.error;await newsLoad(true);if(typeof frLoad==='function')await frLoad(true);toast('Cadeau envoyé dans l\'onglet Cadeaux !');});},
+  newsclaim(id){accRun(async()=>{const n=(NEWS.list||[]).find(x=>x.id===id);
+    if(PKG.news[id]){const q=await SB.rpc('pkg_news_claim',{p_id:id});if(q.error)throw q.error;pkgSet(q.data);}
+    if(!PKG.news[id]||(n&&(n.c||n.t||n.x)&&n.st==='claim')){const r=await SB.rpc('news_claim',{p_id:id});if(r.error)throw r.error;}await newsLoad(true);if(typeof frLoad==='function')await frLoad(true);toast('Cadeau envoyé dans l\'onglet Cadeaux !');});},
   bdgpick(i){UI.bdgPick=+i;render();},bdgclose(){UI.bdgPick=null;render();},
   bdgset(i,k){i=+i;const l=[0,1,2].map(j=>(ACC.p.badges||[])[j]||null);l[i]=k?{k,n:XB[k]?1:achDone(k)}:null;UI.bdgPick=null;
     accRun(async()=>{const r=await SB.rpc('set_badges',{p_b:l});if(r.error)throw r.error;setProfile(r.data);});},
@@ -6752,6 +6780,7 @@ Object.assign(H,{
   gotx(_,e,el){if(el&&el.classList.contains('modal-bg')&&e.target!==el)return;UI.gotGift=null;render();},
   gocadev(){H.go('home','missions');H.mistab('ev');},
   dmfold(){UI.dmOpen=!UI.dmOpen;render();},
+  smfold(k){UI.smOpen=UI.smOpen||{};UI.smOpen[k]=!UI.smOpen[k];render();},
   smclaim(ser,k){const D=SM_DEF.find(x=>x[0]===k);if(!D)return;accRun(async()=>{const r=await SB.rpc('sermis_claim',{p_ser:ser,p_k:k});if(r.error)throw r.error;setProfile(r.data);
     const w=D[2],sx=x=>x.replace('%',ser),rw=[['xp',w.x]].concat(w.j?[['tok',w.j]]:[],w.cos?[['cos','coin',sx(w.cos)]]:[],w.av?[['av',sx(w.av)]]:[],w.xb?[['badge',sx(w.xb),1]]:[]);
     jlog({k:'mis',n:D[1]+' ('+(SERIES.find(x=>x.k===ser)||{}).name+')',r:rw});toast('Récompense récupérée !');});},
