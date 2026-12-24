@@ -2403,13 +2403,14 @@ body.nohdr:not(.inmatch):not(.gated) #app{padding-top:calc(6px + env(safe-area-i
 header .hrb{position:relative;flex:none;width:36px;height:36px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--panel2,#1c212b);border:2px solid #3a404c;color:var(--text);cursor:pointer}
 header .hrb svg{display:block;width:20px!important;height:20px!important;margin:0!important;flex:none}header .hrb>span{position:absolute;inset:0;pointer-events:none}header .hrb{padding:0!important;min-width:0!important;box-sizing:border-box}.hrb .evpip{top:-6px;right:-7px}
 .pkstack{perspective:1100px}
-.pkstack .pkbh{transform:rotateY(var(--ry,0deg)) translateZ(calc(var(--o) * -18px))!important;transition:transform .28s cubic-bezier(.2,.8,.3,1)!important}
+.pkstack .pkbh{transform:rotateY(var(--ry,0deg)) translateZ(calc(var(--o) * -24px))!important;transition:transform .28s cubic-bezier(.2,.8,.3,1)!important}
 .pkstack .pkcur{transform:rotateY(var(--ry,0deg));transition:transform .28s cubic-bezier(.2,.8,.3,1)}
 .pkstack.peek .pkbh,.pkstack.peek .pkcur{transition:transform .08s linear!important}
-.pkstack.peek .pkbh{filter:brightness(.66)}
+.pkstack.peek .pkbh{filter:brightness(.66) drop-shadow(0 0 2px #000) drop-shadow(0 0 7px #000a)}
+.pkstack.peek .pkcur{filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 7px #000a)}
 .pkstack.peek .pkcur{animation:none!important}
 .pkstack .pkcur.pkflipin{animation-fill-mode:backwards!important}
-.pkstack.peek .pkbh .card,.pkstack.peek .pkcur .card{box-shadow:0 0 0 1px #0006,0 0 10px 2px #000b}
+
 </style>
 </head>
 <body class="booting">
@@ -2435,7 +2436,7 @@ header .hrb svg{display:block;width:20px!important;height:20px!important;margin:
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.2.5';
+const APP_VERSION = 'v3.2.6';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
