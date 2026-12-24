@@ -2403,10 +2403,13 @@ body.nohdr:not(.inmatch):not(.gated) #app{padding-top:calc(6px + env(safe-area-i
 header .hrb{position:relative;flex:none;width:36px;height:36px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--panel2,#1c212b);border:2px solid #3a404c;color:var(--text);cursor:pointer}
 header .hrb svg{display:block;width:20px!important;height:20px!important;margin:0!important;flex:none}header .hrb>span{position:absolute;inset:0;pointer-events:none}header .hrb{padding:0!important;min-width:0!important;box-sizing:border-box}.hrb .evpip{top:-6px;right:-7px}
 .pkstack{perspective:1100px}
-.pkstack .pkbh{transform:rotateY(var(--ry,0deg)) translateZ(calc(var(--o) * -9px))!important;transition:transform .28s cubic-bezier(.2,.8,.3,1)!important}
+.pkstack .pkbh{transform:rotateY(var(--ry,0deg)) translateZ(calc(var(--o) * -18px))!important;transition:transform .28s cubic-bezier(.2,.8,.3,1)!important}
 .pkstack .pkcur{transform:rotateY(var(--ry,0deg));transition:transform .28s cubic-bezier(.2,.8,.3,1)}
 .pkstack.peek .pkbh,.pkstack.peek .pkcur{transition:transform .08s linear!important}
-.pkstack.peek .pkbh{filter:brightness(.62)}
+.pkstack.peek .pkbh{filter:brightness(.66)}
+.pkstack.peek .pkcur{animation:none!important}
+.pkstack .pkcur.pkflipin{animation-fill-mode:backwards!important}
+.pkstack.peek .pkbh .card,.pkstack.peek .pkcur .card{box-shadow:0 0 0 1px #0006,0 0 10px 2px #000b}
 </style>
 </head>
 <body class="booting">
@@ -2432,7 +2435,7 @@ header .hrb svg{display:block;width:20px!important;height:20px!important;margin:
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.2.4';
+const APP_VERSION = 'v3.2.5';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5524,7 +5527,7 @@ function pkPeekSet(dx){const st=$('.pkstack');if(st)st.style.setProperty('--ry',
 // carte suivante : la carte part très vite sur le côté
 var PK_FLY=false;
 function pkFly(dir){if(PK_FLY||!UI.pack)return;const c=$('.pkcur');PK_FLY=true;
-  if(c){c.style.transition='transform .15s cubic-bezier(.5,0,1,.6),opacity .15s';c.style.transform=`translateX(${dir*115}vw) rotate(${dir*16}deg)`;c.style.opacity='0';}
+  if(c){c.style.animation='none';void c.offsetWidth;c.style.transition='transform .15s cubic-bezier(.5,0,1,.6),opacity .15s';c.style.transform=`translateX(${dir*115}vw) rotate(${dir*16}deg)`;c.style.opacity='0';}
   setTimeout(()=>{PK_FLY=false;if(UI.pack){pkStep();if(UI.pack)render();}},c?140:0);}
 function pkReset(c){if(!c)return;c.style.transition='transform .2s ease-out';c.style.transform='';setTimeout(()=>{if(c)c.style.transition='';},220);}
 document.addEventListener('pointerdown',e=>{clearTimeout(PSW.t);PSW.peek=false;PSW.dx=0;
