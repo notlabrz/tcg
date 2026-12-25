@@ -2513,7 +2513,7 @@ header .hlv{flex-direction:row!important;justify-content:flex-start!important}
 .dkicbig{width:146px!important;height:146px!important;align-self:flex-end;margin:0 -9px -11px}
 .dkaccin{margin-top:7px!important}.dkaccin h3{margin-top:0!important}
 .dkicbox{padding-bottom:8px!important}.dkaccin .dkid{margin-bottom:0}
-.dkshopb{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:8px 26px}.dkshopb small{font-size:11px;opacity:.8;font-weight:600;text-transform:none}
+.dkshopb{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:8px 26px}.dkshopb small{font-size:11px;opacity:.8;font-weight:700;text-transform:uppercase}
 .dsit2{gap:6px}.dsit.nown .dsic,.dsit.nown .dsnm{filter:grayscale(1) brightness(.6);opacity:.75}
 .raric.fric{height:15px;width:auto;vertical-align:middle;display:inline-block}
 .cptop{margin-bottom:12px}.cptop .ptitle{margin:0}.cptop .jrnbtn{top:50%;right:0;transform:translateY(-50%)}
@@ -2555,6 +2555,15 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 .frbdg{margin-top:6px}
 .frdel.danger{background:#e5484d!important;color:#fff!important;border:1px solid #e5484d!important}
 .fribtn .vsic{font-size:17px;letter-spacing:-.5px;font-style:italic}
+.pbox .ptime{white-space:nowrap;font-size:10px}
+.trstock{padding-top:14px!important}
+.dsgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.dsgrid>*{min-width:0}
+.gdlist .dsnm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.bdtile .bdtv{display:block!important;position:relative;width:max-content;max-width:100%;margin:2px auto 4px!important}
+.bdtile .bdtc{position:absolute!important;left:-30px!important;bottom:2px!important;margin:0!important;display:flex;z-index:2}
+.bdtile .bdtc1{width:44px!important;margin-left:-28px!important}.bdtile .bdtc1:first-child{margin-left:0!important}
+.frpage{padding-top:6px}.fract{padding:12px!important}.fract .frbtns{margin-top:0}
+.frpage .frbdg{margin-top:8px}
 </style>
 </head>
 <body class="booting">
@@ -2580,7 +2589,7 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.5.3';
+const APP_VERSION = 'v3.5.4';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4133,9 +4142,17 @@ function colCtxCheck(){const k=UI.tab+':'+(UI.nav[UI.tab]||[]).slice(0,2).join('
   if(UI.colCtx!==undefined&&UI.colCtx!==k)Object.assign(UI.col,{q:'',cat:[],type:[],stars:[],own:[],ver:[],rar:[]});UI.colCtx=k;}
 // le résumé x10 garde sa position quand l'app se redessine
 function render(){const e=document.querySelector('.pk10scroll'),y=e?e.scrollTop:0;render0();if(y){const n=document.querySelector('.pk10scroll');if(n&&n!==e&&!n.scrollTop)n.scrollTop=y;}}
+// garde la page Collection déjà construite : revenir sur l'onglet (ou le retoucher) ne reconstruit pas toutes les cartes
+const APPC={cur:null,tab:null,m:new Map()};
+function setApp(h){const a=$('#app'),tab=UI.cdet?'cdet':UI.tab,big=x=>x&&x.length>30000;
+  if(h===APPC.cur&&tab==='cartes'&&a.firstChild){APPC.tab=tab;return;}
+  if(tab!==APPC.tab&&APPC.tab==='cartes'&&big(APPC.cur)&&a.firstChild){const f=document.createDocumentFragment();while(a.firstChild)f.appendChild(a.firstChild);APPC.m.clear();APPC.m.set(APPC.cur,f);}
+  const f=tab==='cartes'?APPC.m.get(h):null;
+  if(f){APPC.m.delete(h);a.textContent='';a.appendChild(f);}else a.innerHTML=h;
+  APPC.cur=h;APPC.tab=tab;}
 function render0(){
   try{colCtxCheck();}catch(_){}
-  document.documentElement.classList.toggle('ser-s2',UI.series==='s2');document.body.classList.toggle('nohdr',UI.tab!=='home');
+  document.documentElement.classList.toggle('ser-s2',UI.series==='s2');document.body.classList.toggle('nohdr',UI.tab!=='home'||!!(UI.nav.home||[]).length);
   try{const ek=EVX().k;if(document.body.dataset.ev!==ek)document.body.dataset.ev=ek;}catch(_){}
   const realG=G,sv=stageView();if(sv){G=sv;NOBC=true;}
   try{renderMain();}finally{if(sv){G=realG;NOBC=false;}}
@@ -4163,10 +4180,10 @@ function renderMain(){
   if(gate==='gate') UI.booted=true;
   document.body.classList.toggle('booting',gate==='boot'||gate==='tap');document.body.classList.toggle('gated',gate==='gate');
   $('#boot').classList.toggle('ready',gate==='tap');
-  if(gate){$('#app').innerHTML=gate==='gate'?renderGate():'';$('#modal').innerHTML=UI.logoutAsk&&ACC.user?logoutModalHTML():'';return;}
+  if(gate){APPC.cur=null;$('#app').innerHTML=gate==='gate'?renderGate():'';$('#modal').innerHTML=UI.logoutAsk&&ACC.user?logoutModalHTML():'';return;}
   const flip0=flipBefore();
   achFxCheck();
-  $('#app').innerHTML = UI.cdet&&C(UI.cdet)?cardPageHTML(UI.cdet):UI.tab==='home'?renderHome():UI.tab==='cartes'?renderCartes():UI.tab==='params'?renderParams():UI.tab==='amis'?renderAmis():renderCombat();
+  setApp(UI.cdet&&C(UI.cdet)?cardPageHTML(UI.cdet):UI.tab==='home'?renderHome():UI.tab==='cartes'?renderCartes():UI.tab==='params'?renderParams():UI.tab==='amis'?renderAmis():renderCombat());
   {const P={home:ACC.p?misCan()+shopPip():0,params:(ACC.p?shopPip()+giftsN()+achNewN():0)+newsN(),amis:amisN(),combat:soloN()};[['#hpn',ACC.p||NEWS.list?newsN():0],['#hpg',giftsN()]].forEach(([q,n])=>{const x=$(q);if(x){const h=pip(n);if(x.innerHTML!==h)x.innerHTML=h;}});document.querySelectorAll('.bottombar [data-tab]').forEach(b=>{const x=b.querySelector('.navpip');if(x){const h=pip(P[b.dataset.tab]||0);if(x.innerHTML!==h)x.innerHTML=h;}});appBadge(Object.values(P).reduce((t,v)=>t+(+v||0),0));}
   flipAfter(flip0);
   render.hk=hk; if(hsl){const m2=$('.mhand');if(m2)m2.scrollLeft=hsl;} // garde la position de la main entre deux affichages du même tour
@@ -6778,10 +6795,10 @@ function renderFriend(id,bid){const S=FR.st;if(!S)return frLoading('Ami');
     const av=frAvail(v),can=x=>av.some(a=>a.c===x.c&&a.r===!!x.r);
     return `<div class="page ctr bdpage">${navHead('amis',esc(b.name))}<p class="mcap">Classeur de <b>${esc(f.name)}</b> · ${b.cards.length} carte${s_(b.cards.length)}</p>
       ${b.cards.length?`<div class="grid compact dbgrid c3 trgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${b.cards.filter(x=>CARDS[x.c]).map(x=>trTile(x.c,x.r,{act:`frcard:${x.c}:${x.r?1:0}`,tag:can(x)?'<span class="trok">Échangeable</span>':'',dim:!can(x)})).join('')}</div>`:'<p class="muted cap">Classeur vide.</p>'}</div>`;}
-  return `<div class="page ctr frpage">${navHead('amis',esc(f.name))}
+  return `<div class="page ctr frpage">${frBack('back:amis')}
     <div class="box sbox frhead"><span class="frav big">${avatarHTML(f.av)}<i class="frdot ${f.on?'on':''}"></i></span><b class="xo">${esc(f.name)}</b><small>Niveau ${f.lv} · ${frSeen(f)}</small>
       ${v&&(v.badges||[]).some(Boolean)?`<div class="bdgslots fr">${(v.badges||[]).filter(Boolean).map(b=>`<span class="bdgslot on">${achBadge(b.k,b.n)}</span>`).join('')}</div>`:''}
-      <div class="frbtns frib">${frGiftBtn(f)}<button class="fribtn" data-a="trwith:${f.id}" title="Proposer un échange" aria-label="Proposer un échange">${TR_IC}</button><button class="fribtn" data-a="vsinvite:${f.id}" ${f.on?'':'disabled'} title="${f.on?'Défier en Versus':'Hors ligne : défi impossible'}" aria-label="Défier en Versus">${VS_IC}</button></div></div>
+      </div><div class="box sbox fract"><div class="frbtns frib">${frGiftBtn(f)}<button class="fribtn" data-a="trwith:${f.id}" title="Proposer un échange" aria-label="Proposer un échange">${TR_IC}</button><button class="fribtn" data-a="vsinvite:${f.id}" ${f.on?'':'disabled'} title="${f.on?'Défier en Versus':'Hors ligne : défi impossible'}" aria-label="Défier en Versus">${VS_IC}</button></div></div>
     <div class="box sbox"><h3 class="xo">Classeurs</h3>${!v?'<p class="muted cap">Chargement…</p>':v.err?`<p class="accerr">${esc(v.err)}</p>`:(v.binders||[]).length?`<div class="dsgrid gdlist frbdg">${v.binders.map(b=>bdTile(b,`go:amis:amis:${id}:${b.id}`)).join('')}</div>`:'<p class="muted cap">Aucun classeur pour le moment.</p>'}</div>
     <button class="danger xo frdel" data-a="frdelask:${f.id}">Retirer des amis</button>${accMsg()}</div>`;}
 function bdItem(b,act){return `<button class="bditem" data-a="${act}"><span class="bdprev">${b.cards.filter(x=>CARDS[x.c]).slice(0,3).map(x=>`<span class="grid compact c3 bdone"><span class="trt">${cardPrev(x.c,{rev:x.r})}</span></span>`).join('')||'<span class="bdempty"></span>'}</span><span class="bdtx"><b class="xo">${esc(b.name)}</b><small>${b.cards.length} carte${s_(b.cards.length)}</small></span><span class="chev">›</span></button>`;}
@@ -7150,7 +7167,7 @@ function bdItem(b,act){b=bdNorm(b);const first=[].concat(...b.pages).filter(Bool
   return `<button class="bditem" data-a="${act}"><span class="bdprev2"><span class="bdic">${binderVis(b.cos,b.lay)}</span>${first.map(x=>CARDS[x.c]?`<span class="bdone2">${cardPrev(x.c,{rev:x.r})}</span>`:'').join('')}</span>
     <span class="bdtx"><b class="xo">${esc(b.name)}</b><small>${b.pub?BD_GLOBE:BD_LOCK}${bdCards(b)} carte${s_(bdCards(b))}</small></span><span class="chev">›</span></button>`;}
 function bdTile(b,act){b=bdNorm(b);const first=[].concat(...b.pages).filter(Boolean).filter(x=>CARDS[x.c]).slice(0,3),n=bdCards(b);
-  return `<button class="box sbox dsit bditem bdtile" data-a="${act||`go:amis:classeur:${b.id}`}" data-bid="${esc(b.id)}"><b class="gpip bdpub">${b.pub?BD_GLOBE:BD_LOCK}</b><span class="bdtv"><span class="bdtc">${first.map(x=>`<span class="bdtc1">${cardPrev(x.c,{rev:x.r})}</span>`).join('')}</span>${binderVis(b.cos,b.lay)}</span><span class="dt-name xo dsnm">${esc(b.name)}</span><small class="bdtn">${n} carte${s_(n)}</small></button>`;}
+  return `<button class="box sbox dsit bditem bdtile" data-a="${act||`go:amis:classeur:${b.id}`}" data-bid="${esc(b.id)}"><b class="gpip bdpub">${b.pub?BD_GLOBE:BD_LOCK}</b><span class="bdtv"><span class="bdtc">${first.map(x=>`<span class="bdtc1">${cardPrev(x.c,{rev:x.r})}</span>`).join('')}</span>${binderVis(b.cos,b.lay)}</span><span class="dt-name xo dsnm" style="font-size:${b.name.length>12?12.5:b.name.length>9?14.5:17}px">${esc(b.name)}</span><small class="bdtn">${n} carte${s_(n)}</small></button>`;}
 function renderBinders(){const l=myBinders();
   return `<div class="page ctr bdpage">${navHead('amis','Classeurs')}<p class="mcap bdcnt0"><span class="muted">${l.length} / ${bdMax()} classeurs</span></p>
     ${l.length?'':'<p class="muted cap">Crée un classeur pour montrer tes cartes à tes amis, et les cartes que tu recherches.</p>'}<div class="dsgrid gdlist" id="bdlist">${l.map(b=>bdTile(b)).join('')}<button class="box sbox dsit gnew" data-a="bdnew" ${l.length>=bdMax()?'disabled':''} aria-label="Créer un classeur">+</button></div>${accMsg()}</div>`;}
@@ -7289,10 +7306,10 @@ function renderFriend(id,bid){const S=FR.st;if(!S)return frLoading('Ami');
     const b=bdNorm(b0),av=frAvail(v),can=x=>av.some(a=>a.c===x.c&&a.r===!!x.r);
     return `<div class="page ctr bdpage">${navHead('amis',esc(b.name))}<p class="mcap bdsub">Classeur de <b>${esc(f.name)}</b> · ${bdCards(b)} carte${s_(bdCards(b))}</p>
       ${bdViewer(b,{view:v,act:x=>x.x&&can(x)?`frcard:${x.c}:${x.r?1:0}`:`trzoom:${x.c}:${x.r?1:0}`,tag:x=>x.x&&can(x)?'<span class="bdwant bdtrd">À l\'échange</span>':''})}</div>`;}
-  return `<div class="page ctr frpage">${navHead('amis',esc(f.name))}
+  return `<div class="page ctr frpage">${frBack('back:amis')}
     <div class="box sbox frhead"><span class="frav big">${avatarHTML(f.av)}<i class="frdot ${f.on?'on':''}"></i></span><b class="xo">${esc(f.name)}</b><small>Niveau ${f.lv} · ${frSeen(f)}</small>
       ${v&&(v.badges||[]).some(Boolean)?`<div class="bdgslots fr">${(v.badges||[]).filter(Boolean).map(b=>`<span class="bdgslot on">${achBadge(b.k,b.n)}</span>`).join('')}</div>`:''}
-      <div class="frbtns frib">${frGiftBtn(f)}<button class="fribtn" data-a="trwith:${f.id}" title="Proposer un échange" aria-label="Proposer un échange">${TR_IC}</button><button class="fribtn" data-a="vsinvite:${f.id}" ${f.on?'':'disabled'} title="${f.on?'Défier en Versus':'Hors ligne : défi impossible'}" aria-label="Défier en Versus">${VS_IC}</button></div></div>
+      </div><div class="box sbox fract"><div class="frbtns frib">${frGiftBtn(f)}<button class="fribtn" data-a="trwith:${f.id}" title="Proposer un échange" aria-label="Proposer un échange">${TR_IC}</button><button class="fribtn" data-a="vsinvite:${f.id}" ${f.on?'':'disabled'} title="${f.on?'Défier en Versus':'Hors ligne : défi impossible'}" aria-label="Défier en Versus">${VS_IC}</button></div></div>
     <div class="box sbox"><h3 class="xo">Classeurs</h3>${!v?'<p class="muted cap">Chargement…</p>':v.err?`<p class="accerr">${esc(v.err)}</p>`:(v.binders||[]).length?`<div class="dsgrid gdlist frbdg">${v.binders.map(b=>bdTile(b,`go:amis:amis:${id}:${b.id}`)).join('')}</div>`:'<p class="muted cap">Aucun classeur public pour le moment.</p>'}</div>
     <button class="danger xo frdel" data-a="frdelask:${f.id}">Retirer des amis</button>${accMsg()}</div>`;}
 
