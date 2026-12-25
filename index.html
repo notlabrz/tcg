@@ -2564,6 +2564,22 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 .bdtile .bdtc1{width:44px!important;margin-left:-28px!important}.bdtile .bdtc1:first-child{margin-left:0!important}
 .frpage{padding-top:6px}.fract{padding:12px!important}.fract .frbtns{margin-top:0}
 .frpage .frbdg{margin-top:8px}
+.pbox .ptime{font-size:11px!important}
+.trwrap{display:flex;justify-content:center;margin:6px auto 12px}
+.trbox{min-width:0}.trbox .trl{padding:12px 16px 6px!important;gap:3px!important}
+.trbox .trr{padding:14px 16px 8px!important;justify-content:center}
+.trbox .trplus{margin:0;width:28px;height:28px;font-size:20px}
+.trbox .trplus:disabled{background:#4a505c;color:#9aa1ad;box-shadow:none;cursor:default}
+.bdtile .bdtc{left:-10px!important;bottom:4px!important}
+.bdtile .bdtc1{width:34px!important;margin-left:-22px!important}
+.fract{width:max-content;max-width:100%;margin-left:auto!important;margin-right:auto!important;padding:12px 18px!important}
+.frib .frgift i{top:-4px!important;right:-4px!important;bottom:auto!important;width:22px!important;height:22px!important;font-size:12px!important;line-height:22px!important;background:#3fb950!important;color:#fff!important;display:block;text-align:center;box-shadow:0 2px 5px #0008}
+.dchs.on{border-color:var(--tc)!important;box-shadow:0 0 0 2px var(--tc) inset}
+.dgroup h4.xo{margin:8px 0 6px;text-align:center}
+#colgrid [data-a^="cdet:"]{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#colgrid .cqty{display:none}
+#colgrid.showqty .cqty{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:#000c;color:#fff;font:800 15px/1 Inter,system-ui,sans-serif;padding:6px 9px;border-radius:999px;border:1.5px solid #fff6;pointer-events:none}
+.trbox .trics{gap:4px}
 </style>
 </head>
 <body class="booting">
@@ -2589,7 +2605,7 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.5.4';
+const APP_VERSION = 'v3.5.5';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4486,6 +4502,7 @@ function colSorter(){
     rarA:(x,y)=>RAR_ORD.indexOf(x.rar||'C')-RAR_ORD.indexOf(y.rar||'C')||base(x,y)||byStars(x,y),rarD:(x,y)=>RAR_ORD.indexOf(y.rar||'C')-RAR_ORD.indexOf(x.rar||'C')||base(x,y)||byStars(x,y),
     starsD:num('level',-1), starsA:num('level',1),
     atkD:num('atk',-1), atkA:num('atk',1), defD:num('def',-1), defA:num('def',1),
+    qtyD:(x,y)=>ownedQty(y.id)-ownedQty(x.id)||byStars(x,y), qtyA:(x,y)=>ownedQty(x.id)-ownedQty(y.id)||byStars(x,y),
     getD:(x,y)=>cardGotAt(y.id)-cardGotAt(x.id)||byStars(x,y), getA:(x,y)=>cardGotAt(x.id)-cardGotAt(y.id)||byStars(x,y)
   };
   return sorts[f.sort]||sorts.starsA;
@@ -4510,10 +4527,10 @@ function colGridHTML(){
 }
 function colSel(key,label,opts){const f=UI.col;return `<label>${label}<select data-col="${key}">${opts.map(([v,t])=>`<option value="${v}" ${f[key]===v?'selected':''}>${t}</option>`).join('')}</select></label>`;}
 // Tris : [valeur, icône du bouton rond, libellé]
-const COL_SORTS=[['starsA','','Étoiles'],['starsD','','Étoiles'],['getD','','Date d\'obtention'],['getA','','Date d\'obtention'],['typeA','','Type'],['typeD','','Type'],['rarD','','Rareté'],['rarA','','Rareté']];
+const COL_SORTS=[['starsA','','Étoiles'],['starsD','','Étoiles'],['getD','','Date d\'obtention'],['getA','','Date d\'obtention'],['typeA','','Type'],['typeD','','Type'],['rarD','','Rareté'],['rarA','','Rareté'],['qtyD','','Exemplaires'],['qtyA','','Exemplaires']];
 // une entrée par tri ; on retouche la même pour inverser le sens (valeur par défaut = 1re du couple)
 const RAR_ORD=['C','U','R','RR','SR','UR','SSR','HR'];
-const SORT_FAM=[['stars','D'],['get','D'],['type','A'],['rar','D']];
+const SORT_FAM=[['stars','D'],['get','D'],['type','A'],['rar','D'],['qty','D']];
 function sortFab(){
   const cur=COL_SORTS.find(x=>x[0]===UI.col.sort)||COL_SORTS[0];
   const menu=UI.sortOpen?`<div class="sortbg" data-a="sortmenu"></div><div class="sortmenu">${SORT_FAM.map(([f,d])=>{const on=UI.col.sort.startsWith(f)&&COL_SORTS.some(x=>x[0]===UI.col.sort),v=on?UI.col.sort:f+d,l=(COL_SORTS.find(x=>x[0]===v)||[])[2];return `<button class="${on?'on':''}" data-a="sortset:${f}" aria-label="${l}">${l}<span class="sic"><i class="sico s-${v}"></i></span></button>`;}).join('')}</div>`:'';
@@ -5482,6 +5499,16 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
   tqStep(d);const go=()=>{k++;if(!tqStep(d))return tqStop();TQH.t=setTimeout(go,k<4?220:k<10?120:k<20?65:35);};TQH.t=setTimeout(go,420);});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,e=>{if(TQH.t)tqStop();},true));
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tsb[data-tq]');if(b&&e.detail===0){tqStep(+b.dataset.tq);render();}});
+
+// Collection (vue normale) : appui long sur une carte = nombre d'exemplaires sur toutes les cartes, tant qu'on reste appuyé
+const QTYL={t:null,on:false,x:0,y:0,skip:false};
+function qtyShow(){const g=$('#colgrid');if(!g)return;g.querySelectorAll('[data-a^="cdet:"]').forEach(el=>{if(el.querySelector(':scope>.cqty'))return;const id=el.dataset.a.slice(5),n=ownedQty(id);el.insertAdjacentHTML('beforeend',`<b class="cqty">×${n}</b>`);});g.classList.add('showqty');QTYL.on=true;QTYL.skip=true;}
+function qtyHide(){clearTimeout(QTYL.t);QTYL.t=null;if(!QTYL.on)return;QTYL.on=false;const g=$('#colgrid');if(g)g.classList.remove('showqty');setTimeout(()=>{QTYL.skip=false;},350);}
+document.addEventListener('pointerdown',e=>{if(UI.tab!=='cartes'||UI.colext)return;const c=e.target.closest&&e.target.closest('#colgrid [data-a^="cdet:"]');if(!c)return;QTYL.x=e.clientX;QTYL.y=e.clientY;clearTimeout(QTYL.t);QTYL.t=setTimeout(qtyShow,380);},true);
+document.addEventListener('pointermove',e=>{if(QTYL.t&&!QTYL.on&&Math.hypot(e.clientX-QTYL.x,e.clientY-QTYL.y)>8){clearTimeout(QTYL.t);QTYL.t=null;}},true);
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,qtyHide,true));
+window.addEventListener('click',e=>{if(QTYL.skip&&e.target.closest&&e.target.closest('#colgrid')){e.stopPropagation();e.preventDefault();QTYL.skip=false;}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#colgrid'))e.preventDefault();});
 function cosZoomHTML(){const z=UI.cosZoom;if(!z)return '';
   if(z.cat==='card'&&C(z.k))return cardView(z.k,'','coszoom');
   if(z.cat==='pk'){const x=SHOP_PK.find(y=>y.k===z.k);if(x)return `<div class="modal-bg evz cosz" data-a="coszoom"><div class="evzin"><img class="pkzimg" src="${x.img}" alt=""><div class="evzn xo">${esc(x.n)}</div><small>${x.tok} jetons booster</small></div></div>`;}
@@ -5507,7 +5534,7 @@ function shopSub(){const l=shopTab()==='ev'?['promo','acc']:['gen','acc'];return
 function deckPageHTML(vk,tab){const P=ACC.p,own=P&&ownsDeck(vk);let btn='';
   if(tab==='params'){const ok=P.coins>=ECO.deckPrice,ask=UI.buyAsk===vk;
     btn=own?'<p class="muted cap">Déjà possédé</p>':`<button class="${ask?'danger':ok?'primary':'off'} xo shopbig" data-a="buydeck:${vk}" ${ok?'':'disabled'}>${ask?'Confirmer l\'achat':`Acheter · ${ECO.deckPrice} ${COIN}`}</button>`;}
-  else if(P&&!own) btn=`<button class="primary xo shopbig dkshopb" data-a="go:params:shop:${vk}">Acheter<small>dans la boutique</small></button>`;
+  else if(P&&!own) btn=`<button class="primary xo shopbig dkshopb" data-a="shopdecks">Acheter<small>dans la boutique</small></button>`;
   return `<div class="page ctr shopdkpg"><div class="ptop"><h2 style="color:${deckColor(vk)}">${deckLabel(vk)}</h2>${tab==='params'?`<div class="right wallet">${COIN} <b>${P.coins}</b></div>`:''}</div><button class="backbtn" data-a="back:${tab}"><span class="bchev">‹</span> Retour</button>
       <div class="box sbox dkicbox"><h3 class="xo dkct">Contient</h3><div class="dkcont"><button class="dkicbig" data-a="cosz:deck~${vk}" aria-label="Voir en grand">${deckIcon(vk)}</button>${DECK_DX[vk]?`<div class="dkxc"><span class="dkxl">Carte exclusive</span><button class="dkxcard" data-a="cosz:card~${DECK_DX[vk]}" aria-label="Voir la carte exclusive">${cardArt(DECK_DX[vk],{})}</button></div>`:''}</div>${deckIdHTML(vk,true).replace('<div class="box sbox dkacc">','<div class="dkacc dkaccin">')}</div>${deckCompoHTML(vk)}${accMsg()}${btn?`<div class="dkbuyfl">${btn}</div>`:''}</div>`;}
 // decks de série rangés par extension
@@ -5776,10 +5803,12 @@ function nameField(i){
 function resolveDeck(i){const o=playDecks();return UI.rand[i]?o[Math.floor(Math.random()*o.length)]:UI.pick[i];}
 function deckChooser(i){
   const cur=UI.rand[i]?null:UI.pick[i], base=UI.nav.combat.join(':');
-  const mine=ACC.p?myCustomKeys().filter(deckPlayable):[];
-  const tiles=(mine.length?`<div class="dgroup"><h3 class="xo grp">Mes decks</h3><div class="dtiles">${mine.map(k=>deckTile(k,`go:combat:${base}:${k}`,k===cur)).join('')}</div></div>`:'')
-    +DECK_GROUPS.map(([g,t])=>`<div class="dgroup"><h3 class="xo grp">${t}</h3><div class="dtiles">${DECK_ORDER.filter(k=>DECKS[k].group===g).map(k=>deckTile(k,`go:combat:${base}:${k}`,k===cur)).join('')}</div></div>`).join('');
-  return `<div class="page ctr">${navHead('combat','Choix du deck')}<p class="muted" style="margin-top:0">Touchez un deck pour voir sa composition et le choisir.</p>${tiles}
+  const mine=ACC.p?myCustomKeys().filter(deckPlayable):[],own=ownedDecks();
+  const tile=k=>{const nm=DECKS[k].name,fs=nm.length>13?13:nm.length>11?14.5:16;return `<button class="box sbox dsit dchs ${k===cur?'on':''}" style="--tc:${deckColor(k)}" data-a="go:combat:${base}:${k}"><span class="dsic">${deckIcon(k)}</span><span class="dt-name xo dsnm" style="font-size:${fs}px">${esc(nm)}</span></button>`;};
+  const sec=(t,l)=>`<div class="dgroup"><h3 class="xo grp">${t}</h3>${l}</div>`;
+  const ser=SERIES.slice().reverse().map(se=>{const l=own.filter(k=>deckSer(k)===se.k);return l.length?`${SER_LOGO[se.k]?`<img class="serlogo dserlogo" src="${SER_LOGO[se.k]}" alt="${esc(se.name)}">`:`<h4 class="xo">${esc(se.name)}</h4>`}<div class="dsgrid">${l.map(tile).join('')}</div>`:'';}).join('');
+  const tiles=(mine.length?sec('Mes decks',`<div class="dsgrid">${mine.map(tile).join('')}</div>`):'')+(ser?sec('Decks de série',ser):'');
+  return `<div class="page ctr">${navHead('combat','Choix du deck')}<p class="muted" style="margin-top:0">Touche un deck pour voir sa composition et le choisir.</p>${tiles||'<p class="muted cap">Aucun deck disponible.</p>'}
 </div>`;
 }
 function deckPick(i,withRandom){
@@ -5813,16 +5842,16 @@ function renderSetup(){
   }
   const path=nav.join('/');
   if(path==='') return `<div class="page ctr vcenter"><h2 class="ptitle">Match</h2>${err}${imenu([['go:combat:solo','solo','Solo',false,pip(soloN())],['go:combat:versus','versus','Versus']])}${reg}</div>`;
-  if(path==='versus') return `<div class="page ctr vcenter">${navHead('combat','Versus')}${err}${imenu([['go:combat:versus:amis','nentreamis','Entre amis'],['go:combat:versus:prive','nprive','Privé'],['','nclasse','Classé',true],['go:combat:versus:alea','naleatoire','Aléatoire']])}</div>`;
+  if(path==='versus') return `<div class="page ctr vcenter">${navHead('combat','Versus')}${err}${imenu([['go:combat:versus:amis','nentreamis','Entre amis'],['','nclasse','Classé',true],['go:combat:versus:alea','naleatoire','Aléatoire']])}</div>`;
   if(path==='versus/amis') return renderVsFriends();
   if(path==='versus/amis/defi'){if(!UI.inviteTo)return renderVsFriends();
     return `<div class="page ctr">${navHead('combat','Défier '+UI.inviteTo.name)}${err}
       <div class="box sbox"><h3 class="xo">Paramètres du match</h3>${modeChips()}</div>
-      <div class="box sbox"><h3 class="xo">Votre deck</h3>${nameField(0)}${deckChoice(0)}</div>
+      <div class="box sbox"><h3 class="xo">Ton deck</h3>${nameField(0)}${deckChoice(0)}</div>
       <div class="setact"><button class="primary xo" data-a="chalsend">Envoyer la demande de match</button></div></div>`;}
   if(path==='versus/amis/accepter'){if(!CHIN)return renderVsFriends();
     return `<div class="page ctr">${navHead('combat','Défi de '+CHIN.name)}${err}
-      <div class="box sbox"><h3 class="xo">Votre deck</h3>${nameField(0)}${deckChoice(0)}</div>
+      <div class="box sbox"><h3 class="xo">Ton deck</h3>${nameField(0)}${deckChoice(0)}</div>
       <div class="setact"><button class="primary xo" data-a="chaljoin">Rejoindre le match</button></div></div>`;}
   if(path==='versus/alea') return renderAlea();
   if(path==='versus/prive') return `<div class="page ctr vcenter">${navHead('combat','Privé')}${err}${imenu([['go:combat:versus:prive:creer','creer','Créer'],['go:combat:versus:prive:rejoindre','rejoindre','Rejoindre']])}</div>`;
@@ -5831,13 +5860,13 @@ function renderSetup(){
     return `<div class="page ctr">${navHead('combat','Créer un match')}${err}
       ${UI.inviteTo?`<div class="box sbox vsinv"><p>Défi pour <b>${esc(UI.inviteTo.name)}</b> : l'invitation lui est envoyée dès que le match est créé.</p><button class="ghost" data-a="vsinvitex">Annuler le défi</button></div>`:''}
       <div class="box sbox"><h3 class="xo">Paramètres du match</h3>${modeChips()}</div>
-      <div class="box sbox"><h3 class="xo">Votre deck</h3>${nameField(0)}${deckChoice(0)}</div>
+      <div class="box sbox"><h3 class="xo">Ton deck</h3>${nameField(0)}${deckChoice(0)}</div>
       <div class="setact"><button class="primary xo" data-a="nethost">Créer le match et obtenir le code</button>
       ${saved?`<button class="xo" data-a="netresume">Reprendre le match en cours (code ${esc(saved.code)})</button>`:''}</div>
       <p class="muted snote">Votre appareil sera l'hôte du match : il doit rester ouvert pendant tout le match.</p></div>`;
   }
   if(path==='versus/prive/rejoindre') return `<div class="page ctr">${navHead('combat','Rejoindre un match')}${err}
-      <div class="box sbox"><h3 class="xo">Votre deck</h3>${nameField(0)}${deckChoice(0)}</div>
+      <div class="box sbox"><h3 class="xo">Ton deck</h3>${nameField(0)}${deckChoice(0)}</div>
       <div class="box sbox"><h3 class="xo">Code du match</h3>
         <input id="netcode" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(UI.joinCode||'')}">
         <div class="setact" style="margin-top:14px"><button class="primary xo" data-a="netjoin">Rejoindre le match</button></div></div></div>`;
@@ -6786,7 +6815,7 @@ function renderFriends(){const S=FR.st;if(!S)return frLoading('Amis');
     <div class="box sbox"><h3 class="xo">Ajouter un ami</h3><div class="fradd"><input id="frname" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="Nom du joueur" value="${esc(UI.frName||'')}"><button class="primary xo" data-a="fradd">Ajouter</button></div></div>
     ${S.inc.length?`<div class="box sbox"><h3 class="xo">Demandes reçues</h3>${S.inc.map(f=>row(f,`<span class="frbt"><button class="primary xo" data-a="frans:${f.id}:1">Accepter</button><button class="ghost" data-a="frans:${f.id}:0">Refuser</button></span>`)).join('')}</div>`:''}
     ${S.out.length?`<div class="box sbox"><h3 class="xo">Demandes envoyées</h3>${S.out.map(f=>row(f,`<span class="frbt"><small class="muted">En attente</small><button class="ghost" data-a="frans:${f.id}:0">Annuler</button></span>`)).join('')}</div>`:''}
-    <div class="box sbox"><h3 class="xo">Mes amis (${S.friends.length})</h3>${S.friends.length?S.friends.slice().sort((a,b)=>(b.on-a.on)||a.name.localeCompare(b.name)).map(f=>`<button class="frlink" data-a="go:amis:amis:${f.id}">${row(f,'<span class="chev">›</span>',f.on)}</button>`).join(''):'<p class="muted cap">Ajoute un ami avec son nom de joueur. Une fois qu\'il accepte, vous pourrez faire des échanges.</p>'}</div>
+    <div class="box sbox"><h3 class="xo">Liste d'amis (${S.friends.length})</h3>${S.friends.length?S.friends.slice().sort((a,b)=>(b.on-a.on)||a.name.localeCompare(b.name)).map(f=>`<button class="frlink" data-a="go:amis:amis:${f.id}">${row(f,'<span class="chev">›</span>',f.on)}</button>`).join(''):'<p class="muted cap">Ajoute un ami avec son nom de joueur. Une fois qu\'il accepte, vous pourrez faire des échanges.</p>'}</div>
     ${accMsg()}</div>`;}
 function renderFriend(id,bid){const S=FR.st;if(!S)return frLoading('Ami');
   const f=S.friends.find(x=>x.id===id);if(!f)return `<div class="page ctr">${navHead('amis','Ami')}<p class="muted cap">Vous n'êtes plus amis.</p></div>`;
@@ -7064,7 +7093,7 @@ function renderAlea(){
   fixPicks();
   return `<div class="page ctr">${navHead('combat','Aléatoire')}
     <div class="box sbox"><h3 class="xo">Paramètres du match</h3>${modeChips()}</div>
-    <div class="box sbox"><h3 class="xo">Votre deck</h3>${nameField(0)}${deckChoice(0)}</div>
+    <div class="box sbox"><h3 class="xo">Ton deck</h3>${nameField(0)}${deckChoice(0)}</div>
     <div class="setact"><button class="primary xo" data-a="mmstart">Rechercher un adversaire</button></div>
     <p class="muted snote">Tu entres dans la salle d'attente : dès qu'un autre joueur y arrive, le match commence.</p></div>`;}
 
@@ -7094,7 +7123,7 @@ function frGiftBtn(f,big){const st=f.gs,t=st==='wait'?'En attente : ton ami n\'a
     :`<button class="frgift ${st?'off':''}" data-a="frgift:${f.id}" ${st?'disabled':''} title="${t}" aria-label="${t}">${GIFT_IC}${st?'<i>✓</i>':''}</button>`;}
 function renderFriends(){const S=FR.st;if(!S)return frLoading('Amis');
   const tab=['list','inc','out','add'].includes(UI.frTab)?UI.frTab:'list';
-  const tabs=`<div class="shoptabs frtabs" role="tablist">${[['list','Mes amis',S.friends.length?0:0],['inc','Reçues',S.inc.length],['out','Envoyées',0],['add','Ajouter',0]].map(([k,n,c])=>`<button role="tab" class="xo ${tab===k?'on':''}" data-a="frtab:${k}" aria-label="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${FR_IC[k]}</svg><small>${n}</small>${pip(c)}</button>`).join('')}</div>`;
+  const tabs=`<div class="shoptabs frtabs" role="tablist">${[['list','Liste d\'amis',S.friends.length?0:0],['inc','Reçues',S.inc.length],['out','Envoyées',0],['add','Ajouter',0]].map(([k,n,c])=>`<button role="tab" class="xo ${tab===k?'on':''}" data-a="frtab:${k}" aria-label="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${FR_IC[k]}</svg><small>${n}</small>${pip(c)}</button>`).join('')}</div>`;
   let body='';
   if(tab==='list') body=`<div class="box sbox">${S.friends.length?S.friends.slice().sort((a,b)=>(b.on-a.on)||a.name.localeCompare(b.name)).map(f=>`<div class="frlink" role="button" data-a="go:amis:amis:${f.id}">${frRow(f,frGiftBtn(f)+'<span class="chev">›</span>',f.on)}</div>`).join(''):'<p class="muted cap">Pas encore d\'amis : ajoute-en depuis l\'onglet « Ajouter ».</p>'}</div>`;
   else if(tab==='inc') body=`<div class="box sbox">${S.inc.length?S.inc.map(f=>frRow(f,`<span class="frbt"><button class="primary xo" data-a="frans:${f.id}:1">Accepter</button><button class="ghost" data-a="frans:${f.id}:0">Refuser</button></span>`)).join(''):'<p class="muted cap">Aucune demande reçue.</p>'}</div>`;
@@ -7119,9 +7148,10 @@ function trState(){const p=ACC.p;if(!p)return {avail:0,next:null};const at=new D
 const VS_IC='<b class="xo vsic">VS</b>';
 const TR_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>';
 const ARCH_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg>';
-function trStockHTML(){const st=trState();
-  return `<div class="trstock"><button class="infob" data-a="infopop:trades" aria-label="Informations">i</button><div class="trics">${Array.from({length:TRS.max},(_,i)=>`<i class="tric ${i<st.avail?'':'used'}">${TR_IC}</i>`).join('')}${st.avail<TRS.max?`<button class="trplus" data-a="trrefask" aria-label="Recharger les échanges">+</button>`:''}</div>
-    <p class="ptime mono" id="trtime">${st.next?fmtLeft(st.next-Date.now()):'Réserve pleine'}</p></div>`;}
+function trStockHTML(){const st=trState(),full=st.avail>=TRS.max;
+  return `<div class="trwrap"><div class="pbox trbox"><div class="pfree trl"><div class="trics">${Array.from({length:TRS.max},(_,i)=>`<i class="tric ${i<st.avail?'':'used'}">${TR_IC}</i>`).join('')}</div>
+    <p class="ptime mono" id="trtime">${st.next?fmtLeft(st.next-Date.now()):'Réserve pleine'}</p></div>
+    <div class="ptok trr"><button class="infob" data-a="infopop:trades" aria-label="Informations">i</button><button class="trplus" data-a="trrefask" ${full?'disabled':''} aria-label="Recharger les échanges">+</button></div></div></div>`;}
 function trRefillHTML(){const st=trState(),miss=TRS.max-st.avail;UI.trQ=Math.max(1,Math.min(miss,UI.trQ||miss));const n=UI.trQ,cost=n*TRS.price,ok=ACC.p&&ACC.p.coins>=cost;
   return `<div class="modal-bg" data-a="trrefno"><div class="modal qmodal trrefm" data-a="nop"><h3 class="xo">Recharger les échanges</h3>
     <div class="trfq"><button class="trqb" data-a="trq:-1" ${n<=1?'disabled':''} aria-label="Moins">−</button><span class="trqn"><b>${n}</b> ${TR_IC}</span><button class="trqb" data-a="trq:1" ${n>=miss?'disabled':''} aria-label="Plus">+</button></div>
