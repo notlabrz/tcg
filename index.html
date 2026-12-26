@@ -2613,6 +2613,8 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 #tuto .tuchat.pop{animation:tupop .22s ease-out}
 @keyframes tupop{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
 #tuto .tuchat{left:0!important;right:0!important;width:calc(100% - 24px);box-sizing:border-box}
+#tuto .tutx,#tuto .tunx{text-align:center}
+#tuto.nodim{background:none!important}#tuto.nodim .tuhole{display:none!important}
 </style>
 </head>
 <body class="booting">
@@ -2638,7 +2640,7 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.6.0';
+const APP_VERSION = 'v3.7.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5646,33 +5648,73 @@ const PACK={max:5,every:3600e3,tokens:20,tokenPrice:5};
    need/back : si l'état attendu n'existe plus (app rechargée, écran fermé…), on va à l'étape back */
 const TUTO_END=1000;
 const TUTO=[
- {id:'hello',cp:1,go:()=>tuHome(),txt:'Bienvenue dans <b>DC TCG</b> ! Je vais te faire découvrir le jeu, étape par étape.'},
- {txt:'Pour passer au message suivant, touche simplement cette bulle.'},
+ {id:'hello',cp:1,go:()=>tuHome(),txt:'Bienvenue dans <b>DC TCG</b> ! Comme tu es un nouveau joueur, je vais te faire découvrir l\'interface.'},
  {sel:'#ptimer .pfree',txt:'Voici ta <b>réserve de boosters</b> gratuits.'},
  {sel:'#ptimer .pfree',txt:`Elle se recharge toute seule : <b>1 booster gratuit toutes les heures</b>, jusqu'à ${PACK.max} en réserve. Quand elle est pleine, elle ne se recharge plus : pense à l'utiliser !`},
  {sel:'#ptimer .ptok',txt:`À côté, tes <b>jetons booster</b>. Avec ${PACK.tokens} jetons, tu ouvres un booster en plus de ta réserve. Tu en gagnes en jouant, et tu peux en acheter dans la boutique.`},
- {sel:'.hpacks',txt:'Voici les boosters des dernières extensions. Chaque booster contient <b>5 cartes</b>.'},
- {id:'pick',cp:1,go:()=>tuHome(),sel:'.hpacks',act:'click',skip:()=>!canOpen(),skipTo:'coll',done:()=>UI.packAsk||!!UI.pack,txt:'Ta réserve est pleine : <b>touche un booster</b> pour l\'ouvrir gratuitement !'},
- {sel:'#modal .pkaskin',act:'in',need:()=>UI.packAsk||UI.packOpening||!!UI.pack,back:'pick',done:()=>!!UI.pack,txt:'Pour l\'ouvrir, <b>fais glisser ton doigt sur le haut du booster</b> pour le déchirer, ou touche le bouton <b>Ouvrir</b>.'},
+ {sel:'.hpacks',pad:16,txt:'Voici les boosters des dernières extensions. Chaque booster contient <b>5 cartes</b>.'},
+ {id:'pick',cp:1,go:()=>tuHome(),sel:'.hpacks',hide:1,act:'click',skip:()=>!canOpen(),skipTo:'coll',done:()=>UI.packAsk||!!UI.pack,txt:'Ta réserve est pleine : <b>touche un booster</b> pour l\'ouvrir gratuitement !'},
+ {sel:'#modal .pkaskin',hide:1,pos:'bottom',act:'in',need:()=>UI.packAsk||UI.packOpening||!!UI.pack,back:'pick',done:()=>!!UI.pack,txt:'Pour l\'ouvrir, <b>fais glisser ton doigt sur le haut du booster</b> pour le déchirer, ou touche le bouton <b>Ouvrir</b>.'},
  {id:'reveal',cp:1,sel:'#modal .pkbg',act:'in',need:()=>!!UI.pack,back:'coll',done:()=>!!UI.pack&&UI.pack.i>=UI.pack.cards.length&&!UI.pkZoom,txt:'Touche la carte (ou fais-la glisser sur le côté) pour découvrir la suivante.'},
- {sel:'#modal .pkgrid',need:()=>!!UI.pack,back:'coll',txt:'Voici le résumé de ton booster. Le badge <b>Nouveau</b> montre les cartes que tu n\'avais pas encore.'},
+ {sel:'#modal .pkgrid',hide:1,need:()=>!!UI.pack,back:'coll',txt:'Voici le résumé de ton booster. Le badge <b>Nouveau</b> montre les cartes que tu n\'avais pas encore.'},
  {sel:'#modal [data-a="packdone"]',act:'click',need:()=>!!UI.pack,back:'coll',done:()=>!UI.pack&&!UI.packAsk,txt:'Touche <b>Retour à home</b> pour continuer.'},
- {id:'coll',cp:1,go:()=>{UI.pack=null;UI.packs=null;UI.packAsk=false;UI.cdet=null;},sel:'nav [data-tab="cartes"]',act:'click',done:()=>UI.tab==='cartes',txt:'Tes nouvelles cartes sont rangées dans ta collection. Touche l\'onglet <b>Collection</b>.'},
- {go:()=>tuColl(),sel:'#colgrid',txt:'Voici ta <b>collection</b> : toutes les cartes que tu possèdes.'},
- {go:()=>tuColl(),sel:'.colbar',txt:'Ici, tu peux <b>chercher une carte</b> par son nom, ou utiliser les <b>filtres</b> (rareté, type, étoiles…).'},
- {go:()=>tuColl(),sel:'.dbcols',txt:'Choisis combien de cartes afficher par ligne.'},
- {go:()=>tuColl(),sel:'.sortfab',txt:'Ce bouton change l\'ordre des cartes : étoiles, date d\'obtention, type, rareté ou nombre d\'exemplaires.'},
- {go:()=>tuColl(),sel:'.extsw',txt:'La <b>vue extension</b> montre toutes les cartes de chaque série, même celles que tu n\'as pas encore : pratique pour suivre ta progression.'},
- {go:()=>tuColl(),txt:'Astuce : dans ta collection, <b>reste appuyé sur une carte</b> pour voir le nombre d\'exemplaires de toutes tes cartes.'},
+ {id:'coll',cp:1,go:()=>{UI.pack=null;UI.packs=null;UI.packAsk=false;UI.cdet=null;},sel:'nav [data-tab="cartes"]',pos:'bottom',act:'click',done:()=>UI.tab==='cartes',txt:'Tes nouvelles cartes sont rangées dans ta collection. Touche l\'onglet <b>Collection</b>.'},
+ {go:()=>tuColl(),sel:'#colgrid',hide:1,pos:'bottom',ns:1,txt:'Voici ta <b>collection</b> : ce sont toutes les cartes que tu possèdes.'},
+ {go:()=>tuColl(),sel:'.colbar',ns:1,txt:'Ici, tu peux <b>chercher une carte</b> par son nom ou utiliser les <b>filtres</b>.'},
+ {go:()=>tuColl(),sel:'.dbcols',ns:1,txt:'Ici, tu choisis combien de cartes afficher par ligne.'},
+ {go:()=>tuColl(),sel:'.sortfab',ns:1,txt:'Ici, tu choisis l\'ordre d\'affichage des cartes.'},
+ {go:()=>tuColl(),sel:'.extsw',ns:1,txt:'La <b>vue extension</b> montre toutes les cartes de chaque série, même celles que tu n\'as pas encore : pratique pour suivre ta progression.'},
+ {go:()=>tuColl(),ns:1,txt:'Astuce : dans ta collection, <b>reste appuyé sur une carte</b> pour voir le nombre d\'exemplaires de toutes tes cartes.'},
  {id:'card',cp:1,go:()=>tuColl(),sel:'#colgrid [data-a^="cdet:"]',act:'click',done:()=>!!UI.cdet,txt:'<b>Touche une carte</b> pour voir son détail.'},
- {sel:'.cdstage',need:()=>!!UI.cdet,back:'card',txt:'La voici en grand ! Fais glisser ton doigt dessus pour la faire bouger. Le chiffre en haut montre combien d\'exemplaires tu en as.'},
- {sel:['.cdname','.cdser'],need:()=>!!UI.cdet,back:'card',txt:'En dessous : son nom, sa rareté, son extension et son numéro dans la série.'},
- {sel:'.cdpage .cdbox:not(.cdser)',scroll:1,need:()=>!!UI.cdet,back:'card',txt:'Et ici, ses <b>attaques</b> (ou son effet) puis ses statistiques : tout ce qu\'il faut savoir avant de la jouer.'},
- {sel:'.cdpage .backbtn',act:'click',need:()=>!!UI.cdet,back:'card',done:()=>!UI.cdet,txt:'Touche <b>Retour</b> pour revenir à ta collection.'},
- {id:'end',cp:1,go:()=>{UI.cdet=null;},txt:'Bravo, tu connais maintenant les boosters et ta collection ! La suite du didacticiel (decks, boutique, amis, match…) arrive dans une prochaine mise à jour. En attendant, tu es libre !',last:1},
+ {sel:'.cdstage',hide:1,ns:1,top:1,need:()=>!!UI.cdet,back:'card',txt:'La voici en grand ! Fais glisser ton doigt dessus pour la faire bouger. Le chiffre en haut montre combien d\'exemplaires tu en as.'},
+ {sel:['.cdname','.cdser'],scroll:1,ns:1,need:()=>!!UI.cdet,back:'card',txt:'En dessous : son nom, sa rareté, son extension et son numéro dans la série.'},
+ {sel:'.cdpage .cdbox:not(.cdser)',scroll:1,ns:1,need:()=>!!UI.cdet,back:'card',txt:'Et ici, ses <b>attaques</b> (ou son effet) puis ses statistiques : tout ce qu\'il faut savoir avant de la jouer.'},
+ {sel:'.cdpage .backbtn',act:'click',ns:1,need:()=>!!UI.cdet,back:'card',done:()=>!UI.cdet,txt:'Touche <b>Retour</b> pour revenir à ta collection.'},
+ // ---- Decks
+ {id:'decks',cp:1,go:()=>tuColl(),sel:'.ptop [data-a="go:cartes:decks"]',act:'click',ns:1,done:()=>UI.tab==='cartes'&&UI.nav.cartes[0]==='decks',txt:'Passons à tes decks : touche <b>Decks</b>.'},
+ {go:()=>tuGo('cartes',['decks']),sel:'.imenu .b-mesdecks',ns:1,txt:'<b>Mes decks</b> : les decks que tu crées toi-même avec les cartes de ta collection.'},
+ {go:()=>tuGo('cartes',['decks']),sel:'.imenu .b-precon',ns:1,txt:'<b>Decks de série</b> : des decks déjà prêts à jouer, que tu peux acheter dans la boutique.'},
+ {go:()=>tuGo('cartes',['decks']),sel:'.imenu .b-mesdecks',act:'click',ns:1,done:()=>UI.nav.cartes[1]==='mes',txt:'Touche <b>Mes decks</b>.'},
+ {go:()=>tuGo('cartes',['decks','mes']),sel:'#dklist .gnew',ns:1,txt:`Touche <b>+</b> pour créer ton propre deck de ${CUSTOM_SIZE} cartes, avec les cartes de ta collection. Tu pourras le faire plus tard, quand tu auras assez de cartes !`},
+ {go:()=>tuGo('cartes',['decks','mes']),txt:'Un deck personnalisé a besoin d\'au moins un combattant ✯ pour pouvoir choisir ton champion. S\'il lui manque des cartes, il est marqué <b>Indisponible</b>.',ns:1},
+ {go:()=>tuGo('cartes',['decks','mes']),sel:'.backbtn',act:'click',ns:1,done:()=>UI.nav.cartes.length===1,txt:'Touche <b>Retour</b>.'},
+ {go:()=>tuGo('cartes',['decks']),sel:'.imenu .b-precon',act:'click',ns:1,done:()=>UI.nav.cartes[1]==='pre',txt:'Maintenant, touche <b>Decks de série</b>.'},
+ {go:()=>tuGo('cartes',['decks','pre']),sel:'.dgroup.dfg',ns:1,txt:'Voici les decks de série, rangés par extension. Ceux que tu n\'as pas encore sont <b>grisés</b>.'},
+ {id:'pickdeck',cp:1,go:()=>{tuGo('cartes',['decks','pre']);tuGift('deck');},skip:()=>ownsDeck('vague')&&ownsDeck('seve'),skipTo:'shopinfo',
+   sel:()=>['vague','seve'].filter(k=>!ownsDeck(k)).map(k=>`.dsit2:has([data-a="go:cartes:decks:pre:${k}"])`),act:'click',ns:1,scroll:1,
+   done:()=>{const n=UI.nav.cartes;if(n[1]==='pre'&&['vague','seve'].includes(n[2])){UI.tuDeck=n[2];return true;}return false;},
+   txt:`Pour bien commencer, je t'offre <b>${ECO.deckPrice} pièces</b> pour acheter ton premier deck ! Choisis le deck <b>Vague</b> ou le deck <b>Sève</b>.`},
+ {sel:'.dkicbox',need:()=>UI.tab==='cartes'&&!!DECKS[UI.nav.cartes[2]],back:'pickdeck',txt:'Voici tout ce que contient le deck : sa deck box, une <b>carte exclusive</b> et ses accessoires (sleeves, pièce, tapis). En dessous, la liste de ses cartes.'},
+ {sel:'.dkshopb',act:'click',need:()=>UI.tab==='cartes'||UI.tab==='params',back:'pickdeck',done:()=>UI.tab==='params'&&UI.nav.params[0]==='shop',txt:'Touche <b>Acheter dans la boutique</b>.'},
+ {id:'buy',cp:1,go:()=>{tuShop();setTimeout(()=>{const e=document.getElementById('shopdecks');if(e)e.scrollIntoView({block:'center'});},80);},skip:()=>ownsDeck('vague')||ownsDeck('seve'),skipTo:'shopinfo',
+   sel:()=>{const l=UI.tuDeck?[UI.tuDeck]:['vague','seve'];return l.map(k=>`#shopdecks [data-a="buydeck:${k}"]`);},act:'click',ns:1,done:()=>ownsDeck('vague')||ownsDeck('seve'),
+   txt:'Te voici dans la <b>boutique</b>. Touche le prix du deck, puis <b>Confirmer</b> pour l\'acheter.'},
+ {id:'shopinfo',cp:1,go:()=>{tuShop();window.scrollTo(0,0);},sel:'.wallet',ns:1,txt:'Bravo, le deck est à toi ! Tes <b>pièces</b> s\'affichent ici. Tu en gagnes avec les matchs, les missions et les cadeaux.'},
+ {go:()=>{tuShop();window.scrollTo(0,0);},sel:'.shopnav',ns:1,txt:'La boutique a plusieurs onglets : <b>Permanent</b> (toujours disponible) et <b>Événement</b> (offres limitées pendant les événements). Les <b>Accessoires</b> (sleeves, pièces, tapis, classeurs) servent à personnaliser tes decks et tes classeurs.'},
+ {go:()=>tuShop(),sel:'.dgroup.nobox',scroll:1,ns:1,txt:'Chaque jour, récupère ici ton <b>cadeau quotidien</b> gratuit.'},
+ {go:()=>tuShop(),sel:'.tokgrp',scroll:1,ns:1,txt:'Ici, tu achètes des <b>jetons booster</b> avec tes pièces, pour ouvrir plus de boosters.'},
+ // ---- Social
+ {id:'social',cp:1,go:()=>{tuShop();},sel:'nav [data-tab="amis"]',pos:'bottom',act:'click',done:()=>UI.tab==='amis',txt:'Allons voir l\'onglet <b>Social</b> : touche-le.'},
+ {go:()=>tuGo('amis',[]),sel:'.imenu',hide:1,ns:1,txt:'Dans <b>Social</b>, tu retrouves tes échanges, tes amis et tes classeurs.'},
+ {go:()=>tuGo('amis',[]),sel:'.imenu [data-a="go:amis:classeur"]',act:'click',ns:1,done:()=>UI.nav.amis[0]==='classeur',txt:'Touche <b>Classeur</b>.'},
+ {go:()=>tuGo('amis',['classeur']),sel:'#bdlist .gnew',ns:1,txt:'Les <b>classeurs</b> servent à exposer tes plus belles cartes et à montrer celles que tu recherches. Touche <b>+</b> pour en créer un (plus tard) : tu choisis sa taille, sa couleur, et s\'il est public ou privé.'},
+ {go:()=>tuGo('amis',['classeur']),sel:'.backbtn',act:'click',ns:1,done:()=>!UI.nav.amis.length,txt:'Touche <b>Retour</b>.'},
+ {go:()=>tuGo('amis',[]),sel:'.imenu [data-a="go:amis:amis"]',act:'click',ns:1,done:()=>UI.nav.amis[0]==='amis',txt:'Touche <b>Amis</b>.'},
+ {go:()=>{tuGo('amis',['amis']);UI.frTab='list';},sel:'.frtabs [data-a="frtab:list"]',ns:1,txt:'Ici, la <b>liste de tes amis</b>. Sur leur profil, tu pourras leur envoyer <b>un cadeau par jour</b>, leur proposer un <b>échange</b> ou les <b>défier</b> en match.'},
+ {go:()=>{tuGo('amis',['amis']);UI.frTab='list';},sel:['.frtabs [data-a="frtab:inc"]','.frtabs [data-a="frtab:out"]'],ns:1,txt:'<b>Reçues</b> et <b>Envoyées</b> : les demandes d\'amis en attente.'},
+ {go:()=>{tuGo('amis',['amis']);UI.frTab='list';},sel:'.frtabs [data-a="frtab:add"]',ns:1,txt:'Dans <b>Ajouter</b>, écris le <b>nom de joueur</b> de ton ami : il recevra une demande qu\'il devra accepter.'},
+ {go:()=>tuGo('amis',['amis']),sel:'.backbtn',act:'click',ns:1,done:()=>!UI.nav.amis.length,txt:'Touche <b>Retour</b>.'},
+ {go:()=>tuGo('amis',[]),sel:'.imenu [data-a="go:amis:echanges"]',act:'click',ns:1,done:()=>UI.nav.amis[0]==='echanges',txt:'Et pour finir, touche <b>Échanges</b>.'},
+ {go:()=>tuGo('amis',['echanges']),sel:'.trwrap',ns:1,txt:`Voici ta <b>réserve d'échanges</b> : 1 échange gratuit par heure, jusqu'à 5 en réserve.`},
+ {go:()=>tuGo('amis',['echanges']),sel:'.trnew',ns:1,txt:'Avec <b>Faire un échange</b>, tu proposes une de tes cartes à un ami contre une des siennes. Ton ami peut accepter, refuser ou proposer une autre carte.'},
+ {go:()=>tuGo('amis',['echanges']),sel:'.trarch',ns:1,txt:'Les échanges terminés sont rangés dans l\'<b>archive</b>.'},
+ {id:'end',cp:1,go:()=>{tuGo('amis',['echanges']);},txt:'Bravo, tu connais maintenant les boosters, ta collection, les decks, la boutique et l\'onglet Social ! La suite du didacticiel (ton premier match et les missions) arrive dans une prochaine mise à jour. En attendant, tu es libre !',last:1},
 ];
 const TU={i:null,saved:-1,el:null,raf:0};
 function tuHome(){UI.tab='home';UI.nav.home=[];UI.cdet=null;}
+function tuGo(tab,nav){UI.tab=tab;UI.nav[tab]=nav.slice();UI.cdet=null;UI.buyAsk=null;}
+function tuShop(){UI.tab='params';UI.nav.params=['shop'];UI.shopTab='perm';UI.shopSub='gen';UI.cdet=null;}
+function tuGift(k){const g=(ACC.p&&ACC.p.tuto_got)||[];if(g.includes(k)||!SB)return;SB.rpc('tuto_gift',{p_k:k}).then(({data,error})=>{if(!error&&data){const keep=TU.i;setProfile(data);TU.i=keep;render();}}).catch(()=>{});}
 function tuColl(){UI.tab='cartes';UI.nav.cartes=[];UI.cdet=null;UI.colext=false;UI.sortOpen=false;}
 const tuIdx=id=>TUTO.findIndex(x=>x.id===id);
 function tutoOn(){try{return !!(ACC.p&&UI.booted&&Number.isInteger(ACC.p.tuto)&&Math.max(ACC.p.tuto,TU.saved)<TUTO_END&&!G&&SB);}catch(_){return false;}}
@@ -5682,10 +5724,11 @@ function tuEnter(i,silent){const S=TUTO[i];if(!S)return;TU.i=i;
   if(S.skip&&S.skip()){return tuEnter(tuIdx(S.skipTo),silent);}
   if(S.cp)tuSave(S.last?TUTO_END-1:i);
   if(S.go)S.go();
+  if(S.top)setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),40);
   if(S.scroll)setTimeout(()=>{const e=tuEls(S)[0];if(e)e.scrollIntoView({block:'center',behavior:'smooth'});},60);
   if(!silent)render();}
 function tuNext(){const S=TUTO[TU.i];if(!S)return;if(S.last){tuSave(TUTO_END);TU.i=null;tuDraw();render();return;}tuEnter(TU.i+1);}
-function tuEls(S){if(!S||!S.sel)return [];const l=[].concat(S.sel);const r=[];l.forEach(q=>{const e=document.querySelector(q);if(e)r.push(e);});return r;}
+function tuEls(S){if(!S||!S.sel)return [];const l=[].concat(typeof S.sel==='function'?S.sel():S.sel);const r=[];l.forEach(q=>{const e=document.querySelector(q);if(e)r.push(e);});return r;}
 function tuCheck(){const S=tuStep();if(!S)return;
   if(S.done&&S.done())return tuNext();
   if(S.need&&!S.need()){const b=tuIdx(S.back);if(b>=0&&b!==TU.i)tuEnter(b);}}
@@ -5696,11 +5739,11 @@ function tuDraw(){let o=document.getElementById('tuto');const S=tuStep();
   if(!o){o=document.createElement('div');o.id='tuto';o.innerHTML='<div class="tuhole"></div><div class="tuchat"><p class="tutx"></p><span class="tunx"></span></div>';document.body.appendChild(o);}
   document.body.classList.add('tuon');
   o.classList.toggle('fxoff',tuFx());
-  const tx=o.querySelector('.tutx');if(tx.dataset.i!==String(TU.i)){tx.dataset.i=TU.i;tx.innerHTML=S.txt;o.querySelector('.tunx').textContent=S.act?'':(S.last?'Terminer ›':'Touche pour continuer ›');o.classList.toggle('act',!!S.act);o.querySelector('.tuchat').classList.remove('pop');void o.offsetWidth;o.querySelector('.tuchat').classList.add('pop');}
-  const r=tuRect(S),h=o.querySelector('.tuhole'),ch=o.querySelector('.tuchat');
-  if(r){const p=6;h.style.cssText=`display:block;left:${r.l-p}px;top:${r.t-p}px;width:${r.r-r.l+2*p}px;height:${r.b-r.t+2*p}px`;o.classList.add('hashole');
+  const tx=o.querySelector('.tutx');if(tx.dataset.i!==String(TU.i)){tx.dataset.i=TU.i;tx.innerHTML=S.txt;o.querySelector('.tunx').textContent=S.act?'':(S.last?'Terminer ›':'Toucher pour continuer ›');o.classList.toggle('act',!!S.act);o.querySelector('.tuchat').classList.remove('pop');void o.offsetWidth;o.querySelector('.tuchat').classList.add('pop');}
+  const r=S.hide?null:tuRect(S),h=o.querySelector('.tuhole'),ch=o.querySelector('.tuchat');o.classList.toggle('nodim',!!S.hide);
+  if(r){const p=S.pad||6;h.style.cssText=`display:block;left:${r.l-p}px;top:${r.t-p}px;width:${r.r-r.l+2*p}px;height:${r.b-r.t+2*p}px`;o.classList.add('hashole');
     const nav=document.querySelector('nav.bottombar'),nb=nav&&getComputedStyle(nav).display!=='none'?nav.getBoundingClientRect().top:innerHeight;
-    ch.classList.toggle('top',r.b>nb-ch.offsetHeight-28&&r.t>ch.offsetHeight+40);}
+    ch.classList.toggle('top',S.pos!=='bottom'&&r.b>nb-ch.offsetHeight-28&&r.t>ch.offsetHeight+40);}
   else{h.style.display='none';o.classList.remove('hashole');ch.classList.remove('top');}}
 function tuLoop(){cancelAnimationFrame(TU.raf);const f=()=>{if(!tutoOn()){tuDraw();TU.raf=0;return;}tuCheck();tuDraw();TU.raf=requestAnimationFrame(f);};TU.raf=requestAnimationFrame(f);}
 setInterval(()=>{if(tutoOn()&&!TU.raf)tuLoop();},500);
@@ -5714,6 +5757,8 @@ function tuAllow(e){const S=tuStep();if(!S)return true;const t=e.target;if(!t||!
   const t=e.target;if(ty==='click'&&t&&t.closest&&t.closest('#tuto .tuchat')){const S=tuStep();e.preventDefault();e.stopPropagation();if(S&&!S.act)tuNext();return;}
   if(tuAllow(e))return;e.stopPropagation();if(ty!=='touchstart')e.preventDefault();},{capture:true,passive:false}));
 window.addEventListener('keydown',e=>{if(tutoOn()&&!tuAllow(e)){e.stopPropagation();e.preventDefault();}},true);
+// étapes « ns » : pas de défilement (la page est placée automatiquement)
+['touchmove','wheel'].forEach(ty=>window.addEventListener(ty,e=>{const S=tutoOn()&&tuStep();if(S&&S.ns&&!(e.target.closest&&e.target.closest('#endfx'))){e.preventDefault();e.stopPropagation();}},{capture:true,passive:false}));
 
 const canOpen=()=>{const st=packState();return !!st&&(st.avail>0||(ACC.p.tokens||0)>=PACK.tokens);};
 // Packs gratuits disponibles (1 par heure, 5 en réserve) d'après le profil serveur
