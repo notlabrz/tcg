@@ -2596,6 +2596,23 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 .bdtile .bdtc1:nth-child(2){order:1;z-index:1;transform:rotate(-8deg)!important}
 .bdtile .bdtc1:nth-child(3){order:3;z-index:2;transform:rotate(8deg)!important}
 .combdk .dkbuyfl .primary{min-width:200px}
+#tuto{position:fixed;inset:0;z-index:100000;pointer-events:none}
+#tuto:not(.hashole){background:#05070ab8}
+#tuto.fxoff{display:none}
+#tuto .tuhole{position:fixed;display:none;border-radius:14px;box-shadow:0 0 0 200vmax #05070ab8;border:2px solid #ffd54a;transition:left .25s,top .25s,width .25s,height .25s}
+#tuto.act .tuhole{animation:tupulse 1.3s ease-in-out infinite}
+@keyframes tupulse{0%,100%{border-color:#ffd54a;box-shadow:0 0 0 200vmax #05070ab8,0 0 0 0 #ffd54a88}50%{border-color:#fff2b0;box-shadow:0 0 0 200vmax #05070ab8,0 0 0 7px #ffd54a00}}
+#tuto .tuchat{position:fixed;left:12px;right:12px;bottom:calc(var(--navh,64px) + 14px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;pointer-events:auto;cursor:pointer;
+  background:linear-gradient(180deg,#232833,#1a1e26);border:1.5px solid #ffd54a;border-radius:16px;padding:14px 16px 10px;box-shadow:0 10px 30px #000c;color:var(--text);-webkit-user-select:none;user-select:none}
+#tuto .tuchat.top{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
+#tuto.act .tuchat{cursor:default;border-color:#ffd54a88}
+#tuto .tutx{margin:0;font-size:15px;line-height:1.4}
+#tuto .tutx b{color:#ffd54a}
+#tuto .tunx{display:block;text-align:right;font-size:11.5px;color:var(--muted);margin-top:6px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+#tuto.act .tunx{display:none}
+#tuto .tuchat.pop{animation:tupop .22s ease-out}
+@keyframes tupop{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
+#tuto .tuchat{left:0!important;right:0!important;width:calc(100% - 24px);box-sizing:border-box}
 </style>
 </head>
 <body class="booting">
@@ -2621,7 +2638,7 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.5.6';
+const APP_VERSION = 'v3.6.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4173,7 +4190,7 @@ new MutationObserver(()=>{if(!SL.raf)SL.raf=requestAnimationFrame(()=>{SL.raf=0;
 function colCtxCheck(){const k=UI.tab+':'+(UI.nav[UI.tab]||[]).slice(0,2).join('/')+(UI.bd&&UI.bd.pick?':pick':'')+(UI.ded?':ded':'')+(UI.tw&&UI.tab==='amis'?':'+UI.tw.step:'');
   if(UI.colCtx!==undefined&&UI.colCtx!==k)Object.assign(UI.col,{q:'',cat:[],type:[],stars:[],own:[],ver:[],rar:[]});UI.colCtx=k;}
 // le résumé x10 garde sa position quand l'app se redessine
-function render(){const e=document.querySelector('.pk10scroll'),y=e?e.scrollTop:0;render0();if(y){const n=document.querySelector('.pk10scroll');if(n&&n!==e&&!n.scrollTop)n.scrollTop=y;}}
+function render(){try{queueMicrotask(()=>{if(tutoOn()){tuCheck();tuDraw();if(!TU.raf)tuLoop();}else if(document.getElementById('tuto'))tuDraw();});}catch(_){}const e=document.querySelector('.pk10scroll'),y=e?e.scrollTop:0;render0();if(y){const n=document.querySelector('.pk10scroll');if(n&&n!==e&&!n.scrollTop)n.scrollTop=y;}}
 // garde la page Collection déjà construite : revenir sur l'onglet (ou le retoucher) ne reconstruit pas toutes les cartes
 const APPC={cur:null,tab:null,m:new Map()};
 function setApp(h){const a=$('#app'),tab=UI.cdet?'cdet':UI.tab,big=x=>x&&x.length>30000;
@@ -5310,7 +5327,7 @@ function pushAskHTML(){if(!UI.pushAsk||!ACC.p)return '';const ok=pushOK()&&swReg
     <button class="ghost" data-a="pushlater">${ok?'Plus tard':'OK'}</button></div></div>`;}
 // une fois par jour à l'ouverture : proposer d'activer les notifications si ce n'est pas fait
 var PUSH_ASKED=0;
-setInterval(()=>{if(UI.pushAsk||!UI.booted||!ACC.p||G||(UI.gate&&UI.gate!=='menu')||UI.pack||UI.packAsk)return;
+setInterval(()=>{if(UI.pushAsk||!UI.booted||!ACC.p||G||tutoOn()||(UI.gate&&UI.gate!=='menu')||UI.pack||UI.packAsk)return;
   if(PUSH_ASKED&&Date.now()-PUSH_ASKED<12*3600e3)return;let k='pushask_'+ACC.p.name,d=parisDay();
   const ios=pushIOS()&&!pushStandalone()&&!pushOK();
   const need=ios||(pushOK()&&swReg&&PUSH.ready&&Notification.permission!=='denied'&&!(PUSH.sub&&PUSH.prefs));
@@ -5532,6 +5549,7 @@ document.addEventListener('pointermove',e=>{if(QTYL.t&&!QTYL.on&&Math.hypot(e.cl
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,qtyHide,true));
 window.addEventListener('click',e=>{if(QTYL.skip&&e.target.closest&&e.target.closest('#colgrid')){e.stopPropagation();e.preventDefault();QTYL.skip=false;}},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#colgrid'))e.preventDefault();});
+
 function cosZoomHTML(){const z=UI.cosZoom;if(!z)return '';
   if(z.cat==='card'&&C(z.k))return cardView(z.k,'','coszoom');
   if(z.cat==='pk'){const x=SHOP_PK.find(y=>y.k===z.k);if(x)return `<div class="modal-bg evz cosz" data-a="coszoom"><div class="evzin"><img class="pkzimg" src="${x.img}" alt=""><div class="evzn xo">${esc(x.n)}</div><small>${x.tok} jetons booster</small></div></div>`;}
@@ -5618,6 +5636,85 @@ const COL_SERIES=[{k:'p1',name:'Promo 1',code:'P-1',promo:1},...SERIES];
 const cardNum=c=>c.ser==='p1'?String(c.num||0).padStart(3,'0'):`${c.num}/${c.tot}`;
 const JETON='<i class="jeton" aria-hidden="true"></i>';
 const PACK={max:5,every:3600e3,tokens:20,tokenPrice:5};
+
+/* ===================== DIDACTICIEL (nouveau joueur) =====================
+   Une étape = un message dans la box du bas + une zone mise en avant (le reste grisé).
+   act 'next'  : on touche la box pour passer au message suivant (rien d'autre n'est cliquable)
+   act 'click' : seule la zone mise en avant est cliquable ; on passe quand done() devient vrai
+   act 'in'    : tout ce qui est DANS la zone est utilisable (ouverture de booster…)
+   cp : étape enregistrée sur le serveur (si on ferme l'app, on reprend là)
+   need/back : si l'état attendu n'existe plus (app rechargée, écran fermé…), on va à l'étape back */
+const TUTO_END=1000;
+const TUTO=[
+ {id:'hello',cp:1,go:()=>tuHome(),txt:'Bienvenue dans <b>DC TCG</b> ! Je vais te faire découvrir le jeu, étape par étape.'},
+ {txt:'Pour passer au message suivant, touche simplement cette bulle.'},
+ {sel:'#ptimer .pfree',txt:'Voici ta <b>réserve de boosters</b> gratuits.'},
+ {sel:'#ptimer .pfree',txt:`Elle se recharge toute seule : <b>1 booster gratuit toutes les heures</b>, jusqu'à ${PACK.max} en réserve. Quand elle est pleine, elle ne se recharge plus : pense à l'utiliser !`},
+ {sel:'#ptimer .ptok',txt:`À côté, tes <b>jetons booster</b>. Avec ${PACK.tokens} jetons, tu ouvres un booster en plus de ta réserve. Tu en gagnes en jouant, et tu peux en acheter dans la boutique.`},
+ {sel:'.hpacks',txt:'Voici les boosters des dernières extensions. Chaque booster contient <b>5 cartes</b>.'},
+ {id:'pick',cp:1,go:()=>tuHome(),sel:'.hpacks',act:'click',skip:()=>!canOpen(),skipTo:'coll',done:()=>UI.packAsk||!!UI.pack,txt:'Ta réserve est pleine : <b>touche un booster</b> pour l\'ouvrir gratuitement !'},
+ {sel:'#modal .pkaskin',act:'in',need:()=>UI.packAsk||UI.packOpening||!!UI.pack,back:'pick',done:()=>!!UI.pack,txt:'Pour l\'ouvrir, <b>fais glisser ton doigt sur le haut du booster</b> pour le déchirer, ou touche le bouton <b>Ouvrir</b>.'},
+ {id:'reveal',cp:1,sel:'#modal .pkbg',act:'in',need:()=>!!UI.pack,back:'coll',done:()=>!!UI.pack&&UI.pack.i>=UI.pack.cards.length&&!UI.pkZoom,txt:'Touche la carte (ou fais-la glisser sur le côté) pour découvrir la suivante.'},
+ {sel:'#modal .pkgrid',need:()=>!!UI.pack,back:'coll',txt:'Voici le résumé de ton booster. Le badge <b>Nouveau</b> montre les cartes que tu n\'avais pas encore.'},
+ {sel:'#modal [data-a="packdone"]',act:'click',need:()=>!!UI.pack,back:'coll',done:()=>!UI.pack&&!UI.packAsk,txt:'Touche <b>Retour à home</b> pour continuer.'},
+ {id:'coll',cp:1,go:()=>{UI.pack=null;UI.packs=null;UI.packAsk=false;UI.cdet=null;},sel:'nav [data-tab="cartes"]',act:'click',done:()=>UI.tab==='cartes',txt:'Tes nouvelles cartes sont rangées dans ta collection. Touche l\'onglet <b>Collection</b>.'},
+ {go:()=>tuColl(),sel:'#colgrid',txt:'Voici ta <b>collection</b> : toutes les cartes que tu possèdes.'},
+ {go:()=>tuColl(),sel:'.colbar',txt:'Ici, tu peux <b>chercher une carte</b> par son nom, ou utiliser les <b>filtres</b> (rareté, type, étoiles…).'},
+ {go:()=>tuColl(),sel:'.dbcols',txt:'Choisis combien de cartes afficher par ligne.'},
+ {go:()=>tuColl(),sel:'.sortfab',txt:'Ce bouton change l\'ordre des cartes : étoiles, date d\'obtention, type, rareté ou nombre d\'exemplaires.'},
+ {go:()=>tuColl(),sel:'.extsw',txt:'La <b>vue extension</b> montre toutes les cartes de chaque série, même celles que tu n\'as pas encore : pratique pour suivre ta progression.'},
+ {go:()=>tuColl(),txt:'Astuce : dans ta collection, <b>reste appuyé sur une carte</b> pour voir le nombre d\'exemplaires de toutes tes cartes.'},
+ {id:'card',cp:1,go:()=>tuColl(),sel:'#colgrid [data-a^="cdet:"]',act:'click',done:()=>!!UI.cdet,txt:'<b>Touche une carte</b> pour voir son détail.'},
+ {sel:'.cdstage',need:()=>!!UI.cdet,back:'card',txt:'La voici en grand ! Fais glisser ton doigt dessus pour la faire bouger. Le chiffre en haut montre combien d\'exemplaires tu en as.'},
+ {sel:['.cdname','.cdser'],need:()=>!!UI.cdet,back:'card',txt:'En dessous : son nom, sa rareté, son extension et son numéro dans la série.'},
+ {sel:'.cdpage .cdbox:not(.cdser)',scroll:1,need:()=>!!UI.cdet,back:'card',txt:'Et ici, ses <b>attaques</b> (ou son effet) puis ses statistiques : tout ce qu\'il faut savoir avant de la jouer.'},
+ {sel:'.cdpage .backbtn',act:'click',need:()=>!!UI.cdet,back:'card',done:()=>!UI.cdet,txt:'Touche <b>Retour</b> pour revenir à ta collection.'},
+ {id:'end',cp:1,go:()=>{UI.cdet=null;},txt:'Bravo, tu connais maintenant les boosters et ta collection ! La suite du didacticiel (decks, boutique, amis, match…) arrive dans une prochaine mise à jour. En attendant, tu es libre !',last:1},
+];
+const TU={i:null,saved:-1,el:null,raf:0};
+function tuHome(){UI.tab='home';UI.nav.home=[];UI.cdet=null;}
+function tuColl(){UI.tab='cartes';UI.nav.cartes=[];UI.cdet=null;UI.colext=false;UI.sortOpen=false;}
+const tuIdx=id=>TUTO.findIndex(x=>x.id===id);
+function tutoOn(){try{return !!(ACC.p&&UI.booted&&Number.isInteger(ACC.p.tuto)&&Math.max(ACC.p.tuto,TU.saved)<TUTO_END&&!G&&SB);}catch(_){return false;}}
+function tuStep(){if(!tutoOn())return null;if(TU.i==null){const v=Math.max(ACC.p.tuto,TU.saved);TU.i=v>=0&&v<TUTO.length?v:0;tuEnter(TU.i,true);}return TUTO[TU.i];}
+function tuSave(v){if(v<=TU.saved)return;TU.saved=v;ACC.p.tuto=v;SB.rpc('tuto_set',{p_step:v}).then(({data,error})=>{if(!error&&data&&data.id===ACC.p.id){const keep=TU.i;setProfile(data);TU.i=keep;}}).catch(()=>{});}
+function tuEnter(i,silent){const S=TUTO[i];if(!S)return;TU.i=i;
+  if(S.skip&&S.skip()){return tuEnter(tuIdx(S.skipTo),silent);}
+  if(S.cp)tuSave(S.last?TUTO_END-1:i);
+  if(S.go)S.go();
+  if(S.scroll)setTimeout(()=>{const e=tuEls(S)[0];if(e)e.scrollIntoView({block:'center',behavior:'smooth'});},60);
+  if(!silent)render();}
+function tuNext(){const S=TUTO[TU.i];if(!S)return;if(S.last){tuSave(TUTO_END);TU.i=null;tuDraw();render();return;}tuEnter(TU.i+1);}
+function tuEls(S){if(!S||!S.sel)return [];const l=[].concat(S.sel);const r=[];l.forEach(q=>{const e=document.querySelector(q);if(e)r.push(e);});return r;}
+function tuCheck(){const S=tuStep();if(!S)return;
+  if(S.done&&S.done())return tuNext();
+  if(S.need&&!S.need()){const b=tuIdx(S.back);if(b>=0&&b!==TU.i)tuEnter(b);}}
+function tuRect(S){const es=tuEls(S);if(!es.length)return null;let a={l:1e9,t:1e9,r:-1e9,b:-1e9};es.forEach(e=>{const q=e.getBoundingClientRect();if(!q.width&&!q.height)return;a.l=Math.min(a.l,q.left);a.t=Math.min(a.t,q.top);a.r=Math.max(a.r,q.right);a.b=Math.max(a.b,q.bottom);});return a.r>a.l?a:null;}
+function tuFx(){const e=$('#endfx');return !!(e&&e.firstElementChild);}
+function tuDraw(){let o=document.getElementById('tuto');const S=tuStep();
+  if(!S){if(o)o.remove();document.body.classList.remove('tuon');return;}
+  if(!o){o=document.createElement('div');o.id='tuto';o.innerHTML='<div class="tuhole"></div><div class="tuchat"><p class="tutx"></p><span class="tunx"></span></div>';document.body.appendChild(o);}
+  document.body.classList.add('tuon');
+  o.classList.toggle('fxoff',tuFx());
+  const tx=o.querySelector('.tutx');if(tx.dataset.i!==String(TU.i)){tx.dataset.i=TU.i;tx.innerHTML=S.txt;o.querySelector('.tunx').textContent=S.act?'':(S.last?'Terminer ›':'Touche pour continuer ›');o.classList.toggle('act',!!S.act);o.querySelector('.tuchat').classList.remove('pop');void o.offsetWidth;o.querySelector('.tuchat').classList.add('pop');}
+  const r=tuRect(S),h=o.querySelector('.tuhole'),ch=o.querySelector('.tuchat');
+  if(r){const p=6;h.style.cssText=`display:block;left:${r.l-p}px;top:${r.t-p}px;width:${r.r-r.l+2*p}px;height:${r.b-r.t+2*p}px`;o.classList.add('hashole');
+    const nav=document.querySelector('nav.bottombar'),nb=nav&&getComputedStyle(nav).display!=='none'?nav.getBoundingClientRect().top:innerHeight;
+    ch.classList.toggle('top',r.b>nb-ch.offsetHeight-28&&r.t>ch.offsetHeight+40);}
+  else{h.style.display='none';o.classList.remove('hashole');ch.classList.remove('top');}}
+function tuLoop(){cancelAnimationFrame(TU.raf);const f=()=>{if(!tutoOn()){tuDraw();TU.raf=0;return;}tuCheck();tuDraw();TU.raf=requestAnimationFrame(f);};TU.raf=requestAnimationFrame(f);}
+setInterval(()=>{if(tutoOn()&&!TU.raf)tuLoop();},500);
+// clics : seulement la bulle (étapes « suivant ») ou la zone demandée ; l'écran de niveau supérieur reste utilisable
+function tuAllow(e){const S=tuStep();if(!S)return true;const t=e.target;if(!t||!t.closest)return true;
+  if(t.closest('#endfx'))return true;
+  if(t.closest('#tuto .tuchat'))return true;
+  if(S.act&&tuEls(S).some(el=>el.contains(t)))return true;
+  return false;}
+['pointerdown','mousedown','touchstart','click','dblclick','contextmenu'].forEach(ty=>window.addEventListener(ty,e=>{if(!tutoOn())return;
+  const t=e.target;if(ty==='click'&&t&&t.closest&&t.closest('#tuto .tuchat')){const S=tuStep();e.preventDefault();e.stopPropagation();if(S&&!S.act)tuNext();return;}
+  if(tuAllow(e))return;e.stopPropagation();if(ty!=='touchstart')e.preventDefault();},{capture:true,passive:false}));
+window.addEventListener('keydown',e=>{if(tutoOn()&&!tuAllow(e)){e.stopPropagation();e.preventDefault();}},true);
+
 const canOpen=()=>{const st=packState();return !!st&&(st.avail>0||(ACC.p.tokens||0)>=PACK.tokens);};
 // Packs gratuits disponibles (1 par heure, 5 en réserve) d'après le profil serveur
 function packState(){
@@ -5669,7 +5766,7 @@ function dmSt(){const m=(ACC.p&&ACC.p.dm)||{};return m.d===parisDay()?m:{p:0,w:0
 function dmPoints(){const m=dmSt();return 1+Math.min(m.p||0,3)+Math.min(m.w||0,3);}
 function dmCan(){return !!ACC.p&&!dmSt().c&&dmPoints()>=DM_REW.need;}
 function npSt(){return ACC.p&&ACC.p.np;}
-function npShow(){const n=npSt();return !!n&&!(n.got||[]).includes('s3');}
+function npShow(){return false;}
 function npStepDone(i){const n=npSt();return !!n&&NP_STEPS[i].tasks.every(t=>(n.done||[]).includes(t[0]));}
 function npStepCan(i){const n=npSt(),g=(n&&n.got)||[];return !!n&&!g.includes('s'+(i+1))&&(i===0||g.includes('s'+i))&&npStepDone(i);}
 function npTaskCan(k){const n=npSt();return !!n&&(n.done||[]).includes(k)&&!(n.gt||[]).includes(k);}
@@ -5677,7 +5774,7 @@ function npCan(){const n=npSt();if(!n)return false;const cur=[0,1,2].find(i=>!(n
 function evCan(){if(!ACC.p||!evDay())return false;const S=evSt(),got=S.d||[];if(S.l!==parisDay()&&got.length<7)return true;
   const cg=S.c||[];return EVX().chal.some((x,i)=>!cg.includes(i)&&evChalHave(x,S)>=(x.m||x.w||x.n));}
 function dmN(){return dmCan()?1:0;}
-function npN(){const n=npSt();if(!n)return 0;const cur=[0,1,2].find(i=>!(n.got||[]).includes('s'+(i+1)));return cur==null?0:(npStepCan(cur)?1:0)+NP_STEPS[cur].tasks.filter(t=>npTaskCan(t[0])).length;}
+function npN(){return 0;const n=npSt();if(!n)return 0;const cur=[0,1,2].find(i=>!(n.got||[]).includes('s'+(i+1)));return cur==null?0:(npStepCan(cur)?1:0)+NP_STEPS[cur].tasks.filter(t=>npTaskCan(t[0])).length;}
 function evN(){if(!ACC.p||!evDay())return 0;const S=evSt(),got=S.d||[],cg=S.c||[];return (S.l!==parisDay()&&got.length<7?1:0)+EVX().chal.filter((x,i)=>!cg.includes(i)&&evChalHave(x,S)>=(x.m||x.w||x.n)).length;}
 function misCan(){return dmN()+npN()+evN()+misNewN();}
 setInterval(()=>{if(ACC&&ACC.p)npLevel();},15000);
@@ -6968,7 +7065,7 @@ const MIS_L=[['col','packs',n=>`Ouvrir ${n} boosters`],['col','packtok',n=>`Ouvr
   ['mat','solo',n=>`Jouer ${n} matchs solo`],['mat','wins',n=>`Gagner ${n} matchs solo`],['mat','w_inter',n=>`Gagner ${n} match${s_(n)} solo en Moyen`],['mat','w_expert',n=>`Gagner ${n} match${s_(n)} solo en Expert`],['mat','pvp',n=>`Jouer ${n} match${s_(n)} en Versus`],['mat','pvpw',n=>`Gagner ${n} match${s_(n)} en Versus`],
   ['ami','friends',n=>`Avoir ${n} ami${s_(n)}`],['ami','trades',n=>`Faire ${n} échange${s_(n)}`],['ami','binders',()=>'Créer un classeur'],['ami','bcards',n=>`Mettre ${n} cartes dans tes classeurs`],['ami','gsend',n=>`Envoyer ${n} cadeau${n>1?'x':''} à tes amis`]];
 const MIS_TABS=[['col','Collectionneur'],['mat','Match'],['ami','Amis']];
-function misShow(){return !!ACC.p&&!npShow();}
+function misShow(){return false;}
 function misTier(k){const g=(ACC.p&&ACC.p.mis&&ACC.p.mis.got)||[];let i=0;while(g.includes(k+':'+i))i++;return i;}
 function misVal(k){return FR.mis&&FR.mis[k]!=null?+FR.mis[k]:0;}
 function misOk(k){const D=MIS_D[k],t=misTier(k);return t<D.n.length&&misVal(k)>=D.n[t];}
