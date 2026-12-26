@@ -2642,7 +2642,7 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.8.0';
+const APP_VERSION = 'v3.8.1';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5686,7 +5686,7 @@ const TUTO=[
  {go:()=>tuGo('cartes',['decks','mes']),sel:'.backbtn',act:'click',ns:1,done:()=>UI.nav.cartes.length===1,txt:'Touche <b>Retour</b>.'},
  {go:()=>tuGo('cartes',['decks']),sel:'.imenu .b-precon',act:'click',ns:1,done:()=>UI.nav.cartes[1]==='pre',txt:'Maintenant, touche <b>Decks de série</b>.'},
  {go:()=>tuGo('cartes',['decks','pre']),sel:'.dgroup.dfg',hide:1,ns:1,txt:'Voici les decks de série, rangés par extension. Ceux que tu n\'as pas encore sont <b>grisés</b>.'},
- {id:'pickdeck',cp:1,go:()=>{tuGo('cartes',['decks','pre']);tuGift('deck');},skip:()=>ownsDeck('vague')&&ownsDeck('seve'),skipTo:'shopinfo',
+ {id:'pickdeck',cp:1,go:()=>{tuGo('cartes',['decks','pre']);if(UI.dfold)UI.dfold.s1=false;tuGift('deck');},skip:()=>ownsDeck('vague')&&ownsDeck('seve'),skipTo:'shopinfo',
    sel:()=>['vague','seve'].filter(k=>!ownsDeck(k)).map(k=>`.dsit2:has([data-a="go:cartes:decks:pre:${k}"])`),act:'click',ns:1,scroll:1,
    done:()=>{const n=UI.nav.cartes;if(n[1]==='pre'&&['vague','seve'].includes(n[2])){UI.tuDeck=n[2];return true;}return false;},
    txt:`Pour bien commencer, je t'offre <b>${ECO.deckPrice} pièces</b> pour acheter ton premier deck ! Choisis le deck <b>Vague</b> ou le deck <b>Sève</b>.`},
@@ -5772,8 +5772,8 @@ function tuEnter(i,silent){const S=TUTO[i];if(!S)return;TU.i=i;
   if(S.cp)tuSave(S.last?TUTO_END-1:i);
   if(S.go)S.go();
   if(S.top){setTimeout(()=>window.scrollTo({top:0,behavior:'instant'}),40);}
-  if(S.scroll)setTimeout(()=>{const e=tuEls(S)[0];if(!e)return;if(S.scroll==='top'){const hd=document.querySelector('header');window.scrollTo({top:e.getBoundingClientRect().top+scrollY-(hd&&getComputedStyle(hd).display!=='none'?hd.offsetHeight:0)-14,behavior:'instant'});}else e.scrollIntoView({block:'center',behavior:'instant'});},90);
-  if(!silent)render();}
+  if(S.scroll){let k=0;const sc=()=>{if(TUTO[TU.i]!==S)return;const e=tuEls(S)[0];if(!e){if(++k<20)setTimeout(sc,150);return;}if(S.scroll==='top'){const hd=document.querySelector('header');window.scrollTo({top:e.getBoundingClientRect().top+scrollY-(hd&&getComputedStyle(hd).display!=='none'?hd.offsetHeight:0)-14,behavior:'instant'});}else e.scrollIntoView({block:'center',behavior:'instant'});};setTimeout(sc,90);}
+  if(!silent)render();else setTimeout(()=>{if(TUTO[TU.i]===S)render();},0);}
 function tuNext(){const S=TUTO[TU.i];if(!S)return;if(S.onNext)S.onNext();if(S.last){tuSave(TUTO_END);TU.i=null;tuDraw();render();return;}tuEnter(TU.i+1);}
 function tuEls(S){if(!S||!S.sel)return [];let l;try{l=[].concat(typeof S.sel==='function'?S.sel():S.sel);}catch(_){l=[];}const r=[];l.forEach(q=>{if(!q)return;const e=document.querySelector(q);if(e)r.push(e);});return r;}
 function tuCheck(){const S=tuStep();if(!S)return;
