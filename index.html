@@ -2655,7 +2655,7 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.9.0';
+const APP_VERSION = 'v3.9.1';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5740,10 +5740,10 @@ const TUTO=[
  {wait:1,need:tuInM,back:'match',done:()=>G.phase==='setup'&&PL(1).ready&&tuIdle()},
  {need:tuInM,back:'match',hide:1,ns:1,txt:'Voici l\'écran de match : en haut, les cartes de ton adversaire et en bas, les tiennes.'},
  {need:tuInM,back:'match',sel:'.mhand',ns:1,txt:'Ici, tu as ta <b>main</b>. Pour commencer un match, choisis ton <b>champion</b> à envoyer en premier.'},
- {need:tuInM,back:'match',sel:()=>tuHandQ('jeune_barracuda'),act:'click',ns:1,done:()=>UI.sheet===tuHand('jeune_barracuda'),txt:'Touche le <b>Jeune barracuda</b> pour le poser. Astuce : tu peux aussi le poser en le faisant glisser de ta main vers ton emplacement de champion.'},
- {need:()=>tuInM()&&!!UI.sheet,back:'match',sel:['#modal .cview .aatk','#modal .cview .adef'],multi:1,pad:4,ns:1,txt:'Il a <b>3 ATK</b> (les dégâts de son attaque) et <b>4 DEF</b> (ses points de vie).'},
- {need:tuInM,back:'match',sel:'#modal [data-a^="setdrop:"]',act:'click',ns:1,done:()=>!!PL(0).champion,txt:'Touche <b>Poser ce champion</b>.'},
- {need:tuInM,back:'match',sel:'[data-a="setupok"]',act:'click',ns:1,done:()=>PL(0).ready,txt:'Il est posé face cachée. Touche <b>Valider</b> pour lancer la partie.'},
+ {need:tuInM,back:'match',sel:()=>tuHandQ('jeune_barracuda'),act:'click',ns:1,done:()=>UI.sheet===tuHand('jeune_barracuda')||!!PL(0).champion,txt:'Touche le <b>Jeune barracuda</b> pour le poser. Astuce : tu peux aussi le poser en le faisant glisser de ta main vers ton emplacement de champion.'},
+ {skip:()=>!!(G&&PL(0).champion),skipTo:'mvalid',need:()=>tuInM()&&(!!UI.sheet||!!PL(0).champion),back:'match',sel:['#modal .cview .aatk','#modal .cview .adef'],multi:1,pad:4,ns:1,txt:'Il a <b>3 ATK</b> (les dégâts de son attaque) et <b>4 DEF</b> (ses points de vie).'},
+ {skip:()=>!!(G&&PL(0).champion),skipTo:'mvalid',need:tuInM,back:'match',sel:'#modal [data-a^="setdrop:"]',act:'click',ns:1,done:()=>!!PL(0).champion,txt:'Touche <b>Poser ce champion</b>.'},
+ {id:'mvalid',need:tuInM,back:'match',sel:'[data-a="setupok"]',act:'click',ns:1,done:()=>PL(0).ready,txt:'Il est posé face cachée. Touche <b>Valider</b> pour lancer la partie.'},
  {wait:1,need:tuInM,back:'match',done:()=>G.phase==='actions'&&G.cur===0&&tuIdle()},
  {need:tuInM,back:'match',hide:1,ns:1,txt:'Le match a commencé ! L\'IA a joué en premier : elle a posé un combattant sur son banc, puis a fini son tour. Astuce : l\'IA n\'a pas attaqué car le premier joueur ne peut pas attaquer à son premier tour.'},
  {need:tuInM,back:'match',sel:()=>[tuBoardQ(1),tuBenchQ(1)],multi:1,ns:1,txt:'L\'adversaire a posé en jeu : la <b>Vieille tortue</b> (1 ATK et 7 DEF) et l\'<b>Ourson</b> (2 ATK et 5 DEF). Ton objectif est de les vaincre !'},
@@ -5811,7 +5811,9 @@ function tuNext(){const S=TUTO[TU.i];if(!S)return;if(S.onNext)S.onNext();if(S.la
 function tuEls(S){if(!S||!S.sel)return [];let l;try{l=[].concat(typeof S.sel==='function'?S.sel():S.sel);}catch(_){l=[];}const r=[];l.forEach(q=>{if(!q)return;const e=document.querySelector(q);if(e)r.push(e);});return r;}
 function tuCheck(){const S=tuStep();if(!S)return;
   if(S.done&&S.done())return tuNext();
-  if(S.need&&!S.need()){const b=tuIdx(S.back);if(b>=0&&b!==TU.i)tuEnter(b);}}
+  if(S.need&&!S.need()){const b=tuIdx(S.back);if(b>=0&&b!==TU.i)return tuEnter(b);}
+  // match didacticiel : une carte ouverte en grand sans que l'étape le demande (appui, glisser…) est refermée
+  if(tuInM()&&UI.sheet!=null&&!S.free){let q='';try{q=JSON.stringify(typeof S.sel==='function'?S.sel():S.sel)||'';}catch(_){}if(!q.includes('#modal')){UI.sheet=null;render();}}}
 function tuRect(S){const es=tuEls(S);if(!es.length)return null;let a={l:1e9,t:1e9,r:-1e9,b:-1e9};es.forEach(e=>{const q=e.getBoundingClientRect();if(!q.width&&!q.height)return;a.l=Math.min(a.l,q.left);a.t=Math.min(a.t,q.top);a.r=Math.max(a.r,q.right);a.b=Math.max(a.b,q.bottom);});return a.r>a.l?a:null;}
 function tuFx(){const e=$('#endfx');return !!(e&&e.firstElementChild);}
 function tuDraw(){let o=document.getElementById('tuto');const S=tuStep();
