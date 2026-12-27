@@ -2630,6 +2630,7 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 .buycos{width:170px;max-height:200px;display:grid;place-items:center}.buycos>*{max-width:100%}
 .tureplay{display:block;margin:0 auto 14px}
 .tuwin{display:flex;align-items:center;justify-content:center;gap:14px}.tuwin .buytok .jeton{width:70px;height:70px}.tuwc{display:inline-grid;width:64px;height:64px}.tuwc>*{width:100%;height:100%}.tuwp{width:72px!important}
+.tureplay{margin:18px auto 10px!important}.tureplay.danger{background:#e5484d;color:#fff}
 </style>
 </head>
 <body class="booting">
@@ -2655,7 +2656,7 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.9.2';
+const APP_VERSION = 'v3.9.3';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -4190,7 +4191,8 @@ function aiStep(){
   const s=G.ai.seat,lv=G.ai.level;
   if(G.tuto){// match didacticiel : l'adversaire pose son champion, puis attaque quand il peut
     if(G.phase==='setup'){const h=PL(s).hand.find(x=>x.id===G.tuto.champ)||PL(s).hand.find(x=>C(x.id).cat==='creature');if(h){G.setupSel[s]=[h.uid];setupConfirm(s);}return;}
-    const bh=!PL(s).bench.length&&PL(s).hand.find(x=>C(x.id).cat==='creature');if(bh&&G.actions>=1)return doPose(bh.uid);
+    const bh=!PL(s).bench.length&&!PL(s).champion.dmg&&PL(s).hand.find(x=>C(x.id).cat==='creature'&&C(x.id).size==='P');if(bh&&G.pturns[s]===1&&G.actions>=1)return doPose(bh.uid);
+    {const ch=PL(s).champion,ev=ch&&PL(s).hand.find(x=>C(x.id).from===ch.id);if(ev&&G.actions>=CONFIG.evolveCost&&canEvolve(ch,C(ev.id)))return doEvolve(ev.uid,ch.uid);}
     if(canAttack('base'))return doAttack('base');return endTurnNoAttack();}
   if(G.phase==='setup') return aiSetup(s,lv);
   const m=aiChoose(s,lv); if(!m) return;
@@ -4271,7 +4273,7 @@ function renderMain(){
   {const m=$('#modal .mscroll');if(m&&_mst)m.scrollTop=_mst;}
   {const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hdrh',h.offsetHeight+'px');}
   if(inMatch) sizeBoard();
-  {const ef=$('#endfx'),eh=G&&UI.tab==='combat'?renderEndFx():UI.lvlUp&&UI.booted!==false&&!((G&&G.phase!=='matchover')||UI.pack||UI.packs||UI.packAsk||UI.packOpening)?lvlFxHTML():UI.trFx&&UI.tab==='amis'&&(UI.nav.amis||[])[0]==='echanges'?trFxHTML():UI.achFx?achFxHTML():UI.buyFx?buyFxHTML():'';if(ef&&ef.dataset.k!==eh){ef.dataset.k=eh;ef.innerHTML=eh;}}
+  {const ef=$('#endfx'),eh=G&&UI.tab==='combat'?renderEndFx():UI.lvlUp&&UI.booted!==false&&!tuHoldLvl()&&!((G&&G.phase!=='matchover')||UI.pack||UI.packs||UI.packAsk||UI.packOpening)?lvlFxHTML():UI.trFx&&UI.tab==='amis'&&(UI.nav.amis||[])[0]==='echanges'?trFxHTML():UI.achFx?achFxHTML():UI.buyFx?buyFxHTML():'';if(ef&&ef.dataset.k!==eh){ef.dataset.k=eh;ef.innerHTML=eh;}}
   fitArt();
   if(NET.role==='host'&&G&&G.online&&!NOBC) netBroadcast();
 }
@@ -4670,7 +4672,7 @@ function renderParams(){
   if(nav[0]==='shop') return renderShop();
   if(nav[0]==='cadeaux') return `<div class="page ctr">${navHead('params','Cadeaux')}${ACC.p?giftBoxHTML():'<div class="box sbox"><p class="muted cap">Connecte-toi à ton compte pour récupérer tes cadeaux.</p></div>'}
     ${accMsg()}</div>`;
-  return `<div class="page rules">${navHead('params','Astuces')}${ACC.p?'<button class="primary xo tureplay" data-a="tureplay">Rejouer le didacticiel</button>':''}${rulesAccordion()}</div>`;
+  return `<div class="page rules">${navHead('params','Astuces')}${rulesAccordion()}${ACC.p?`<button class="${UI.tuAsk?'danger':'primary'} xo tureplay" data-a="tureplay">${UI.tuAsk?'Confirmer : rejouer le didacticiel':'Rejouer le didacticiel'}</button>`:''}</div>`;
 }
 // Astuces : un bouton par section, un seul déroulant ouvert à la fois
 function rulesAccordion(){
@@ -5005,8 +5007,8 @@ function endFxCheck(){
 function endNextStage(F){const R=ENDREW[F.key];
   if(F.stage==='res') return 'recap';
   if(F.stage==='recap') return 'orecap';
-  if(F.stage==='orecap') return R?'rew':UI.lvlUp?'lvl':'done';
-  if(F.stage==='rew') return UI.lvlUp&&!(R&&R.wait)?'lvl':'done';
+  if(F.stage==='orecap') return R?'rew':UI.lvlUp&&!G.tuto?'lvl':'done';
+  if(F.stage==='rew') return UI.lvlUp&&!G.tuto&&!(R&&R.wait)?'lvl':'done';
   return 'done';}
 function endNext(){const F=UI.endFx;if(!F)return;const R=ENDREW[F.key];
   if(F.stage==='rew'&&R&&R.wait) return;
@@ -5250,9 +5252,11 @@ function giftNext(){if(!ACC.p||!ACC.p.gift_at)return 0;const n=parisParts(new Da
   if(n.year+n.month+n.day!==g.year+g.month+g.day)return 0;
   return Date.now()+(86400-(+n.hour*3600+ +n.minute*60+ +n.second))*1000;}
 // boîte de réception des cadeaux : cadeau quotidien du jeu, cadeaux du jeu, cadeaux des amis
-function giftsN(){return ACC.p?((FR.st&&FR.st.gifts)||[]).length+PKG.gifts.length:0;}
+function giftsN(){return ACC.p?((FR.st&&FR.st.gifts)||[]).length+PKG.gifts.length+(tuGiftReady()?1:0):0;}
+function tuGiftReady(){const g=(ACC.p&&ACC.p.tuto_got)||[];return g.includes('match')&&!g.includes('end');}
 function giftBoxHTML(){frLoad();const L=(FR.st&&FR.st.gifts)||[],rw=g=>[g.c?`<span><span class="rwi">${COIN}</span><b>${g.c}</b></span>`:'',g.t?`<span><span class="rwi">${JETON}</span><b>${g.t}</b></span>`:'',g.x?`<span><span class="rwi">${XPI}</span><b>${g.x}</b></span>`:''].join('');
-  const daily=PKG.gifts.map(g=>`<div class="gfrow"><span class="gfav game">${GIFT_IC}</span><span class="gftx gfpk">Booster gratuit - Série ${serIcon(g.ser)}</span><button class="primary xo" data-a="gpack:${g.id}">Ouvrir</button></div>`).join('');
+  const tug=tuGiftReady()?`<div class="gfrow tugift"><span class="gfav game">${GIFT_IC}</span><span class="gftx"><b>DC TCG</b><small>Récompense du didacticiel · 200 jetons booster</small></span><button class="primary xo" data-a="tuclaim">Récupérer</button></div>`:'';
+  const daily=tug+PKG.gifts.map(g=>`<div class="gfrow"><span class="gfav game">${GIFT_IC}</span><span class="gftx gfpk">Booster gratuit - Série ${serIcon(g.ser)}</span><button class="primary xo" data-a="gpack:${g.id}">Ouvrir</button></div>`).join('');
   const rows=L.map(g=>`<div class="gfrow"><span class="gfav ${g.from?'':'game'}">${g.from?avatarHTML(g.av):GIFT_IC}</span><span class="gftx"><b>${g.from?esc(g.name||'Ancien ami'):'DC TCG'}</b><small>${g.msg?esc(g.msg):g.from?'Cadeau d\'ami':'Cadeau du jeu'}</small></span><button class="primary xo" data-a="giftclaim:${g.id}">Récupérer</button></div>`).join('');
   return `<div class="box sbox gfbox">${daily||rows?daily+rows:'<p class="muted cap">Aucun cadeau pour le moment.</p>'}
     ${L.length>1?'<button class="xo gfall" data-a="giftclaim:">Tout récupérer</button>':''}</div>`;}
@@ -5741,47 +5745,57 @@ const TUTO=[
  {go:()=>tuGo('amis',['classeur']),sel:'#bdlist .gnew',ns:1,txt:'Les <b>classeurs</b> servent à exposer tes plus belles cartes et à montrer celles que tu recherches ou que tu veux échanger. Touche <b>+</b> pour en créer un.'},
  // ---- Match didacticiel
  {id:'mtab',cp:1,go:()=>{tuGo('amis',['classeur']);},sel:'nav [data-tab="combat"]',pos:'bottom',act:'click',ns:1,done:()=>UI.tab==='combat',txt:'Il est temps de jouer ! Touche l\'onglet <b>Match</b>.'},
- {go:()=>tuGo('combat',[]),sel:'.imenu',hide:1,ns:1,txt:'Ici, tu choisis entre <b>Solo</b> (match contre l\'ordinateur) et <b>Versus</b> (match contre d\'autres joueurs).'},
+ {go:()=>tuGo('combat',[]),sel:'.imenu',ns:1,txt:'Ici, tu choisis entre <b>Solo</b> (match contre l\'ordinateur) et <b>Versus</b> (match contre d\'autres joueurs).'},
  {id:'match',cp:1,go:()=>{if(!G)tuGo('combat',[]);},ns:1,onNext:()=>tuMatchStart(),nx:'Toucher pour lancer le match ›',txt:'C\'est l\'heure de ton premier match ! Tu es prêt ?'},
  {wait:1,need:tuInM,back:'match',done:()=>G.phase==='setup'&&PL(1).ready&&tuIdle()},
- {need:tuInM,back:'match',hide:1,ns:1,txt:'Voici l\'écran de match : en haut, les cartes de ton adversaire et en bas, les tiennes.'},
+ {need:tuInM,back:'match',sel:['.match2 .ohand','.match2 .board'],pad:4,ns:1,txt:'Voici l\'écran de match : en haut, les cartes de ton adversaire et en bas, les tiennes.'},
  {need:tuInM,back:'match',sel:'.mhand',ns:1,txt:'Ici, tu as ta <b>main</b>. Pour commencer un match, choisis ton <b>champion</b> à envoyer en premier.'},
  {need:tuInM,back:'match',sel:()=>tuHandQ('jeune_barracuda'),act:'click',ns:1,done:()=>UI.sheet===tuHand('jeune_barracuda')||!!PL(0).champion,txt:'Touche le <b>Jeune barracuda</b> pour le poser. Astuce : tu peux aussi le poser en le faisant glisser de ta main vers ton emplacement de champion.'},
- {skip:()=>!!(G&&PL(0).champion),skipTo:'mvalid',need:()=>tuInM()&&(!!UI.sheet||!!PL(0).champion),back:'match',sel:['#modal .cview .aatk','#modal .cview .adef'],multi:1,pad:4,grow:[[1.0,.25,1.65,.25],[.45,.45,.45,.45]],ns:1,txt:'Il a <b>3 ATK</b> (les dégâts de son attaque) et <b>4 DEF</b> (ses points de vie).'},
+ {skip:()=>!!(G&&PL(0).champion),skipTo:'mvalid',need:()=>tuInM()&&(!!UI.sheet||!!PL(0).champion),back:'match',sel:['#modal .cview .aatk','#modal .cview .adef'],multi:1,pad:4,grow:[[1.0,.25,1.65,.25],[.45,.45,.45,.45]],sq:[0,1],ns:1,txt:'Il a <b>3 ATK</b> (les dégâts de son attaque) et <b>4 DEF</b> (ses points de vie).'},
  {skip:()=>!!(G&&PL(0).champion),skipTo:'mvalid',need:tuInM,back:'match',sel:'#modal [data-a^="setdrop:"]',act:'click',ns:1,done:()=>!!PL(0).champion,txt:'Touche <b>Poser ce champion</b>.'},
- {id:'mvalid',need:tuInM,back:'match',sel:'[data-a="setupok"]',act:'click',ns:1,done:()=>PL(0).ready,txt:'Il est posé face cachée. Touche <b>Valider</b> pour lancer la partie.'},
+ {id:'mvalid',need:tuInM,back:'match',sel:'[data-a="setupok"]',act:'click',ns:1,done:()=>PL(0).ready,txt:'Il est posé face cachée et peut être échangé avec un autre combattant de ta main tant que tu n\'as pas validé. Touche <b>Valider</b> pour lancer le match.'},
  {wait:1,need:tuInM,back:'match',done:()=>G.phase==='actions'&&G.cur===0&&tuIdle()},
  {need:tuInM,back:'match',hide:1,ns:1,txt:'Le match a commencé ! L\'IA a joué en premier : elle a posé un combattant sur son banc, puis a fini son tour.'},
  {need:tuInM,back:'match',hide:1,ns:1,txt:'Astuce : l\'IA n\'a pas attaqué car le premier joueur ne peut pas attaquer à son premier tour.'},
- {need:tuInM,back:'match',sel:()=>[tuBoardQ(1),tuBenchQ(1)],multi:1,ns:1,txt:'L\'adversaire a posé en jeu : la <b>Vieille tortue</b> (1 ATK et 7 DEF) et l\'<b>Ourson</b> (2 ATK et 5 DEF). Ton objectif est de les vaincre !'},
+ {need:tuInM,back:'match',sel:()=>[tuBoardQ(1),tuBenchQ(1)],multi:1,peek:1,ns:1,txt:'L\'adversaire a posé en jeu : la <b>Vieille tortue</b> (1 ATK et 7 DEF) et l\'<b>Ourson</b> (2 ATK et 5 DEF). Ton objectif est de les vaincre ! Astuce : touche une carte pour la voir en grand.'},
  {need:tuInM,back:'match',sel:'.tinfo.tr',ns:1,txt:'À chaque début de tour, tu pioches une carte et tu as <b>3 étoiles</b> d\'action.'},
- {need:tuInM,back:'match',sel:()=>tuHandQ('jeune_dauphin'),act:'click',ns:1,done:()=>UI.sheet===tuHand('jeune_dauphin')||PL(0).bench.length>0,txt:'Commence par poser un combattant sur ton <b>banc</b> : touche le <b>Jeune dauphin</b>.'},
- {skip:()=>!!(G&&PL(0).bench.length),skipTo:'mbench',need:tuInM,back:'match',sel:'#modal [data-a$=":pose"]',act:'click',ns:1,done:()=>PL(0).bench.length>0,txt:'Poser un combattant ✯ coûte <b>1 étoile</b>. Touche <b>Poser</b>.'},
+ {need:tuInM,back:'match',sel:()=>tuHandQ('jeune_dauphin'),act:'click',ns:1,done:()=>UI.sheet===tuHand('jeune_dauphin')||PL(0).bench.length>0,drop:'jeune_dauphin',txt:'Commence par poser un combattant sur ton <b>banc</b> : touche le <b>Jeune dauphin</b> ou fais-le glisser sur le banc.'},
+ {skip:()=>!!(G&&PL(0).bench.length),skipTo:'mbench',need:tuInM,back:'match',sel:'#modal [data-a$=":pose"]',act:'click',ns:1,done:()=>PL(0).bench.length>0,txt:'Poser un combattant ✯ coûte <b>1 action</b>. Touche <b>Poser</b>.'},
  {id:'mbench',need:tuInM,back:'match',sel:()=>PL(0).bench[0]?`.board .mcard[data-uid="${PL(0).bench[0].uid}"]`:null,ns:1,txt:'Ton banc, c\'est ta réserve : si ton champion est vaincu, un combattant du banc prend sa place. Si tu n\'as plus aucun combattant, tu perds !'},
  {need:tuInM,back:'match',sel:()=>tuBoardQ(0),act:'click',nodrag:1,ns:1,done:()=>UI.sheet===PL(0).champion.uid,txt:'Maintenant, attaque ! Touche ton <b>champion</b>.'},
- {need:tuInM,back:'match',sel:'#modal .atz-b',act:'click',ns:1,done:()=>G.cur===1||G.phase!=='actions',txt:'L\'<b>attaque de base</b> est gratuite : elle inflige les dégâts de l\'ATK. Touche-la ! Attaquer termine ton tour.'},
+ {need:tuInM,back:'match',sel:'#modal .atz-b',act:'click',ns:1,done:()=>G.cur===1||G.phase!=='actions',txt:'L\'<b>attaque de base</b> ne coûte pas d\'action : elle inflige les dégâts de l\'ATK. Touche-la ! Attaquer termine ton tour.'},
  {wait:1,need:tuInM,back:'match',done:()=>G.phase==='actions'&&G.cur===0&&G.pturns[0]===2&&tuIdle()},
  {need:tuInM,back:'match',sel:()=>tuBoardQ(1),ns:1,txt:'Bien joué : la Vieille tortue a perdu 3 DEF, il lui en reste 4. L\'IA a riposté et t\'a infligé 1 dégât.'},
  {need:tuInM,back:'match',sel:()=>tuBoardQ(0),act:'click',nodrag:1,ns:1,done:()=>UI.sheet===PL(0).champion.uid,txt:'Ton attaque de base fait 3 dégâts : pas assez pour la vaincre. Touche ton <b>champion</b>.'},
- {need:tuInM,back:'match',sel:'#modal .atz-s',act:'click',ns:1,done:()=>G.cur===1||G.phase!=='actions',txt:'Utilise son <b>attaque spéciale</b> : <b>Charge 1</b> coûte 1 étoile et inflige 1 dégât de plus, soit 4 dégâts. Touche-la !'},
+ {need:tuInM,back:'match',sel:'#modal .atz-s',act:'click',ns:1,done:()=>G.cur===1||G.phase!=='actions',txt:'Utilise son <b>attaque spéciale</b> : <b>Charge 1</b>. Elle coûte 1 action et inflige 1 dégât de plus, soit 4 dégâts. Touche-la !'},
  {wait:1,need:tuInM,back:'match',done:()=>G.phase==='actions'&&G.cur===0&&G.pturns[0]===3&&tuIdle()},
- {need:tuInM,back:'match',sel:()=>tuBoardQ(1),ns:1,txt:'La Vieille tortue est vaincue : tu gagnes <b>1 étoile</b> ! L\'Ourson a quitté le banc pour la remplacer, puis t\'a attaqué.'},
- {need:tuInM,back:'match',sel:()=>tuHandQ('elan'),act:'click',ns:1,done:()=>UI.sheet===tuHand('elan'),txt:'L\'Ourson a 5 DEF. Pour le vaincre, utilise une carte <b>atout</b> : touche <b>Élan</b>.'},
- {need:tuInM,back:'match',sel:'#modal [data-a$=":spell"]',act:'click',ns:1,done:()=>PL(0).elan,txt:'Élan donne <b>+2 ATK</b> à ton champion jusqu\'à la fin du tour. Touche <b>Utiliser</b> (1 étoile).'},
- {need:tuInM,back:'match',sel:()=>tuBoardQ(0),act:'click',nodrag:1,ns:1,done:()=>UI.sheet===PL(0).champion.uid,txt:'Ton champion a maintenant <b>5 ATK</b>. Touche-le pour attaquer !'},
+ {need:tuInM,back:'match',sel:()=>tuBoardQ(1),ns:1,txt:'La Vieille tortue est vaincue : tu gagnes <b>1 étoile</b> ! L\'Ourson a quitté le banc pour la remplacer, a évolué puis t\'a attaqué.'},
+ {need:tuInM,back:'match',sel:()=>tuBoardQ(0),ns:1,txt:'Ton champion est vaincu : l\'adversaire gagne <b>1 étoile</b> ! Ton Jeune dauphin a quitté le banc pour le remplacer.'},
+ {need:tuInM,back:'match',sel:()=>tuBoardQ(1),ns:1,txt:'L\'<b>Ours brun</b> a 7 DEF. Pour le vaincre, fais évoluer ton combattant et utilise des atouts et objets.'},
+ {need:tuInM,back:'match',sel:()=>tuHandQ('dauphin'),act:'click',ns:1,done:()=>UI.sheet===tuHand('dauphin')||PL(0).champion.id==='dauphin',txt:'Touche le <b>Dauphin</b> : c\'est l\'évolution du Jeune dauphin.'},
+ {skip:()=>!!(G&&PL(0).champion.id==='dauphin'),skipTo:'mevo',need:tuInM,back:'match',sel:'#modal [data-a$=":evolve"]',act:'click',ns:1,done:()=>PL(0).champion.id==='dauphin',txt:'Évoluer coûte <b>1 action</b> : ton Jeune dauphin devient un Dauphin (4 ATK et 7 DEF) ! Touche <b>Évoluer</b>.'},
+ {id:'mevo',wait:1,need:tuInM,back:'match',done:()=>tuIdle()},
+ {need:tuInM,back:'match',sel:()=>tuHandQ('epee'),act:'click',ns:1,done:()=>UI.sheet===tuHand('epee')||PL(0).champion.item==='epee',txt:'Maintenant, touche l\'<b>Épée</b> : c\'est un <b>objet</b>, il s\'équipe sur un combattant.'},
+ {skip:()=>!!(G&&PL(0).champion.item==='epee'),skipTo:'melan',need:tuInM,back:'match',sel:'#modal [data-a$=":item"]',act:'click',ns:1,done:()=>PL(0).champion.item==='epee',txt:'L\'Épée donne <b>+1 ATK</b> au combattant qui la porte. Touche <b>Utiliser</b> (1 action).'},
+ {id:'melan',need:tuInM,back:'match',sel:()=>tuHandQ('elan'),act:'click',ns:1,done:()=>UI.sheet===tuHand('elan')||PL(0).elan,txt:'Et pour finir, touche <b>Élan</b> : c\'est un <b>atout</b>, son effet est immédiat.'},
+ {skip:()=>!!(G&&PL(0).elan),skipTo:'matk',need:tuInM,back:'match',sel:'#modal [data-a$=":spell"]',act:'click',ns:1,done:()=>PL(0).elan,txt:'Élan donne <b>+2 ATK</b> à ton champion jusqu\'à la fin du tour. Touche <b>Utiliser</b> (1 action).'},
+ {id:'matk',need:tuInM,back:'match',sel:()=>tuBoardQ(0),act:'click',nodrag:1,ns:1,done:()=>UI.sheet===PL(0).champion.uid,txt:'Ton champion a maintenant <b>7 ATK</b>. Touche-le pour attaquer !'},
  {need:tuInM,back:'match',sel:'#modal .atz-b',act:'click',ns:1,done:()=>G.phase!=='actions',txt:'Touche l\'<b>attaque de base</b> !'},
  {wait:1,free:1,need:()=>!!G||UI.tab==='combat',back:'match',done:()=>!G},
  {id:'mdone',cp:1,go:()=>tuGo('combat',[]),txt:'Bravo, tu as gagné ton premier match ! L\'IA n\'avait plus de combattant pour remplacer son champion.'},
  {go:()=>tuGo('combat',[]),txt:'En match normal, vaincre un champion adverse te rapporte des <b>étoiles</b> (✯ 1, ✯✯ 2, ✯✯✯ 3). Le premier à <b>6 étoiles</b> gagne la partie !'},
+ {id:'mxp',go:()=>tuGo('combat',[]),skip:()=>!UI.lvlUp,skipTo:'mis',overfx:1,hide:1,ns:1,onNext:()=>{UI.lvlUp=null;},done:()=>!UI.lvlUp,txt:'Les matchs et les missions te font gagner de l\'<b>XP</b> pour monter de niveau. À chaque niveau, une récompense t\'attend !'},
  // ---- Missions
  {id:'mis',cp:1,go:()=>tuGo('combat',[]),sel:'nav [data-tab="home"]',pos:'bottom',act:'click',ns:1,done:()=>UI.tab==='home',txt:'Dernière étape : touche l\'onglet <b>Home</b>.'},
  {go:()=>tuHome(),sel:'.hbtns .hbmis',act:'click',ns:1,done:()=>UI.nav.home[0]==='missions',txt:'Touche <b>Missions</b>.'},
  {go:()=>{tuGo('home',['missions']);UI.misTab='quot';},top:1,sel:'.misq',ns:1,txt:'Voici les <b>missions quotidiennes</b> : chaque mission accomplie remplit la barre. Une fois pleine, récupère tes pièces et ton XP. Elles reviennent chaque jour à minuit.'},
  {go:()=>{tuGo('home',['missions']);UI.misTab='quot';},sel:'.mistabs [data-a="mistab:ser"]',act:'click',ns:1,done:()=>UI.misTab==='ser',txt:'Touche <b>Collection</b>.'},
  {go:()=>{tuGo('home',['missions']);UI.misTab='ser';},hide:1,ns:1,txt:'Les missions <b>Collection</b> avancent toutes seules quand tu obtiens de nouvelles cartes : complète chaque série pour gagner des récompenses.'},
- {go:()=>{tuGo('home',['missions']);UI.misTab='ser';},hide:1,ns:1,txt:'Les matchs et les missions te font aussi gagner de l\'<b>XP</b> pour monter de niveau. À chaque niveau, une récompense t\'attend !'},
- {id:'rew',cp:1,go:()=>{tuHome();tuGift('end',1);},overfx:1,hide:1,ns:1,onNext:()=>{UI.buyFx=null;},done:()=>!UI.buyFx&&!!((ACC.p.tuto_got||[]).includes('end')||TU.replay),txtR:'Bravo, tu as terminé le didacticiel !',txt:'Bravo, tu as terminé le didacticiel ! Pour te récompenser, voici <b>10 boosters</b> (200 jetons booster) !'},
- {id:'end',cp:1,go:()=>{tuHome();UI.buyFx=null;},txt:'Tu es prêt ! Tu peux revoir ce didacticiel quand tu veux depuis <b>Astuces</b>. Bon jeu !',last:1},
+ {id:'rew',cp:1,go:()=>{tuGo('home',['missions']);},ns:1,txtR:'Bravo, tu as terminé le didacticiel !',txt:'Bravo, tu as terminé le didacticiel ! Pour te récompenser, voici <b>200 jetons booster</b> à récupérer dans tes <b>cadeaux</b> !'},
+ {skip:()=>TU.replay||!tuGiftReady(),skipTo:'end',sel:'nav [data-tab="params"]',pos:'bottom',act:'click',ns:1,done:()=>UI.tab==='params',txt:'Touche l\'onglet <b>Menu</b>.'},
+ {skip:()=>TU.replay||!tuGiftReady(),skipTo:'end',go:()=>tuGo('params',[]),sel:'.imenu [data-a="go:params:cadeaux"]',act:'click',ns:1,done:()=>UI.nav.params[0]==='cadeaux',txt:'Touche <b>Cadeaux</b>.'},
+ {skip:()=>TU.replay||!tuGiftReady(),skipTo:'end',go:()=>tuGo('params',['cadeaux']),sel:'.tugift [data-a="tuclaim"]',act:'click',ns:1,done:()=>(ACC.p.tuto_got||[]).includes('end'),txt:'Voici tes cadeaux : touche <b>Récupérer</b> !'},
+ {id:'end',cp:1,go:()=>{tuHome();},txt:'Tu es prêt ! Tu peux revoir ce didacticiel quand tu veux depuis <b>Astuces</b>. Bon jeu !',last:1},
 ];
 const TU={i:null,saved:-1,el:null,raf:0};
 
@@ -5789,9 +5803,10 @@ const TU={i:null,saved:-1,el:null,raf:0};
 function tuMatchStart(){if(G)return;const dk=UI.tuDeck&&ownsDeck(UI.tuDeck)?UI.tuDeck:ownsDeck('vague')?'vague':ownsDeck('seve')?'seve':'vague';
   MY_SEAT=0;UI.confirmQuit=false;UI.flipSeen=null;UI.sheet=null;
   newMatch({ai:{level:'debutant',seat:1},decks:[dk,'cameleon'],names:[ACC.p.name,'IA Didacticiel'],avatars:[ACC.p.avatar||'',''],mode:'blitz',variant:'std',hideHands:false,online:true,
-    tuto:{first:1,champ:'vieille_tortue',p:[{hand:['jeune_barracuda','jeune_dauphin','elan','soin','tatou','frappe'],deck:['tatou','statue','heron','epee','soin','frappe']},
-      {hand:['vieille_tortue','ourson','soin','frappe','pioche','soin'],deck:['frappe','soin','pioche','soin','frappe','soin']}]}});
+    tuto:{first:1,champ:'vieille_tortue',p:[{hand:['jeune_barracuda','jeune_dauphin','elan','soin','tatou','frappe'],deck:['statue','heron','soin','dauphin','epee','tatou']},
+      {hand:['vieille_tortue','ourson','ours_brun','soin','frappe','pioche'],deck:['frappe','soin','pioche','soin','frappe','soin']}]}});
   UI.tab='combat';window.scrollTo(0,0);}
+function tuHoldLvl(){try{return tutoOn()&&TU.i!=null&&(TU.i<tuIdx('mxp')||tuInM());}catch(_){return false;}}
 function tuInM(){return !!G&&!!G.tuto;}
 function tuIdle(){try{return !!G&&!fxBusy()&&!stageBusy()&&killLeft()<=0&&!document.getElementById('coinflip')&&!document.getElementById('mintro')&&!UI.castOn&&!(G.ai&&AI_T);}catch(_){return false;}}
 function tuHand(id){const h=G&&PL(0).hand.find(x=>x.id===id);return h?h.uid:-1;}
@@ -5820,19 +5835,19 @@ function tuCheck(){const S=tuStep();if(!S)return;
   if(S.done&&S.done())return tuNext();
   if(S.need&&!S.need()){const b=tuIdx(S.back);if(b>=0&&b!==TU.i)return tuEnter(b);}
   // match didacticiel : une carte ouverte en grand sans que l'étape le demande (appui, glisser…) est refermée
-  if(tuInM()&&UI.sheet!=null&&!S.free){let q='';try{q=JSON.stringify(typeof S.sel==='function'?S.sel():S.sel)||'';}catch(_){}if(!q.includes('#modal')){UI.sheet=null;render();}}}
+  if(tuInM()&&UI.sheet!=null&&!S.free&&!S.peek){let q='';try{q=JSON.stringify(typeof S.sel==='function'?S.sel():S.sel)||'';}catch(_){}if(!q.includes('#modal')){UI.sheet=null;render();}}}
 function tuRect(S){const es=tuEls(S);if(!es.length)return null;let a={l:1e9,t:1e9,r:-1e9,b:-1e9};es.forEach(e=>{const q=e.getBoundingClientRect();if(!q.width&&!q.height)return;a.l=Math.min(a.l,q.left);a.t=Math.min(a.t,q.top);a.r=Math.max(a.r,q.right);a.b=Math.max(a.b,q.bottom);});return a.r>a.l?a:null;}
 function tuFx(){const e=$('#endfx');return !!(e&&e.firstElementChild);}
 function tuDraw(){let o=document.getElementById('tuto');const S=tuStep();
   if(!S){if(o)o.remove();document.body.classList.remove('tuon');return;}
   if(!o){o=document.createElement('div');o.id='tuto';o.innerHTML='<svg class="tumask" aria-hidden="true"><defs><mask id="tumk"><rect x="0" y="0" width="100%" height="100%" fill="#fff"/><g class="tumh"></g></mask></defs><rect class="tudim" x="0" y="0" width="100%" height="100%" mask="url(#tumk)"/></svg><div class="tuouts"></div><div class="tuchat"><p class="tutx"></p><span class="tunx"></span></div>';document.body.appendChild(o);}
   document.body.classList.add('tuon');
-  o.classList.toggle('fxoff',(tuFx()&&!S.overfx)||!!S.wait||(tuInM()&&!!UI.castOn));
+  o.classList.toggle('fxoff',(tuFx()&&!S.overfx)||!!S.wait||(tuInM()&&!!UI.castOn)||(!!S.peek&&UI.sheet!=null));
   document.querySelectorAll('.tusel').forEach(e=>e.classList.remove('tusel'));if(S.act==='click')tuEls(S).forEach(e=>e.classList.add('tusel'));
   const tx=o.querySelector('.tutx');if(tx.dataset.i!==String(TU.i)){tx.dataset.i=TU.i;tx.innerHTML=(TU.replay&&S.txtR)||S.txt||'';o.querySelector('.tunx').textContent=S.act?'':(S.nx||(S.last?'Terminer ›':'Toucher pour continuer ›'));o.classList.toggle('act',!!S.act);o.querySelector('.tuchat').classList.remove('pop');void o.offsetWidth;o.querySelector('.tuchat').classList.add('pop');}
   const ch=o.querySelector('.tuchat'),mh=o.querySelector('.tumh'),outs=o.querySelector('.tuouts'),p=S.pad||6;
   o.classList.toggle('nodim',!!S.hide||(tuFx()&&!!S.overfx));ch.classList.toggle('floor',S.pos==='floor');
-  let rs=[];if(!S.hide){if(S.multi)rs=tuEls(S).map((e,i)=>{const q=e.getBoundingClientRect(),g=(S.grow&&S.grow[i])||[0,0,0,0],w=q.width,h=q.height;return {l:q.left-g[0]*w,t:q.top-g[1]*h,r:q.right+g[2]*w,b:q.bottom+g[3]*h};}).filter(q=>q.r>q.l);else{const r=tuRect(S);if(r)rs=[r];}}
+  let rs=[];if(!S.hide){if(S.multi)rs=tuEls(S).map((e,i)=>{const q=e.getBoundingClientRect(),g=(S.grow&&S.grow[i])||[0,0,0,0],w=q.width,h=q.height;let r={l:q.left-g[0]*w,t:q.top-g[1]*h,r:q.right+g[2]*w,b:q.bottom+g[3]*h};if(S.sq&&S.sq[i]){const z=Math.max(r.r-r.l,r.b-r.t),cx=(r.l+r.r)/2,cy=(r.t+r.b)/2;r={l:cx-z/2,r:cx+z/2,t:cy-z/2,b:cy+z/2};}return r;}).filter(q=>q.r>q.l);else{const r=tuRect(S);if(r)rs=[r];}}
   const key=rs.map(r=>[r.l,r.t,r.r,r.b].map(Math.round).join(',')).join('|');
   if(o.dataset.k!==key){o.dataset.k=key;
     mh.innerHTML=rs.map(r=>`<rect x="${r.l-p}" y="${r.t-p}" width="${r.r-r.l+2*p}" height="${r.b-r.t+2*p}" rx="12" fill="#000"/>`).join('');
@@ -5850,6 +5865,7 @@ function tuAllow(e){const S=tuStep();if(!S)return true;const t=e.target;if(!t||!
   if(t.closest('#endfx'))return true;
   if(t.closest('#tuto .tuchat'))return !S.wait;
   if(S.free)return true;
+  if(S.peek&&(t.closest('#modal')||tuEls(S).some(el=>el.contains(t))))return true;
   if(S.act&&tuEls(S).some(el=>el.contains(t)))return true;
   if(S.also&&S.also.some(q=>t.closest(q)))return true;
   return false;}
@@ -6876,7 +6892,8 @@ const H = {
   shopsub(k){UI.shopSub=k;UI.buyAsk=null;render();},
   evchal(i){i=+i;if(!ACC.p||!evDay())return;accRun(async()=>{const r=await SB.rpc('ev_chal',{p_idx:i});if(r.error)throw r.error;setProfile(r.data);toast('Récompense de défi récupérée !');});},
   evsel(d){UI.evSel=+d;render();},
-  tureplay(){if(!ACC.p||G)return;TU.replay=true;TU.i=null;TU.saved=Math.max(TU.saved,0);tuEnter(0,true);render();},
+  tuclaim(){tuGift('end',1);},
+  tureplay(){if(!ACC.p||G)return;if(!UI.tuAsk){UI.tuAsk=true;render();return;}UI.tuAsk=false;TU.replay=true;TU.i=null;TU.saved=Math.max(TU.saved,0);tuEnter(0,true);render();},
   buyfxok(){UI.buyFx=null;render();},
   achnext(){const F=UI.achFx;if(!F||F.busy)return;const it=F.list[F.i];F.busy=true;
     if(it.xb){(UI.xbSkip=UI.xbSkip||{})[it.xb]=1;SB.rpc('xb_seen',{p_k:it.xb}).then(({data,error})=>{if(!error&&data){setProfile(data);jlog({k:'badge',b:it.xb,r:[['badge',it.xb,1]]});}});F.busy=false;if(F.i<F.list.length-1)F.i++;else UI.achFx=null;return render();}
@@ -7726,6 +7743,7 @@ document.addEventListener('pointermove',e=>{
     }
     DRAG.on=true; hidePop();
     DRAG.zones=dragZones(kind,+u);
+    if(typeof tuInM==='function'&&tuInM()){const S=tuStep(),h=PL(0).hand.find(x=>x.uid===+u);if(!S||!S.drop||!h||h.id!==S.drop)DRAG.zones=[];}
     DRAG.zones.forEach(z=>z.el.classList.add(z.board?'dz-board':'dz-ok'));
     const r=DRAG.src.getBoundingClientRect(), g=DRAG.src.cloneNode(true);
     g.className+=' dragghost'; g.removeAttribute('data-drag'); g.removeAttribute('data-a');
