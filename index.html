@@ -2665,7 +2665,7 @@ body.nohdr .vcenter{min-height:calc(100vh - 76px - env(safe-area-inset-bottom));
 /* =========================================================
    RÉGLAGES (section 2 des règles) — à modifier ici
    ========================================================= */
-const APP_VERSION = 'v3.11.12';
+const APP_VERSION = 'v3.12.0';
 // Pendant le chargement : on vérifie sur le site la dernière version mise en ligne.
 // Si la page ouverte est plus ancienne (cache du navigateur), on recharge la nouvelle automatiquement.
 let VER_OK=false;
@@ -5425,6 +5425,14 @@ function newsTxt(t){return esc(t||'').split(/\n{2,}/).map(p=>{const ls=p.split('
 function newsExc(t){const p=String(t||'').split(/\n{2,}/)[0].replace(/\*\*/g,'').replace(/\n/g,' ');return esc(p.length>120?p.slice(0,117).replace(/\s+\S*$/,'')+'…':p);}
 function newsRw(n){const pk=PKG.news[n.id];return [pk?[PKG_IC(pk.ser),1,'booster '+((SERIES.find(x=>x.k===pk.ser)||{}).name||''),1]:null,n.c?[COIN,n.c,'pièce'+s_(n.c)]:null,n.t&&!pk?[JETON,n.t,'jeton'+s_(n.t)+' booster']:null,n.x?[XPI,n.x,'points d\'expérience']:null].filter(Boolean);}
 const NEWS_BAN={
+  // illustrations : éventail de 3 cartes illustrées (designs complets)
+  illus:()=>{const ids=['papillon_feu~ur','dragon_lave~ur','cameleon_ancestral~ur'].filter(i=>typeof ART_BGS!=='undefined'&&ART_BGS[i]);
+    return `<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="nbig" cx="74%" cy="60%" r="85%"><stop offset="0" stop-color="#3a2a6e"/><stop offset=".55" stop-color="#171236"/><stop offset="1" stop-color="#07060f"/></radialGradient></defs>
+    <rect width="360" height="150" fill="url(#nbig)"/>
+    <g fill="#fff" opacity=".5">${[[30,20,1.2],[120,128,1],[200,14,1.4],[340,30,1],[160,70,.8],[60,120,1.1],[250,140,.9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+    ${ids.map((id,i)=>{const a=-18+i*18;return `<g transform="translate(306 214) rotate(${a}) translate(0 -128)"><image href="${ART_BGS[id]}" x="-31" y="-43" width="62" height="86" preserveAspectRatio="none"/></g>`;}).join('')}
+    <text x="24" y="58" font-family="'Exo 2',sans-serif" font-weight="900" font-style="italic" font-size="16" fill="#c9b8ff" letter-spacing="1">NOUVEAU</text>
+    <text x="22" y="92" font-family="'Exo 2',sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#fff">ILLUSTRATIONS</text></svg>`;},
   // Série 2 : éventail de cartes de raretés différentes
   serie2:()=>{const cs=[['#8c929c','#4b5059','C'],['#3f86e0','#173d75','R'],['#e9edf3','#8e96a3','SR'],['url(#nbsu)','#3b1e66','UR'],['url(#nbsh)','#7a5310','HR']];
     return `<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="nbsg" cx="72%" cy="62%" r="85%"><stop offset="0" stop-color="#5a1f3a"/><stop offset=".55" stop-color="#22102a"/><stop offset="1" stop-color="#0a0712"/></radialGradient>
